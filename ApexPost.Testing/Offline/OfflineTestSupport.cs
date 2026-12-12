@@ -39,6 +39,7 @@ public sealed class TestCourierDatabase : IDisposable
     public void Dispose()
     {
         Database.Dispose();
+        Protector.Dispose();
         try
         {
             Directory.Delete(Folder, recursive: true);
@@ -49,8 +50,11 @@ public sealed class TestCourierDatabase : IDisposable
         }
     }
 
+    /// <summary>The field key of this test database, so a test can reopen the folder with the same key.</summary>
+    public AesGcmFieldProtector Protector { get; } = new(AesGcmFieldProtector.NewKey());
+
     private CourierDatabase OpenCore() =>
-        new(new CourierDatabaseOptions { Directory = Folder, Log = _log.Enqueue });
+        new(new CourierDatabaseOptions { Directory = Folder, Log = _log.Enqueue, FieldProtector = Protector });
 }
 
 public static class Wait

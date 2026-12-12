@@ -179,7 +179,7 @@ public sealed class TempCourierDatabase : IDisposable
 
     public TempCourierDatabase()
     {
-        Database = new CourierDatabase(new CourierDatabaseOptions { Directory = _folder });
+        Database = new CourierDatabase(new CourierDatabaseOptions { Directory = _folder, FieldProtector = new AesGcmFieldProtector(AesGcmFieldProtector.NewKey()) });
         Repository = new CouchbaseScanRepository(Database);
     }
 

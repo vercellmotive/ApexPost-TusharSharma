@@ -121,7 +121,7 @@ public class CourierDatabaseTests
         db.Database.ScansChanged += (_, _) => Interlocked.Increment(ref seen);
         db.Database.Dispose();
 
-        using var second = new CourierDatabase(new CourierDatabaseOptions { Directory = db.Folder });
+        using var second = new CourierDatabase(new CourierDatabaseOptions { Directory = db.Folder, FieldProtector = db.Protector });
         var repository = new CouchbaseScanRepository(second);
 
         // Act

@@ -52,10 +52,15 @@ public static class MauiProgram
         builder.Services.AddSingleton(services =>
         {
             var listenerLog = services.GetRequiredService<ILoggerFactory>().CreateLogger("ApexPost.Courier.Listener");
+
+            // The singleton is built once, on first use. Task.Run keeps the SecureStorage call off the UI thread, so
+            // waiting for it cannot deadlock (SEC-03, MOBILE-SECURITY.md).
+            var fieldKey = Task.Run(SecureStorageFieldKey.LoadOrCreateAsync).GetAwaiter().GetResult();
             return new CourierDatabase(new CourierDatabaseOptions
             {
                 Directory = Path.Combine(FileSystem.AppDataDirectory, "courier"),
                 Log = line => listenerLog.LogInformation("{ListenerLine}", line),
+                FieldProtector = new AesGcmFieldProtector(fieldKey),
             });
         });
         builder.Services.AddSingleton<IScanRepository>(services => new CouchbaseScanRepository(services.GetRequiredService<CourierDatabase>()));

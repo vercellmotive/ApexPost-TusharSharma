@@ -22,7 +22,7 @@ public sealed class CouchbaseScanRepository(CourierDatabase database) : IScanRep
         }
 
         // FailOnConflict makes Save refuse to replace a document that already has this id.
-        if (!database.DefaultCollection.Save(ScanDocumentMapper.ToNewDocument(scan), ConcurrencyControl.FailOnConflict))
+        if (!database.DefaultCollection.Save(ScanDocumentMapper.ToNewDocument(scan, database.FieldProtector), ConcurrencyControl.FailOnConflict))
         {
             throw new InvalidOperationException($"A scan with id {scan.Id} already exists.");
         }
@@ -34,7 +34,7 @@ public sealed class CouchbaseScanRepository(CourierDatabase database) : IScanRep
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         using var document = database.DefaultCollection.GetDocument(id);
-        return document is null ? null : ScanDocumentMapper.FromDocument(document);
+        return document is null ? null : ScanDocumentMapper.FromDocument(document, database.FieldProtector);
     }
 
     public bool Update(ShipmentScan scan)
@@ -50,7 +50,7 @@ public sealed class CouchbaseScanRepository(CourierDatabase database) : IScanRep
 
         // The caller supplies the whole scan, so the caller's version wins.
         using var changed = current.ToMutable();
-        ScanDocumentMapper.Apply(changed, scan);
+        ScanDocumentMapper.Apply(changed, scan, database.FieldProtector);
         return collection.Save(changed, ConcurrencyControl.LastWriteWins);
     }
 
@@ -167,6 +167,6 @@ public sealed class CouchbaseScanRepository(CourierDatabase database) : IScanRep
         }
 
         using var results = query.Execute();
-        return [.. results.AllResults().Select(ScanDocumentMapper.FromResult)];
+        return [.. results.AllResults().Select(row => ScanDocumentMapper.FromResult(row, database.FieldProtector))];
     }
 }

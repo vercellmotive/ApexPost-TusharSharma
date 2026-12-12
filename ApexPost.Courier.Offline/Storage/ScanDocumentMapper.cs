@@ -23,30 +23,31 @@ internal static class ScanFields
 
 /// <summary>
 /// The only place where a domain scan and a Couchbase document meet. Everything outside the Storage namespace
-/// sees <see cref="ShipmentScan"/> and nothing else.
+/// sees <see cref="ShipmentScan"/> and nothing else. The notes and the signature name are encrypted here on the way in
+/// and decrypted on the way out (SEC-03), so no other code handles their stored form.
 /// </summary>
 internal static class ScanDocumentMapper
 {
-    public static MutableDocument ToNewDocument(ShipmentScan scan)
+    public static MutableDocument ToNewDocument(ShipmentScan scan, IFieldProtector protector)
     {
         var document = new MutableDocument(scan.Id);
-        Apply(document, scan);
+        Apply(document, scan, protector);
         return document;
     }
 
     /// <summary>Writes every field. Enums go in as their names, and the time goes in as UTC so text order is time order.</summary>
-    public static void Apply(MutableDocument document, ShipmentScan scan)
+    public static void Apply(MutableDocument document, ShipmentScan scan, IFieldProtector protector)
     {
         document.SetString(ScanFields.TrackingNumber, scan.TrackingNumber);
         document.SetString(ScanFields.ScanType, scan.ScanType.ToString());
         document.SetString(ScanFields.CourierId, scan.CourierId);
         document.SetString(ScanFields.Location, scan.Location);
         document.SetDate(ScanFields.ScannedAtUtc, scan.ScannedAtUtc.ToUniversalTime());
-        document.SetString(ScanFields.Notes, scan.Notes);
+        document.SetString(ScanFields.Notes, Protect(protector, scan.Notes, scan.Id, ScanFields.Notes));
         document.SetString(ScanFields.SyncStatus, scan.SyncStatus.ToString());
         if (scan.RecipientSignatureName is { } signature)
         {
-            document.SetString(ScanFields.RecipientSignatureName, signature);
+            document.SetString(ScanFields.RecipientSignatureName, protector.Protect(signature, Context(scan.Id, ScanFields.RecipientSignatureName)));
         }
         else
         {
@@ -55,13 +56,22 @@ internal static class ScanDocumentMapper
     }
 
     /// <summary>Maps a document that was read by key.</summary>
-    public static ShipmentScan FromDocument(Document document) => FromData(document.Id, document);
+    public static ShipmentScan FromDocument(Document document, IFieldProtector protector) => FromData(document.Id, document, protector);
 
     /// <summary>Maps one row of a query that selects <c>META().id AS id</c> and the seven fields.</summary>
-    public static ShipmentScan FromResult(Result row) =>
-        FromData(row.GetString("id") ?? throw new InvalidDataException("A query row has no document id."), row);
+    public static ShipmentScan FromResult(Result row, IFieldProtector protector) =>
+        FromData(row.GetString("id") ?? throw new InvalidDataException("A query row has no document id."), row, protector);
 
-    private static ShipmentScan FromData(string id, IDictionaryObject data) => new()
+    /// <summary>What the encryption of one field of one document is bound to.</summary>
+    internal static string Context(string documentId, string field) => $"{documentId}|{field}";
+
+    private static string? Protect(IFieldProtector protector, string? value, string id, string field) =>
+        value is null ? null : protector.Protect(value, Context(id, field));
+
+    private static string? Unprotect(IFieldProtector protector, string? value, string id, string field) =>
+        value is null ? null : protector.Unprotect(value, Context(id, field));
+
+    private static ShipmentScan FromData(string id, IDictionaryObject data, IFieldProtector protector) => new()
     {
         Id = id,
         TrackingNumber = Text(data, id, ScanFields.TrackingNumber),
@@ -69,8 +79,8 @@ internal static class ScanDocumentMapper
         CourierId = Text(data, id, ScanFields.CourierId),
         Location = Text(data, id, ScanFields.Location),
         ScannedAtUtc = Time(data, id),
-        Notes = data.GetString(ScanFields.Notes),
-        RecipientSignatureName = data.GetString(ScanFields.RecipientSignatureName),
+        Notes = Unprotect(protector, data.GetString(ScanFields.Notes), id, ScanFields.Notes),
+        RecipientSignatureName = Unprotect(protector, data.GetString(ScanFields.RecipientSignatureName), id, ScanFields.RecipientSignatureName),
         SyncStatus = Name<SyncStatus>(Text(data, id, ScanFields.SyncStatus), id, ScanFields.SyncStatus)
     };
 

@@ -8,4 +8,8 @@
   <ItemGroup>
     <ProjectReference Include="..\ApexPost.Courier.Offline\ApexPost.Courier.Offline.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- DPAPI for the harness's field key (SEC-03, HarnessFieldKey.cs). -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+  </ItemGroup>
 </Project>
