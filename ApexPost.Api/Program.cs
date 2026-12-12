@@ -1,15 +1,24 @@
 using ApexPost.Api.Hosting;
 using ApexPost.Api.Security;
+using ApexPost.Observability;
 using Microsoft.AspNetCore.Rewrite;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Week 6 (A5): Serilog, masking, enrichers and OpenTelemetry. See OBSERVABILITY.md.
+builder.AddApexPostObservability("ApexPost.Api");
 builder.Services.AddApexPostApi(builder.Configuration);
 
 var app = builder.Build();
 
-// First, so every response gets the headers, including errors written further down the pipeline (SEC-05).
+// The correlation id first, so every log line of the request carries it, errors included.
+app.UseApexPostCorrelationId();
+
+// So every response gets the headers, including errors written further down the pipeline (SEC-05).
 app.UseApexPostSecurityHeaders();
+
+// One structured event per request, with the status, time, user id and role.
+app.UseApexPostRequestLogging();
 
 app.UseExceptionHandler();
 
@@ -44,6 +53,7 @@ if (app.Environment.IsDevelopment())
 // Before authentication, so a flood of bad tokens or keys is turned away cheaply.
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseApexPostUserLogContext();
 app.UseAuthorization();
 
 app.MapControllers();

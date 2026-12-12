@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ApexPost.Infrastructure\ApexPost.Infrastructure.csproj" />
+    <ProjectReference Include="..\ApexPost.Observability\ApexPost.Observability.csproj" />
     <ProjectReference Include="..\ApexPost.Tracking\ApexPost.Tracking.csproj" />
     <ProjectReference Include="..\ApexPost.Tracking.Infrastructure\ApexPost.Tracking.Infrastructure.csproj" />
   </ItemGroup>

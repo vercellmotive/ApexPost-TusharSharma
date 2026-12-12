@@ -1,4 +1,5 @@
 using ApexPost.Api.Contracts.V2;
+using ApexPost.Api.Hosting;
 using ApexPost.Api.Security;
 using ApexPost.Application.Services;
 using ApexPost.Domain.Enums;
@@ -52,6 +53,7 @@ public sealed class AuthController(
         var account = await staff.AuthenticateAsync(request.Email!, request.Password!, ct);
         if (account is null)
         {
+            ApiTelemetry.SignIn("refused");
             logger.LogWarning("Staff sign-in refused: {Reason}.", "wrong email or password, or a deactivated account");
             return Problem(StatusCodes.Status401Unauthorized, "Sign-in failed", "The email or password is incorrect.");
         }
@@ -64,11 +66,13 @@ public sealed class AuthController(
         };
         if (role is null)
         {
+            ApiTelemetry.SignIn("forbidden");
             logger.LogWarning("Staff sign-in refused for {StaffId}: role {StaffRole} cannot use the admin panel.", account.Id, account.Role);
             return Problem(StatusCodes.Status403Forbidden, "Not an admin panel account", "Your account works in the counter web app. Only administrators and auditors can use the admin panel.");
         }
 
         var issued = tokens.Issue(account.Id, [role], courierId: null, TimeSpan.FromMinutes(jwt.Value.AccessTokenMinutes));
+        ApiTelemetry.SignIn("succeeded");
         logger.LogInformation("Staff {StaffId} signed in as {Role}; the token expires at {ExpiresAtUtc:O}.", account.Id, role, issued.ExpiresAtUtc);
         return Ok(new SignInResponse(issued.AccessToken, "Bearer", issued.ExpiresAtUtc, [role], account.Name));
     }
