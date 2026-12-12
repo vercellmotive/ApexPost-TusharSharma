@@ -103,6 +103,7 @@ public sealed class ApiFactory(string environment = "Testing") : WebApplicationF
         {
             services.AddSingleton<IShipmentStore>(_ => StoreFailure is null ? Store : new FailingStore(StoreFailure));
             services.AddSingleton<IBranchRepository, FakeBranches>();
+            services.AddSingleton<IStaffRepository, FakeStaff>();
             services.AddSingleton<TimeProvider>(Clock);
             services.AddTransient<IStartupFilter, LoopbackCallerFilter>();
         });

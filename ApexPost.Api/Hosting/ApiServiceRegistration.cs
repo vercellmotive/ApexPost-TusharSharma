@@ -47,6 +47,11 @@ internal static class ApiServiceRegistration
         // The Week 3 context, repositories and services. The shipment service reads branches through them.
         services.AddSqlServerPersistence();
         services.AddShipmentTracking();
+
+        // Week 6: staff sign-in for the admin panel checks the Week 3 staff accounts and their PBKDF2 hashes.
+        services.AddSingleton<ApexPost.Application.Interfaces.IPasswordHasher, ApexPost.Infrastructure.Services.Pbkdf2PasswordHasher>();
+        services.AddScoped<ApexPost.Application.Services.StaffAuthenticationService>();
+        services.AddSingleton<AccessTokenIssuer>();
         services.AddHostedService<DevelopmentDatabase>();
         return services;
     }

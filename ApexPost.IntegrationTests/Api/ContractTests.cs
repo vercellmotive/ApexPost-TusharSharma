@@ -75,7 +75,8 @@ public sealed class ContractTests : IDisposable
         Assert.All(Operations(v2), operation => Assert.Null(operation["deprecated"]));
         Assert.All(Operations(v2), operation => Assert.False(string.IsNullOrEmpty((string?)operation["operationId"])));
         Assert.Equal(
-            ["CreateShipment", "DeleteShipment", "GetPartnerShipment", "GetShipment", "ListScans", "ListShipments", "UpdateShipment", "UpdateShipmentStatus", "UploadScans"],
+            // Week 6 added SignIn (POST /api/v2/auth/token), for the admin panel.
+            ["CreateShipment", "DeleteShipment", "GetPartnerShipment", "GetShipment", "ListScans", "ListShipments", "SignIn", "UpdateShipment", "UpdateShipmentStatus", "UploadScans"],
             Operations(v2).Select(operation => (string)operation["operationId"]!).Order(StringComparer.Ordinal));
     }
 
@@ -95,7 +96,7 @@ public sealed class ContractTests : IDisposable
             Assert.Contains("500", codes);
             Assert.Contains("401", codes);
             Assert.Contains(codes, code => code is "200" or "201" or "204");
-            Assert.Contains((string)operation["tags"]![0]!, new[] { "Shipments", "Scans", "Partner" });
+            Assert.Contains((string)operation["tags"]![0]!, new[] { "Shipments", "Scans", "Partner", "Authentication" });
             Assert.False(string.IsNullOrEmpty((string?)operation["summary"]));
         }
     }

@@ -109,6 +109,7 @@ internal static class OpenApiDocuments
             nameof(Contracts.UpdateStatusRequest),
             nameof(Contracts.ScanUploadRequest),
             nameof(Contracts.ScanUploadItem),
+            nameof(Contracts.V2.SignInRequest),
         ];
 
         public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
