@@ -1,0 +1,10 @@
+ApexPost.Api/ApexPost.Api.csproj : error NU1903: Warning As Error: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [ApexPost.slnx]
+ApexPost.Specs/ApexPost.Specs.csproj : error NU1903: Warning As Error: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [ApexPost.slnx]
+ApexPost.UnitTests/ApexPost.UnitTests.csproj : error NU1903: Warning As Error: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [ApexPost.slnx]
+ApexPost.Testing/ApexPost.Testing.csproj : error NU1903: Warning As Error: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [ApexPost.slnx]
+  Failed to restore ApexPost.Testing/ApexPost.Testing.csproj (in 695 ms).
+  Failed to restore ApexPost.Specs/ApexPost.Specs.csproj (in 674 ms).
+  Failed to restore ApexPost.Api/ApexPost.Api.csproj (in 683 ms).
+  Failed to restore ApexPost.UnitTests/ApexPost.UnitTests.csproj (in 684 ms).
+ApexPost.IntegrationTests/ApexPost.IntegrationTests.csproj : error NU1903: Warning As Error: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [ApexPost.slnx]
+  Failed to restore ApexPost.IntegrationTests/ApexPost.IntegrationTests.csproj (in 153 ms).
