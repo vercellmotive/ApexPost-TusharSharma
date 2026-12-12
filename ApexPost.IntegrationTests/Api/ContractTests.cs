@@ -37,6 +37,26 @@ public sealed class ContractTests : IDisposable
             $"/openapi/{version}.json differs from contracts/{version}.json. If the change is intended, update the contract and VERSIONING.md.");
     }
 
+    /// <summary>
+    /// Week 6 regression test (DEBUGGING-LOG investigation 1): a multi-line XML comment must not carry the source file's
+    /// "\r\n" into the document, or the contract differs between Windows and Linux checkouts.
+    /// </summary>
+    [Theory]
+    [InlineData("v1")]
+    [InlineData("v2")]
+    public async Task ServedDocument_AnyCheckoutLineEndings_HasNoCarriageReturns(string version)
+    {
+        // Arrange
+        var client = _development.CreateAnonymousClient();
+
+        // Act
+        var served = await client.GetStringAsync($"/openapi/{version}.json");
+        var texts = JsonNode.Parse(served)!.ToJsonString();
+
+        // Assert
+        Assert.DoesNotContain("\\r", texts, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task OpenApiDocuments_BothVersions_AreTitledVersionedAndV1Deprecated()
     {
