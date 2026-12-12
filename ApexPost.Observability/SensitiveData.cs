@@ -32,6 +32,26 @@ public static partial class SensitiveData
         return Words.Any(word => normalised.Contains(word, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// True when this property must be masked. One exception to the name rule: an "address" that is an http(s) URL,
+    /// such as Kestrel's "Now listening on: {address}", is a server address, not a person's. Street addresses
+    /// (RecipientAddress), emails and IP addresses stay masked.
+    /// </summary>
+    public static bool ShouldMask(string name, LogEventPropertyValue value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (!IsSensitiveName(name))
+        {
+            return false;
+        }
+
+        var serverUrl = string.Equals(name, "address", StringComparison.OrdinalIgnoreCase)
+            && value is ScalarValue { Value: string text }
+            && Uri.TryCreate(text, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        return !serverUrl;
+    }
+
     /// <summary>Removes bearer tokens and JWTs that ended up inside free text, such as an exception message.</summary>
     public static string Scrub(string text)
     {
@@ -96,7 +116,7 @@ public sealed class SensitiveDataMaskingEnricher : ILogEventEnricher
         ArgumentNullException.ThrowIfNull(logEvent);
         foreach (var (name, value) in logEvent.Properties.ToList())
         {
-            var masked = SensitiveData.IsSensitiveName(name) ? new ScalarValue(SensitiveData.Mask) : MaskValue(value);
+            var masked = SensitiveData.ShouldMask(name, value) ? new ScalarValue(SensitiveData.Mask) : MaskValue(value);
             if (!ReferenceEquals(masked, value))
             {
                 logEvent.AddOrUpdateProperty(new LogEventProperty(name, masked));

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -35,6 +36,10 @@ public static class ObservabilityRegistration
         var configuration = builder.Configuration;
         var otlpEndpoint = configuration[OtlpEndpointSetting];
         var exportOtlp = Uri.TryCreate(otlpEndpoint, UriKind.Absolute, out var otlp);
+
+        // Serilog's console sink replaces the default console provider, so each line is written once. Providers added
+        // after this (tests add capturing ones) still receive every event, through writeToProviders.
+        builder.Logging.ClearProviders();
 
         // writeToProviders keeps other ILoggerProviders (tests add capturing ones) receiving events as well.
         // preserveStaticLogger: each host keeps its own logger instead of replacing the process-wide Log.Logger, so

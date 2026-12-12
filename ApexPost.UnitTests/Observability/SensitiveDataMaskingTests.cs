@@ -118,6 +118,28 @@ public sealed class SensitiveDataMaskingTests : IDisposable
         Assert.Contains("APX-10000001", json, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Log_ServerListeningAddress_StaysVisible()
+    {
+        // Act
+        _logger.Information("Now listening on: {address}", "https://localhost:7180");
+
+        // Assert
+        Assert.Contains("https://localhost:7180", _sink.AllAsJson(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("12 Example Lane, Sydney")]
+    [InlineData("203.0.113.7")]
+    public void Log_AddressThatIsNotAServerUrl_IsMasked(string address)
+    {
+        // Act
+        _logger.Information("Delivered to {Address}", address);
+
+        // Assert
+        Assert.DoesNotContain(address, _sink.AllAsJson(), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Password", true)]
     [InlineData("access_token", true)]
