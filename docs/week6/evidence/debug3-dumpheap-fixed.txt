@@ -1,0 +1,4 @@
+# dotnet-dump analyze apexpost-api-fixed.dmp (fixed build, after 6000 requests). Dump not committed.
+> dumpheap -stat -live -type ApexPost.Api.Hosting.ShipmentAuditTrail
+> dumpheap -stat -live -type ApexPost.Tracking.Infrastructure.TrackingDbContext
+Total 5 objects, 128 bytes

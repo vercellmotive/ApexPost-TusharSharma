@@ -2,7 +2,8 @@ using ApexPost.Tracking.Application;
 
 namespace ApexPost.Api.Hosting;
 
-// !!! DELIBERATE MEMORY LEAK - week6-debug-repro branch only, never merged (DEBUGGING-LOG investigation 3) !!!
+// week6-debug-repro branch only, never merged (DEBUGGING-LOG investigation 3). The leak is fixed below: the scoped
+// audit trail unsubscribes when the request's scope disposes it.
 
 /// <summary>Raised whenever a shipment is read or changed. A singleton: one per process.</summary>
 public sealed class ShipmentActivityNotifier
@@ -18,21 +19,27 @@ public sealed class ShipmentActivityNotifier
 }
 
 /// <summary>
-/// A per-request audit trail of the shipments a request touched. Scoped: one per request. It subscribes to the
-/// singleton notifier in its constructor and never unsubscribes, so the notifier's event keeps every instance, and
-/// everything it references (the request's shipment service, store and DbContext), alive for the life of the process.
+/// A per-request audit trail of the shipments a request touched. Scoped: one per request. Before the fix it subscribed
+/// to the singleton notifier and never unsubscribed, so the notifier's event kept every instance, and the request's
+/// shipment service, store and DbContext, alive for the life of the process. The request scope disposes scoped
+/// services, so unsubscribing in Dispose releases them at the end of each request.
 /// </summary>
-public sealed class ShipmentAuditTrail
+public sealed class ShipmentAuditTrail : IDisposable
 {
+    private readonly ShipmentActivityNotifier _notifier;
     private readonly IShipmentService _shipments;
     private readonly List<string> _touched = [];
 
-    /// <summary>Subscribes to the notifier, and never unsubscribes: the leak.</summary>
+    /// <summary>Subscribes to the notifier for the length of the request.</summary>
     public ShipmentAuditTrail(ShipmentActivityNotifier notifier, IShipmentService shipments)
     {
+        _notifier = notifier;
         _shipments = shipments;
-        notifier.ShipmentTouched += OnTouched;
+        _notifier.ShipmentTouched += OnTouched;
     }
+
+    /// <summary>Unsubscribes, so the singleton no longer references this request's objects.</summary>
+    public void Dispose() => _notifier.ShipmentTouched -= OnTouched;
 
     /// <summary>The tracking numbers this request touched.</summary>
     public IReadOnlyList<string> Touched => _touched;
