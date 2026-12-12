@@ -224,6 +224,43 @@ public sealed class AdminComponentTests : BunitContext
         Assert.Contains(api.Requests, request => request.Method == HttpMethod.Put && request.Body!.Contains("\"city\":\"Hobart\"", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// Week 6, A2 and A3 (SECURITY-FINDINGS.md, XSS): scan notes come from courier devices and recipient names from any
+    /// admin, so both are untrusted. They must be shown as text. On the week6-vuln-demo branch the notes were rendered
+    /// as MarkupString "to keep line breaks", and this test failed: the img element was in the page.
+    /// </summary>
+    [Fact]
+    public void ShipmentDetails_ScriptInRecipientNameAndScanNotes_IsShownAsText()
+    {
+        // Arrange
+        var api = this.UseAdminServices();
+        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000001", HttpStatusCode.OK, StubApi.Shipment(name: "<script>alert('name')</script>"));
+        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000001/scans", HttpStatusCode.OK, new[]
+        {
+            new
+            {
+                scanId = "scan::0b6f1c1e-0000-4000-8000-000000000001",
+                scanType = "Pickup",
+                courierId = "CR-1001",
+                location = "Sydney depot",
+                scannedAtUtc = "2026-11-09T01:30:00Z",
+                notes = "Left at door<img src=x onerror=alert(document.domain)>",
+                recipientSignatureName = (string?)null,
+                receivedAtUtc = "2026-11-09T01:31:00Z",
+            },
+        });
+
+        // Act
+        var page = Render<ShipmentDetails>(parameters => parameters.Add(component => component.TrackingNumber, "APX-10000001"));
+
+        // Assert
+        page.WaitForElement("[data-testid=scan-table]");
+        Assert.Empty(page.FindAll("img"));
+        Assert.Empty(page.FindAll("script"));
+        Assert.Contains("&lt;img src=x onerror=alert(document.domain)&gt;", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;", page.Find("[data-testid=recipient-name]").InnerHtml, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ProblemAlert_DetailWithMarkup_IsShownAsTextNeverRun()
     {
