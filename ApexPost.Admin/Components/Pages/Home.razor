@@ -1,0 +1,87 @@
+﻿@page "/"
+@inherits ApiPageBase
+
+<PageTitle>Dashboard · ApexPost Admin</PageTitle>
+
+<h1 class="h3 mb-3">Dashboard</h1>
+
+<ProblemAlert Problem="Problem" />
+
+@if (Summary is { } summary)
+{
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4" data-testid="status-counts">
+        <div class="col">
+            <a class="card h-100 text-decoration-none" href="shipments">
+                <div class="card-body">
+                    <div class="small text-muted">All shipments</div>
+                    <div class="fs-3 fw-semibold">@summary.Total</div>
+                </div>
+            </a>
+        </div>
+        @foreach (var count in summary.Counts)
+        {
+            <div class="col">
+                <a class="card h-100 text-decoration-none" href="@($"shipments?status={count.Status}")">
+                    <div class="card-body">
+                        <div class="small text-muted">@Display.Status(count.Status)</div>
+                        <div class="fs-3 fw-semibold">@count.Count</div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-between align-items-baseline">
+        <h2 class="h5">Latest shipments</h2>
+        <a href="shipments">All shipments</a>
+    </div>
+    @if (summary.Latest.Count == 0)
+    {
+        <p class="text-muted">There are no shipments yet.</p>
+    }
+    else
+    {
+        <ShipmentTable Items="summary.Latest" />
+    }
+}
+else if (Problem is null)
+{
+    <Loading />
+}
+
+@code {
+    /// <summary>Kept from the prerender to the interactive render, so the API is called once per visit, not twice.</summary>
+    [PersistentState]
+    public DashboardSummary? Summary { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Summary is not null)
+        {
+            return;
+        }
+
+        using var activity = AdminApi.Source.StartActivity("Admin Dashboard");
+
+        // One page per status with a page size of 1: the API's totalCount is the count. Run in parallel.
+        var latest = Api.CallAsync("ListShipments", (client, ct) => client.ListShipmentsAsync(1, 8, null, null, ct));
+        var counts = Enum.GetValues<ShipmentStatus>()
+            .Select(status => (Status: status, Call: Api.CallAsync($"CountShipments {status}", (client, ct) => client.ListShipmentsAsync(1, 1, status, null, ct))))
+            .ToList();
+        await Task.WhenAll(counts.Select(count => count.Call).Append(latest));
+
+        if (!Accept(latest.Result) || counts.Any(count => !Accept(count.Call.Result)))
+        {
+            return;
+        }
+
+        Summary = new DashboardSummary(
+            latest.Result.Value!.TotalCount,
+            [.. counts.Select(count => new StatusCount(count.Status, count.Call.Result.Value!.TotalCount))],
+            [.. latest.Result.Value.Items]);
+    }
+
+    public sealed record StatusCount(ShipmentStatus Status, int Count);
+
+    public sealed record DashboardSummary(int Total, IReadOnlyList<StatusCount> Counts, IReadOnlyList<ShipmentResponse> Latest);
+}

@@ -1,0 +1,22 @@
+@* Where the shipment is on its journey. Failed replaces Delivered as the last step. *@
+<ol class="journey list-unstyled d-flex flex-wrap gap-2 mb-0" aria-label="Shipment journey">
+    @foreach (var step in Steps)
+    {
+        var reached = Reached(step);
+        <li class="badge rounded-pill @(step == Status ? Display.StatusCss(step) : reached ? "text-bg-light border" : "bg-white border text-muted")"
+            aria-current="@(step == Status ? "step" : null)">
+            @(reached && step != Status ? "✓ " : string.Empty)@Display.Status(step)
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired]
+    public ShipmentStatus Status { get; set; }
+
+    private IEnumerable<ShipmentStatus> Steps =>
+        Status == ShipmentStatus.Failed ? Display.Journey.Take(4).Append(ShipmentStatus.Failed) : Display.Journey;
+
+    private bool Reached(ShipmentStatus step) =>
+        step == Status || (step != ShipmentStatus.Failed && (int)step < (int)(Status == ShipmentStatus.Failed ? ShipmentStatus.Delivered : Status));
+}

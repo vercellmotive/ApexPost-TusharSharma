@@ -1,0 +1,6 @@
+<span class="badge @Display.StatusCss(Status)">@Display.Status(Status)</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public ShipmentStatus Status { get; set; }
+}

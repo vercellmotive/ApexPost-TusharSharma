@@ -1,0 +1,50 @@
+@* The shipment fields, shared by the create and edit pages. Must be inside an EditForm. *@
+<fieldset class="row g-3" disabled="@Disabled">
+    <div class="col-md-6">
+        <label class="form-label" for="trackingNumber">Tracking number</label>
+        <InputText id="trackingNumber" class="form-control font-monospace" @bind-Value="Model.TrackingNumber" readonly="@IdentityReadOnly" placeholder="APX-10000001" />
+        <ValidationMessage For="() => Model.TrackingNumber" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="originBranchCode">Origin branch</label>
+        <InputText id="originBranchCode" class="form-control" @bind-Value="Model.OriginBranchCode" readonly="@IdentityReadOnly" placeholder="B001" />
+        <ValidationMessage For="() => Model.OriginBranchCode" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="recipientName">Recipient name</label>
+        <InputText id="recipientName" class="form-control" @bind-Value="Model.RecipientName" autocomplete="off" />
+        <ValidationMessage For="() => Model.RecipientName" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="recipientPhone">Recipient phone</label>
+        <InputText id="recipientPhone" class="form-control" @bind-Value="Model.RecipientPhone" placeholder="+61 2 5550 1234" autocomplete="off" />
+        <ValidationMessage For="() => Model.RecipientPhone" />
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="recipientAddress">Address</label>
+        <InputText id="recipientAddress" class="form-control" @bind-Value="Model.RecipientAddress" autocomplete="off" />
+        <ValidationMessage For="() => Model.RecipientAddress" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="city">City</label>
+        <InputText id="city" class="form-control" @bind-Value="Model.City" />
+        <ValidationMessage For="() => Model.City" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="weightKg">Weight (kg)</label>
+        <InputNumber id="weightKg" class="form-control" @bind-Value="Model.WeightKg" step="0.001" min="0.1" max="70" />
+        <ValidationMessage For="() => Model.WeightKg" />
+    </div>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public ShipmentForm Model { get; set; } = default!;
+
+    /// <summary>On the edit page the tracking number and origin are shown but cannot change (the API does not allow it).</summary>
+    [Parameter]
+    public bool IdentityReadOnly { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+}

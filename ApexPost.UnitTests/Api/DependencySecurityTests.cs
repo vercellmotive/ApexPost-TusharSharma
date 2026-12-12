@@ -14,6 +14,7 @@ public sealed class DependencySecurityTests
     public static TheoryData<string, string, string> PatchedPackages => new()
     {
         { "Microsoft.Bcl.Cryptography", "10.0.16", "CVE-2026-128145 / GHSA-jhxf-6qff-p2jg" },
+        { "Microsoft.Extensions.Validation", "10.0.16", "CVE-2026-136568 / GHSA-rqwp-67g9-2w53" },
     };
 
     [Theory]
