@@ -21,9 +21,16 @@ public sealed class EfShipmentStore(TrackingDbContext db) : IShipmentStore
 
         if (!string.IsNullOrWhiteSpace(query.City))
         {
-            // The column uses the database's case-insensitive collation, so "sydney" finds "Sydney".
+            // !!! DELIBERATELY VULNERABLE - week6-vuln-demo branch only, never merged (SECURITY-FINDINGS.md, DEMO-01) !!!
+            // SQL injection: the city from the query string is pasted into the SQL text, so "x' OR '1'='1" returns
+            // every shipment. The real code uses a LINQ Where, which EF Core sends as a parameter.
             var city = query.City.Trim();
-            shipments = shipments.Where(shipment => shipment.City == city);
+            var table = db.Database.ProviderName?.Contains("Sqlite", StringComparison.Ordinal) == true ? "Shipments" : "tracking.Shipments";
+            shipments = db.Shipments.FromSqlRaw($"SELECT * FROM {table} WHERE City = '{city}'").AsNoTracking();
+            if (query.Status is { } filtered)
+            {
+                shipments = shipments.Where(shipment => shipment.Status == filtered);
+            }
         }
 
         var total = await shipments.CountAsync(ct);

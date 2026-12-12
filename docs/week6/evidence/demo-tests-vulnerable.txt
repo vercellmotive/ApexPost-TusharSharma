@@ -1,0 +1,7 @@
+# week6-vuln-demo, vulnerable commit, built with -p:TreatWarningsAsErrors=false so the tests can run
+ApexPost.IntegrationTests.Api.InjectionTests.ListShipments_CityWithSqlInjectionPayload_MatchesNothing(payload: "x' OR '1'='1") [FAIL]
+ApexPost.IntegrationTests.Api.InjectionTests.ListShipments_CityWithSqlInjectionPayload_MatchesNothing(payload: "x' OR 1=1 --") [FAIL]
+ApexPost.IntegrationTests.Api.InjectionTests.ListShipments_CityWithSqlInjectionPayload_MatchesNothing(payload: "Sydney' UNION SELECT * FROM Shipments --") [FAIL]
+Failed!  - Failed:     3, Passed:     1, Skipped:     0, Total:     4, Duration: 5 s - ApexPost.IntegrationTests.dll (net10.0)
+ApexPost.UnitTests.Admin.AdminComponentTests.ShipmentDetails_ScriptInRecipientNameAndScanNotes_IsShownAsText [FAIL]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - ApexPost.UnitTests.dll (net10.0)
