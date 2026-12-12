@@ -1,0 +1,56 @@
+# dotnet-dump analyze (week6-debug-repro, after 6000 requests). Dump not committed.
+> dumpheap -stat -live -type <each leaking type>
+7ff7a8af87a0 6,000   192,000 ApexPost.Api.Hosting.ShipmentAuditTrail
+7ff7a8cab6a8 6,000   240,000 ApexPost.Tracking.Application.ShipmentService
+7ff7a8cab108 6,000   144,000 ApexPost.Tracking.Infrastructure.EfShipmentStore
+7ff7a8caa778 6,000   960,000 ApexPost.Tracking.Infrastructure.TrackingDbContext
+7ff7a8af85e0     1        24 ApexPost.Api.Hosting.ShipmentActivityNotifier
+
+> gcroot 01ada4e75ee8   (one ShipmentAuditTrail)
+Caching GC roots, this may take a while.
+Subsequent runs of this command will be faster.
+HandleTable:
+    000001ad9c161320 (strong handle)
+          -> 01ada4cad360     System.Threading.ThreadPoolBoundHandleOverlapped 
+          -> 01ada4cad288     System.Runtime.CompilerServices.StrongBox<System.Net.Sockets.SocketAsyncEventArgs> 
+          -> 01ada4cad0f8     System.Net.Sockets.Socket+AwaitableSocketAsyncEventArgs 
+          -> 01ada4dca5c8     System.Runtime.CompilerServices.AsyncTaskMethodBuilder<Microsoft.AspNetCore.Connections.ConnectionContext>+AsyncStateMachineBox<Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener+<AcceptAsync>d__10> 
+          -> 01ada4dca650     System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.Threading.Tasks.VoidTaskResult>+AsyncStateMachineBox<Microsoft.AspNetCore.Server.Kestrel.Core.Internal.ConnectionDispatcher<Microsoft.AspNetCore.Connections.ConnectionContext>+<>c__DisplayClass10_0+<<StartAcceptingConnectionsCore>g__AcceptConnectionsAsync|0>d> 
+          -> 01ada4cad0d8     Microsoft.AspNetCore.Server.Kestrel.Core.Internal.ConnectionDispatcher<Microsoft.AspNetCore.Connections.ConnectionContext>+<>c__DisplayClass10_0 
+          -> 01ada4dc0ff0     Microsoft.AspNetCore.Server.Kestrel.Core.Internal.ConnectionDispatcher<Microsoft.AspNetCore.Connections.ConnectionContext> 
+          -> 01ada495ce00     Microsoft.AspNetCore.Server.Kestrel.Core.Internal.ServiceContext 
+          -> 01ada4959a70     Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics 
+          -> 01ada495a3e0     System.Diagnostics.Metrics.UpDownCounter<System.Int64> 
+          -> 01ada495a428     System.Diagnostics.DiagLinkedList<System.Diagnostics.Metrics.ListenerSubscription> 
+          -> 01ada4a686c8     System.Diagnostics.DiagNode<System.Diagnostics.Metrics.ListenerSubscription> 
+          -> 01ada49ff738     System.Diagnostics.Metrics.MeterListener 
+          -> 01ada4a00920     System.Action<System.Diagnostics.Metrics.Instrument, System.Diagnostics.Metrics.MeterListener> 
+          -> 01ada49eb820     OpenTelemetry.Metrics.MeterProviderSdk 
+          -> 01ada49eb270     OpenTelemetry.Internal.SelfDiagnosticsConfigurationCoordinator+Registration 
+          -> 01ada49eaff8     Microsoft.Extensions.Options.OptionsMonitor<OpenTelemetry.SelfDiagnostics.SelfDiagnosticsOptions> 
+          -> 01ada49ea980     Microsoft.Extensions.Options.DelegatingOptionsFactory<OpenTelemetry.SelfDiagnostics.SelfDiagnosticsOptions> 
+          -> 01ada4847c98     Microsoft.Extensions.Configuration.ConfigurationManager 
+          -> 01ada485cf48     Microsoft.Extensions.Configuration.ConfigurationReloadToken 
+          -> 01ada485cf68     System.Threading.CancellationTokenSource 
+
+> dumpobj of the notifier's event field
+Name:        ApexPost.Api.Hosting.ShipmentActivityNotifier
+Fields:
+00007ff7ab45d2e8 0400004e        8 ...Private.CoreLib]]   No instance 000001adda2d7020 ShipmentTouched
+
+> gcroot 01ada4e75ee8 (the end of the chain, nearest the object)
+          -> 01ada4e97268     Microsoft.Extensions.DependencyInjection.ServiceProvider+ServiceAccessor 
+          -> 01ada48f7e28     Microsoft.Extensions.DependencyInjection.ServiceLookup.ConstructorCallSite 
+          -> 01ada48f7e00     Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceCallSite[] 
+          -> 01ada48f7a68     Microsoft.Extensions.DependencyInjection.ServiceLookup.ConstructorCallSite 
+          -> 01ada507f608     ApexPost.Api.Hosting.ShipmentActivityNotifier 
+          -> 01adda2d7020     System.EventHandler<System.String> 
+          -> 01adc7096060     System.Object[] 
+          -> 01ada4e760c8     System.EventHandler<System.String> 
+          -> 01ada4e75ee8     ApexPost.Api.Hosting.ShipmentAuditTrail 
+
+> dumpobj 000001adda2d7020   (the ShipmentTouched multicast delegate)
+Name:        System.EventHandler`1[[System.String, System.Private.CoreLib]]
+00007ff7a8454738 0400024d        8        System.Object   No instance 000001adda2d7020 _target
+00007ff7a8454738 040002f4       28        System.Object   No instance 000001adc7096060 _invocationList
+00007ff7a85473b0 040002f5       30        System.IntPtr  Yes instance 0000000000001770 _invocationCount
