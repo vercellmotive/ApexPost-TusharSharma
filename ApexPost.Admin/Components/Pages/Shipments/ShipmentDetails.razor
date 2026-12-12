@@ -111,9 +111,7 @@
                             <td>@scan.Location</td>
                             <td class="font-monospace small">@scan.CourierId</td>
                             <td>@(scan.RecipientSignatureName ?? "—")</td>
-                            @* !!! DELIBERATELY VULNERABLE - week6-vuln-demo branch only, never merged (SECURITY-FINDINGS.md, DEMO-02) !!!
-                               Stored XSS: courier notes are rendered as markup "to keep line breaks". *@
-                            <td class="small">@((MarkupString)(scan.Notes?.Replace("\n", "<br>") ?? "—"))</td>
+                            <td class="small">@(scan.Notes ?? "—")</td>
                             <td class="text-nowrap small text-muted">@Display.Time(scan.ReceivedAtUtc)</td>
                         </tr>
                     }
