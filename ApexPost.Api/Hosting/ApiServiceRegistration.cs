@@ -52,6 +52,10 @@ internal static class ApiServiceRegistration
         services.AddSingleton<ApexPost.Application.Interfaces.IPasswordHasher, ApexPost.Infrastructure.Services.Pbkdf2PasswordHasher>();
         services.AddScoped<ApexPost.Application.Services.StaffAuthenticationService>();
         services.AddSingleton<AccessTokenIssuer>();
+
+        // DEBUGGING-LOG investigation 3 (week6-debug-repro only): the leaking audit trail.
+        services.AddSingleton<ShipmentActivityNotifier>();
+        services.AddScoped<ShipmentAuditTrail>();
         services.AddHostedService<DevelopmentDatabase>();
         return services;
     }

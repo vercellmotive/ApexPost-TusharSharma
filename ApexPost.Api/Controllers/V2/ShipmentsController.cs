@@ -21,7 +21,7 @@ namespace ApexPost.Api.Controllers.V2;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
-public sealed class ShipmentsController(IShipmentService shipments) : ControllerBase
+public sealed class ShipmentsController(IShipmentService shipments, ApexPost.Api.Hosting.ShipmentAuditTrail audit, ApexPost.Api.Hosting.ShipmentActivityNotifier notifier) : ControllerBase
 {
     /// <summary>List shipments.</summary>
     /// <remarks>Lists shipments, newest first, a page at a time.</remarks>
@@ -46,6 +46,8 @@ public sealed class ShipmentsController(IShipmentService shipments) : Controller
     public async Task<ActionResult<Contracts.V2.ShipmentResponse>> Get(string trackingNumber, CancellationToken ct)
     {
         var result = await shipments.GetAsync(trackingNumber, ct);
+        notifier.Touch(trackingNumber);
+        _ = audit.Touched.Count;
         return result.Succeeded ? Ok(result.Value.ToResponseV2()) : this.ToProblem(result.Error);
     }
 
