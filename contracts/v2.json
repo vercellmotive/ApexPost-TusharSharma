@@ -229,7 +229,7 @@
           "Scans"
         ],
         "summary": "Get scan history.",
-        "description": "Gets the scan history of a shipment, oldest first.",
+        "description": "Gets the scan history of a shipment, oldest first. The notes and the signature name of a scan are returned only\nto Admin staff and to the courier who recorded the scan; for everyone else they are null.",
         "operationId": "ListScans",
         "parameters": [
           {
