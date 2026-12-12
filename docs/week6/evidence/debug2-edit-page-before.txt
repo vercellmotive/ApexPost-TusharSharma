@@ -1,0 +1,4 @@
+# One full page load of /shipments/APX-10000001/edit before the fix: two API reads with different trace ids (prerender, then the circuit). The 17:49:37 line is the details page visited first.
+[17:49:37 INF] HTTP GET /api/v2/shipments/APX-10000001 responded 200 in 483.9 ms (user STF015, trace 0dc8a1af21ee951f3dbe0814764ec056)
+[17:49:51 INF] HTTP GET /api/v2/shipments/APX-10000001 responded 200 in 21.2 ms (user STF015, trace ff4c81e25a03aa66a7bf3e4f109e6d72)
+[17:49:51 INF] HTTP GET /api/v2/shipments/APX-10000001 responded 200 in 4.3 ms (user STF015, trace ed4ce2e89a1cf5c5b345b72684912f21)

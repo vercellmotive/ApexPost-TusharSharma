@@ -332,6 +332,24 @@ public sealed class AdminLogicTests
         Assert.Equal(css, style);
     }
 
+    /// <summary>
+    /// DEBUGGING-LOG investigation 2: a prerendered page that loads API data must keep it for the interactive render,
+    /// or every visit reads the API twice (the edit page did). The API log count is the evidence; this guards the pattern.
+    /// </summary>
+    [Theory]
+    [InlineData(typeof(admin::ApexPost.Admin.Components.Pages.Home))]
+    [InlineData(typeof(admin::ApexPost.Admin.Components.Pages.Shipments.ShipmentList))]
+    [InlineData(typeof(admin::ApexPost.Admin.Components.Pages.Shipments.ShipmentDetails))]
+    [InlineData(typeof(admin::ApexPost.Admin.Components.Pages.Shipments.ShipmentEdit))]
+    public void DataPage_Prerendered_KeepsWhatItLoadedForTheCircuit(Type page)
+    {
+        // Act
+        var persisted = page.GetProperties().Where(property => property.IsDefined(typeof(Microsoft.AspNetCore.Components.PersistentStateAttribute), inherit: true)).ToList();
+
+        // Assert
+        Assert.NotEmpty(persisted);
+    }
+
     [Fact]
     public void Time_AnyOffset_IsShownInUtc()
     {

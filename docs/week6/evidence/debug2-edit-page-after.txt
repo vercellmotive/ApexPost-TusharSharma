@@ -1,0 +1,2 @@
+# One full page load of /shipments/APX-10000001/edit after the fix: one API read (the line at 17:50:42 was the open tab reconnecting after the admin restart)
+[17:50:47 INF] HTTP GET /api/v2/shipments/APX-10000001 responded 200 in 5.9 ms (user STF015, trace f43a19a91c49862e8da4ee1b4065ba59)

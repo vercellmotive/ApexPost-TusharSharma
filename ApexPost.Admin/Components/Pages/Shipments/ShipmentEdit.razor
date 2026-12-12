@@ -43,6 +43,13 @@ else if (Problem is null)
     [Parameter]
     public string TrackingNumber { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The shipment as loaded, kept from the prerender to the interactive render. DEBUGGING-LOG investigation 2: without
+    /// it, every visit read the shipment twice, once for the prerender and once when the circuit started.
+    /// </summary>
+    [PersistentState]
+    public ShipmentResponse? Loaded { get; set; }
+
     private ShipmentForm? _form;
     private ShipmentStatus? _status;
     private bool _saving;
@@ -51,11 +58,16 @@ else if (Problem is null)
 
     protected override async Task OnParametersSetAsync()
     {
-        var result = await Api.CallAsync("GetShipment", (client, ct) => client.GetShipmentAsync(Normalised, ct));
-        if (Accept(result))
+        if (Loaded?.TrackingNumber != Normalised)
         {
-            _form = ShipmentForm.From(result.Value!);
-            _status = result.Value!.Status;
+            var result = await Api.CallAsync("GetShipment", (client, ct) => client.GetShipmentAsync(Normalised, ct));
+            Loaded = Accept(result) ? result.Value : null;
+        }
+
+        if (Loaded is not null && _form is null)
+        {
+            _form = ShipmentForm.From(Loaded);
+            _status = Loaded.Status;
         }
     }
 
