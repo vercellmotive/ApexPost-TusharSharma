@@ -189,10 +189,17 @@ the overall timeout, so only that one should be able to fire.
 **Fix** (`946b8d8`). The test sets the attempt timeout to 5 s; the overall timeout is the only one that can fire at
 500 ms, however busy the machine is. Three full runs in a row then passed (803 passed, 36 SQL Server tests skipped).
 
-One more run in this period, right after a no-incremental build with SonarAnalyzer enabled, failed 48 integration tests at
-once in two unrelated classes (admin panel and EF model tests) and passed in full on the next run without any change.
-I did not find its cause. The most likely one is the test host loading assemblies while the build server was still
-writing them; it has not happened since.
+One more run in this period failed 48 integration tests at once in two unrelated classes (admin panel and EF model
+tests) and passed in full on the next run without any change. The most likely cause is outside the repository: a Visual
+Studio update was installing on the machine at the same time. The Windows event log shows 1 239 installer events between
+09:42 and 10:43 on 14 December; the failing run happened between the commits at 09:49 and 10:20, inside that window; and
+the .NET folders the update replaced carry times in it (SDK 10.0.402 changed at 10:11, runtime 11.0.1 created at 10:24,
+runtime 10.0.16 at 10:25, SDK 11.0.101 at 10:26). Replacing the SDK and runtime under a running test host would explain
+failures across unrelated classes. It is a strong correlation, not a proof: I did not capture the failing run's exact time. While the same installer was still busy,
+with the CPU at 100%, two other timing-sensitive Week 2 and Week 4 tests also failed once
+(`Lookup_ExceedsTimeout_ThrowsTimeoutException`, which uses 5 ms and 100 ms timers, and `Startup_WeakSigningKey_RefusesToStart`);
+both passed on their own, and two full runs after the installer finished were green (803 passed, 36 skipped).
+Lesson: do not trust a test run while software is being installed on the machine.
 
 ## Investigation 6: request log events appearing in another test's sink
 

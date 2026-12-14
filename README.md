@@ -523,10 +523,13 @@ Then open `http://localhost:18888`.
 Tests after Week 6: **803 passed, 36 skipped** (`dotnet test ApexPost.slnx`; the skipped tests need SQL Server through
 `APEXPOST_TEST_SQLSERVER`), with 80.0% line and 69.8% branch coverage ([`docs/week6/coverage/Summary.txt`](docs/week6/coverage/Summary.txt)).
 
-### Before deploying
+### SDK and runtime
 
-The machine's .NET runtime must be 10.0.16 or later: 10.0.0 to 10.0.15 are affected by CVE-2026-128145 and
-CVE-2026-136568 (SECURITY-FINDINGS.md, SEC-11). The package pins in the repository do not change the installed runtime.
+`global.json` builds the repository with the newest installed **.NET 10 SDK** (any 10.0.x feature band), so a .NET 11 SDK
+on the same machine is not picked up by accident. The machine's .NET runtime must be **10.0.16 or later**: 10.0.0 to
+10.0.15 are affected by CVE-2026-128145 and CVE-2026-136568 (SECURITY-FINDINGS.md, SEC-11). The package pins in the
+repository do not change the installed runtime. The Week 6 test suite was rerun on SDK 10.0.405 and runtime 10.0.16:
+803 passed, 36 skipped.
 
 ### AI usage (Week 6)
 
