@@ -116,7 +116,15 @@ public sealed class ResilienceTests : IDisposable
     public async Task GetShipment_OverallTimeout_ReturnsUnreachable()
     {
         // Arrange
-        using var harness = new ClientHarness(options: ClientHarness.FastOptions with { TotalTimeout = TimeSpan.FromMilliseconds(500), MinimumThroughput = 100 });
+        // Week 6: the per-attempt timeout is longer than the overall one, so the overall timeout is the only one that can
+        // fire. With FastOptions' 300 ms attempt timeout the two raced, and under a busy full-suite run the test failed
+        // now and then (DEBUGGING-LOG, "flaky test").
+        using var harness = new ClientHarness(options: ClientHarness.FastOptions with
+        {
+            TotalTimeout = TimeSpan.FromMilliseconds(500),
+            AttemptTimeout = TimeSpan.FromSeconds(5),
+            MinimumThroughput = 100,
+        });
         harness.Server.Fallback = async _ =>
         {
             await Task.Delay(TimeSpan.FromSeconds(5), harness.Server.RequestAborted);

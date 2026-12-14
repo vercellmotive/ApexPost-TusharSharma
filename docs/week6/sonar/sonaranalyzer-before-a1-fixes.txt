@@ -1,0 +1,112 @@
+# SonarAnalyzer.CSharp 10.38 (SonarQube's C# rules, run locally with S3776 and S1541 switched on), week6 branch before the A1 fixes
+ApexPost.Admin/Api/AdminApi.cs:47 S6667 Logging in a catch clause should pass the caught exception as a parameter.
+ApexPost.Admin/Auth/AdminSignIn.cs:31 S6667 Logging in a catch clause should pass the caught exception as a parameter.
+ApexPost.Admin/Components/Shared/ApiPageBase.cs:42 S1075 Remove this hardcoded path-delimiter.
+ApexPost.Admin/Components/Shared/ApiValidationErrors.cs:57 S3220 Review this call, which partially matches an overload without 'params'. The partial match is 'string[] string.Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None)'.
+ApexPost.Admin/Components/Shared/ApiValidationErrors.cs:57 S6608 Indexing at Count-1 should be used instead of the "Enumerable" extension method "Last"
+ApexPost.Admin/Components/Shared/JourneyTracker.razor:6 S3358 Extract this nested ternary operation into an independent statement.
+ApexPost.Admin/Hosting/AdminHosting.cs:116 S3241 Change return type to 'void'; not a single caller uses the returned value.
+ApexPost.Admin/Program.cs:13 S6966 Await RunAsync instead.
+ApexPost.Admin/Program.cs:16 S1118 Add a 'protected' constructor or the 'static' keyword to the class declaration.
+ApexPost.Api/Errors/GlobalExceptionHandler.cs:51 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.Api/Hosting/ApiVersions.cs:17 S1075 Refactor your code not to use hardcoded absolute paths or URIs.
+ApexPost.Api/Hosting/OpenApiDocuments.cs:256 S1541 The Cyclomatic Complexity of this method is 11 which is greater than 10 authorized.
+ApexPost.Api/Hosting/OpenApiDocuments.cs:58 S1075 Refactor your code not to use hardcoded absolute paths or URIs.
+ApexPost.Api/Program.cs:63 S6966 Await RunAsync instead.
+ApexPost.Api/Program.cs:66 S1118 Add a 'protected' constructor or the 'static' keyword to the class declaration.
+ApexPost.Application/Pricing/IPricingStrategy.cs:28 S1541 The Cyclomatic Complexity of this method is 18 which is greater than 10 authorized.
+ApexPost.Application/Pricing/IPricingStrategy.cs:55 S1541 The Cyclomatic Complexity of this method is 12 which is greater than 10 authorized.
+ApexPost.Application/Pricing/IPricingStrategy.cs:81 S1541 The Cyclomatic Complexity of this method is 11 which is greater than 10 authorized.
+ApexPost.Application/Services/ApexPostApplicationServices.cs:322 S1541 The Cyclomatic Complexity of this method is 18 which is greater than 10 authorized.
+ApexPost.Application/Services/ApexPostApplicationServices.cs:322 S3776 Refactor this method to reduce its Cognitive Complexity from 19 to the 15 allowed.
+ApexPost.Application/Services/ApexPostApplicationServices.cs:377 S1994 This loop's stop incrementer updates 'attempt' but the stop condition doesn't test any variables.
+ApexPost.Application/Services/ApexPostApplicationServices.cs:517 S2325 Make 'AddIdentityVerification' a static method.
+ApexPost.Client.Consumer/ConsumerDemo.cs:26 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:30 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:42 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:45 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:51 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:56 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:63 S6966 Await WriteLineAsync instead.
+ApexPost.Client.Consumer/ConsumerDemo.cs:68 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Core/Api/ApexApiClient.cs:134 S1541 The Cyclomatic Complexity of this method is 12 which is greater than 10 authorized.
+ApexPost.Courier.Core/Api/ApexApiClient.cs:78 S6667 Logging in a catch clause should pass the caught exception as a parameter.
+ApexPost.Courier.Core/Sync/ScanSyncService.cs:76 S1541 The Cyclomatic Complexity of this method is 13 which is greater than 10 authorized.
+ApexPost.Courier.Core/Sync/ScanSyncService.cs:76 S3776 Refactor this method to reduce its Cognitive Complexity from 24 to the 15 allowed.
+ApexPost.Courier.Core/ViewModels/SyncStatusViewModel.cs:43 S2325 Make 'OfflineBanner' a static property.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:112 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:115 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:141 S6444 Pass a timeout to limit the execution time.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:147 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:187 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:191 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:195 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:200 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:205 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:208 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:290 S3267 Loops should be simplified using the "Where" LINQ method
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:59 S6966 Await WriteAsync instead.
+ApexPost.Courier.Offline.Harness/HarnessApp.cs:75 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline.Harness/Program.cs:15 S127 Do not update the stop condition variable 'index' in the body of the for loop.
+ApexPost.Courier.Offline.Harness/Program.cs:23 S6966 Await WriteLineAsync instead.
+ApexPost.Courier.Offline/Domain/ShipmentScan.cs:100 S3928 The parameter name 'SyncStatus' is not declared in the argument list.
+ApexPost.Courier.Offline/Domain/ShipmentScan.cs:105 S3928 The parameter name 'ScannedAtUtc' is not declared in the argument list.
+ApexPost.Courier.Offline/Domain/ShipmentScan.cs:110 S3928 The parameter name 'ScannedAtUtc' is not declared in the argument list.
+ApexPost.Courier.Offline/Domain/ShipmentScan.cs:77 S3928 The parameter name 'Id' is not declared in the argument list.
+ApexPost.Courier.Offline/Domain/ShipmentScan.cs:95 S3928 The parameter name 'ScanType' is not declared in the argument list.
+ApexPost.Courier.Offline/Storage/CourierDatabase.cs:21 S9422 Use 'System.Threading.Lock' for field '_gate'.
+ApexPost.Courier.Offline/Sync/FakeShipmentUploader.cs:22 S2365 Refactor 'Attempts' into a method, properties should not copy collections.
+ApexPost.Domain/Entities/DomainEntities.cs:20 S2292 Make this an auto-implemented property and remove its backing field.
+ApexPost.Domain/Entities/DomainEntities.cs:315 S1541 The Cyclomatic Complexity of this method is 15 which is greater than 10 authorized.
+ApexPost.Domain/Entities/DomainEntities.cs:400 S1541 The Cyclomatic Complexity of this method is 12 which is greater than 10 authorized.
+ApexPost.Domain/Entities/DomainEntities.cs:417 S3267 Loop should be simplified by calling Select(moneyOrder => moneyOrder.MoneyOrder)
+ApexPost.Domain/Entities/DomainEntities.cs:99 S2292 Make this an auto-implemented property and remove its backing field.
+ApexPost.Domain/ValueObjects/CoreValueObjects.cs:81 S3928 The parameter name 'Kilograms' is not declared in the argument list.
+ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:123 S3358 Extract this nested ternary operation into an independent statement.
+ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:48 S1541 The Cyclomatic Complexity of this method is 16 which is greater than 10 authorized.
+ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:48 S3776 Refactor this method to reduce its Cognitive Complexity from 30 to the 15 allowed.
+ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:55 S2245 Use a cryptographically strong random number generator.
+ApexPost.Infrastructure/Persistence/EntityConfigurations.cs:60 S1541 The Cyclomatic Complexity of this method is 14 which is greater than 10 authorized.
+ApexPost.Infrastructure/Persistence/PersistenceMapper.cs:10 S4136 All 'ToDomain' method overloads should be adjacent.
+ApexPost.Infrastructure/Persistence/PersistenceMapper.cs:22 S4136 All 'ToRecord' method overloads should be adjacent.
+ApexPost.Infrastructure/Persistence/PersistenceMapper.cs:29 S4136 All 'CopyTo' method overloads should be adjacent.
+ApexPost.Observability/ObservabilityRegistration.cs:158 S3358 Extract this nested ternary operation into an independent statement.
+ApexPost.Tracking.Infrastructure/TrackingDbContext.cs:32 S6618 Use "string.Create" instead of "FormattableString".
+ApexPost.Tracking/Application/ShipmentService.cs:147 S1541 The Cyclomatic Complexity of this method is 16 which is greater than 10 authorized.
+ApexPost.Tracking/Domain/Shipment.cs:29 S1144 Remove the unused private setter 'set_Id'.
+ApexPost.Web/Authorization/AuditingAuthorizationResultHandler.cs:25 S1541 The Cyclomatic Complexity of this method is 15 which is greater than 10 authorized.
+ApexPost.Web/Controllers/AccountController.cs:33 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/BranchesController.cs:41 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/BranchesController.cs:82 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/CounterController.cs:146 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/CounterController.cs:168 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/CounterController.cs:65 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/IntegrationController.cs:13 S6931 Change the paths of the actions of this controller to be relative and add a controller route with the common prefix.
+ApexPost.Web/Controllers/IntegrationController.cs:31 S6932 Use model binding instead of accessing the raw request data
+ApexPost.Web/Controllers/ProductsController.cs:100 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/ProductsController.cs:41 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/ProductsController.cs:80 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/ReportsController.cs:39 S3358 Extract this nested ternary operation into an independent statement.
+ApexPost.Web/Controllers/ServicesController.cs:40 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/ServicesController.cs:77 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/ShippingController.cs:37 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/StaffController.cs:43 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/StaffController.cs:85 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Controllers/StockController.cs:28 S6967 ModelState.IsValid should be checked in controller actions.
+ApexPost.Web/Filters/AuditActionFilter.cs:129 S1541 The Cyclomatic Complexity of this method is 16 which is greater than 10 authorized.
+ApexPost.Web/Filters/AuditActionFilter.cs:20 S1541 The Cyclomatic Complexity of this method is 16 which is greater than 10 authorized.
+ApexPost.Web/Filters/AuditActionFilter.cs:97 S1541 The Cyclomatic Complexity of this method is 11 which is greater than 10 authorized.
+ApexPost.Web/Middleware/GlobalExceptionMiddleware.cs:22 S6667 Logging in a catch clause should pass the caught exception as a parameter.
+ApexPost.Web/Models/BranchFormViewModel.cs:7 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/ProductFormViewModel.cs:17 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/RequestModels.cs:22 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/RequestModels.cs:25 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/RequestModels.cs:30 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/ServiceFormViewModels.cs:33 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/ServiceFormViewModels.cs:36 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/ServiceFormViewModels.cs:56 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/StaffFormViewModel.cs:26 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/TransactionFormViewModel.cs:28 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Models/TransactionFormViewModel.cs:30 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+ApexPost.Web/Program.cs:23 S6966 Await RunAsync instead.
+ApexPost.Web/Program.cs:25 S1118 Add a 'protected' constructor or the 'static' keyword to the class declaration.

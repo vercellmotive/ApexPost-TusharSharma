@@ -20,6 +20,12 @@ var app = builder.Build();
 app.UseApexPostPipeline();
 app.MapApexPostEndpoints();
 
-app.Run();
+await app.RunAsync();
 
-public partial class Program { }
+public partial class Program
+{
+    /// <summary>Only the generated entry point creates it.</summary>
+    protected Program()
+    {
+    }
+}

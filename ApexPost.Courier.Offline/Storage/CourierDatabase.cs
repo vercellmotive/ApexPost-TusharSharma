@@ -18,7 +18,7 @@ public sealed class CourierDatabase : IDisposable
     private readonly Database _database;
     private readonly Collection _collection;
     private readonly Action<string>? _log;
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private ListenerToken? _changeToken;
     private int _listening;
     private int _pendingCount;

@@ -60,7 +60,13 @@ app.MapControllers();
 app.MapPartnerEndpoints();
 app.MapDevelopmentTokens();
 
-app.Run();
+await app.RunAsync();
 
 /// <summary>The API entry point. Public so integration tests can host it with WebApplicationFactory.</summary>
-public partial class Program;
+public partial class Program
+{
+    /// <summary>Only the generated entry point creates it.</summary>
+    protected Program()
+    {
+    }
+}

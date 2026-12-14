@@ -153,10 +153,7 @@ public static class ObservabilityRegistration
         {
             options.Logger = hostLogger;
             options.MessageTemplate = "HTTP {RequestMethod:l} {RequestPath:l} responded {StatusCode} in {Elapsed:0.0} ms";
-            options.GetLevel = (context, _, exception) =>
-                exception is not null || context.Response.StatusCode >= StatusCodes.Status500InternalServerError ? LogEventLevel.Error
-                : IsNoise(context.Request.Path) ? LogEventLevel.Verbose
-                : LogEventLevel.Information;
+            options.GetLevel = RequestLevel;
             options.EnrichDiagnosticContext = (diagnostics, context) =>
             {
                 diagnostics.Set("UserId", UserId(context.User));
@@ -191,6 +188,17 @@ public static class ObservabilityRegistration
             }
         });
         return app;
+    }
+
+    // Errors for failed requests, Verbose for static files and SignalR traffic, Information for the rest.
+    internal static LogEventLevel RequestLevel(HttpContext context, double elapsedMilliseconds, Exception? exception)
+    {
+        if (exception is not null || context.Response.StatusCode >= StatusCodes.Status500InternalServerError)
+        {
+            return LogEventLevel.Error;
+        }
+
+        return IsNoise(context.Request.Path) ? LogEventLevel.Verbose : LogEventLevel.Information;
     }
 
     internal static string UserId(ClaimsPrincipal user) =>

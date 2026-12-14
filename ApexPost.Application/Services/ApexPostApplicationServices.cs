@@ -327,6 +327,33 @@ public sealed class TransactionService
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        ValidateBasket(request);
+
+        // Losing a rowversion race does not mean the stock is gone, so the sale is re-run on fresh data.
+        // Every attempt re-checks stock, so a retry can never oversell; the last conflict still reaches the clerk.
+        for (var attempt = 1; attempt <= MaximumSaleAttempts; attempt++)
+        {
+            try
+            {
+                return await CheckoutOnceAsync(branchCode, clerkId, request, transactionId, ct);
+            }
+            catch (ConcurrencyConflictException) when (attempt < MaximumSaleAttempts)
+            {
+                _unitOfWork.DiscardPendingChanges();
+                await Task.Delay(Random.Shared.Next(10, 50 * attempt), ct);
+            }
+        }
+
+        // Not reached: the last attempt either returns or lets its ConcurrencyConflictException through.
+        throw new InvalidOperationException("The checkout retry loop ended without a result.");
+    }
+
+    /// <summary>
+    /// Week 6 (A1): the basket rules, moved out of <see cref="CheckoutAsync"/>, whose cognitive complexity was 19 against
+    /// Sonar's 15 (S3776). The checks and their order are unchanged.
+    /// </summary>
+    private void ValidateBasket(CounterCheckoutRequest request)
+    {
         if (request.RetailItems.Count > 20)
         {
             throw new DomainValidationException("A basket can contain at most 20 distinct retail items.");
@@ -340,16 +367,7 @@ public sealed class TransactionService
 
         foreach (var moneyOrder in request.MoneyOrders)
         {
-            if (moneyOrder.Amount <= 0 || moneyOrder.Amount > _rules.MaximumMoneyOrderAmount.Amount)
-            {
-                throw new DomainValidationException(
-                    $"Money order amount must be above zero and at most {_rules.MaximumMoneyOrderAmount.Amount}.");
-            }
-
-            if (string.IsNullOrWhiteSpace(moneyOrder.Sender) || string.IsNullOrWhiteSpace(moneyOrder.Recipient))
-            {
-                throw new DomainValidationException("Sender and recipient are required for a money order.");
-            }
+            ValidateMoneyOrder(moneyOrder);
         }
 
         if (request.MoneyOrders.Any(moneyOrder => moneyOrder.Amount > _rules.HighValueMoneyOrderThreshold.Amount)
@@ -371,20 +389,19 @@ public sealed class TransactionService
         {
             throw new DomainValidationException("Add at least one retail item or service to the transaction.");
         }
+    }
 
-        // Losing a rowversion race does not mean the stock is gone, so the sale is re-run on fresh data.
-        // Every attempt re-checks stock, so a retry can never oversell; the last conflict still reaches the clerk.
-        for (var attempt = 1; ; attempt++)
+    private void ValidateMoneyOrder(MoneyOrderRequest moneyOrder)
+    {
+        if (moneyOrder.Amount <= 0 || moneyOrder.Amount > _rules.MaximumMoneyOrderAmount.Amount)
         {
-            try
-            {
-                return await CheckoutOnceAsync(branchCode, clerkId, request, transactionId, ct);
-            }
-            catch (ConcurrencyConflictException) when (attempt < MaximumSaleAttempts)
-            {
-                _unitOfWork.DiscardPendingChanges();
-                await Task.Delay(Random.Shared.Next(10, 50 * attempt), ct);
-            }
+            throw new DomainValidationException(
+                $"Money order amount must be above zero and at most {_rules.MaximumMoneyOrderAmount.Amount}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(moneyOrder.Sender) || string.IsNullOrWhiteSpace(moneyOrder.Recipient))
+        {
+            throw new DomainValidationException("Sender and recipient are required for a money order.");
         }
     }
 

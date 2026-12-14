@@ -381,6 +381,34 @@ public sealed class PersistenceModelTests
         Assert.All(record.Payments, payment => Assert.Equal("Cash", payment.Method));
     }
 
+    /// <summary>
+    /// Week 6 (A1): a characterization test written before BuildHistory was split to bring its cognitive complexity
+    /// under Sonar's limit. The history comes from a fixed seed, so the same inputs must give exactly the Week 5
+    /// history: every branch, counter, clerk, status, payment method, time and line. Only the Guid ids, which are new
+    /// each run, are blanked before hashing.
+    /// </summary>
+    [Fact]
+    public void BuildHistory_FixedInputs_GivesTheSameHistoryAsBeforeTheRefactor()
+    {
+        // Arrange
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        List<T> Read<T>(string file) => JsonSerializer.Deserialize<List<T>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", file)), options)!;
+        var seeded = Read<Transaction>("transaction.json");
+
+        // Act
+        var history = DatabaseSeeder.BuildHistory(Read<Branch>("branch.json"), Read<Staff>("staff.json"), Read<Product>("product.json"), seeded, new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero));
+
+        // Assert
+        var json = System.Text.RegularExpressions.Regex.Replace(
+            JsonSerializer.Serialize(history.Skip(seeded.Count)),
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+            "guid");
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(json)));
+        Assert.Equal(Week5HistoryHash, hash);
+    }
+
+    private const string Week5HistoryHash = "B7287D01714CA8695B8F717DDBBDDE0C26F04079094C52A05FB91A1779DAEDDC";
+
     [Fact]
     public void BuildHistory_SameInputsTwice_MeetsTheVolumeAndStaysValid()
     {

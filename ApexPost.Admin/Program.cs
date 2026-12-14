@@ -10,7 +10,13 @@ builder.Services.AddApexPostAdmin();
 
 var app = builder.Build();
 app.UseApexPostAdmin();
-app.Run();
+await app.RunAsync();
 
 /// <summary>The admin panel entry point. Public so integration tests can host it with WebApplicationFactory.</summary>
-public partial class Program;
+public partial class Program
+{
+    /// <summary>Only the generated entry point creates it.</summary>
+    protected Program()
+    {
+    }
+}
