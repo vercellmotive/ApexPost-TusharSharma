@@ -537,8 +537,9 @@ Week 6 was done with **Claude Code**, Anthropic's coding agent (model Claude Opu
 student's request. It wrote the Week 6 code, tests, scripts and reports, ran the tools (build, tests, coverage, NuGet
 audit, SonarAnalyzer, `dotnet-dump`, `dotnet-counters`, the dynamic security tests, headless Edge for the panel and
 dashboard screenshots) and recorded their output. Every Week 6 commit says so in a `Co-Authored-By` trailer. Steps
-that need the Visual Studio, Burp Suite or SonarQube user interfaces, and the SonarQube token, were the student's.
-The reports say which evidence is still to be captured by hand.
+that need the Visual Studio, Burp Suite or SonarQube user interfaces, and the SonarQube token, are the student's and
+were still to be done on 14 December 2026: the SonarQube server analysis, the Burp run and the Visual Studio
+screenshots. The reports mark each of them.
 
 ## Solution layout
 

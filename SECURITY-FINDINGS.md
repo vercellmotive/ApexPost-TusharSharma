@@ -115,6 +115,9 @@ for the S2077 hotspot and the EF1002 issue SonarQube imports. QUALITY-REPORT.md 
 
 ## 5. Burp testing (A3)
 
+**Status (14 December 2026): the tests ran, but not yet through Burp.** All 34 requests were sent directly to the apps
+by the script below. The run through Burp's proxy and the Burp screenshots are still to be done.
+
 ### Method
 
 All three apps ran on this machine (API `https://localhost:7180`, web app `https://localhost:7125`, admin panel
@@ -126,8 +129,10 @@ BURP=1 bash tools/week6/burp-tests.sh
 ```
 
 With `BURP=1` every request goes through Burp Suite Community's proxy (`127.0.0.1:8080`, Burp's CA trusted), so all
-34 appear in **Proxy > HTTP history**. Without it they go direct. The script records request, expected result and
-actual result in `docs/week6/evidence/security-tests-*.md`. How each Burp tool was used:
+34 appear in **Proxy > HTTP history**. Without it they go direct, which is how the results below were produced. The script records request, expected result and
+actual result in `docs/week6/evidence/security-tests-*.md`. The script builds the
+tampered and unsigned tokens itself; "in Decoder" in its output names the manual equivalent. What each Burp tool is
+for when the tests are repeated by hand:
 
 - **Repeater**: A3 (DELETE with the tampered token), Z1 and Z2 (the scan history URL with different couriers'
   tokens), Z3 (changing `courierId` in the upload body), Z4 and Z5 (method and role), I1 to I3 (payloads in the
@@ -148,7 +153,7 @@ problems, and against this branch to retest the fixes.
 |---|---|---|---|---|---|
 | A1 | Authentication | `GET /api/v2/shipments` without a token | 401, `WWW-Authenticate: Bearer` | 401 | 401 |
 | A2 | Authentication | Correctly signed token that expired an hour ago | 401, detail says expired | 401 | 401 |
-| A3 | Authentication | Courier token edited to `"role":"Admin"` in Decoder, signature kept, `DELETE` | 401 | 401 | 401 |
+| A3 | Authentication | Courier token edited to `"role":"Admin"`, signature kept, `DELETE` | 401 | 401 | 401 |
 | A4 | Authentication | Unsigned token (`alg: none`) claiming Admin | 401 | 401 | 401 |
 | A5 | Authentication | Partner route without `X-Api-Key` | 401 | 401 | 401 |
 | A6 | Authentication | Partner route with a wrong key | 401 | 401 | 401 |
@@ -188,8 +193,8 @@ the status page re-executed the request (DEBUGGING-LOG.md, investigation 4). P4 
 
 ### Screenshots
 
-Burp is a desktop application, so its screenshots are taken by hand after running `BURP=1 bash tools/week6/burp-tests.sh`,
-and saved in `docs/week6/burp/`:
+**Not taken yet.** Burp is a desktop application, so its screenshots are taken by hand after running
+`BURP=1 bash tools/week6/burp-tests.sh`, and will be saved in `docs/week6/burp/`:
 
 | File | What it shows |
 |---|---|
@@ -201,4 +206,5 @@ and saved in `docs/week6/burp/`:
 | `06-response-headers.png` | An API response with the security headers (H1 to H3) |
 | `07-admin-cookie-flags.png` | The admin panel's `Set-Cookie` with `__Host-`, HttpOnly, Secure, SameSite=Strict (P2) |
 
-Rule followed: Burp only ever pointed at `localhost`. No external or third-party site was tested.
+Rule followed: every test request went to `localhost`, and the script has no other target. No external or third-party
+site was tested.

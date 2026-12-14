@@ -10,8 +10,9 @@ from user secrets. Both dumps were deleted as soon as they had been analysed.
 
 A note on tools: the command-line tools (`dotnet-dump`, `dotnet-counters`, `dotnet-trace`, all in
 `dotnet-tools.json`) and the logs were run and their output is committed. The Visual Studio windows (breakpoint
-conditions, tracepoints, Diagnostic Tools) are interactive. For those, each investigation gives the exact place, condition
-and steps, and the screenshot file it belongs in.
+conditions, tracepoints, Diagnostic Tools) are interactive and **have not been run yet (14 December 2026)**. For those,
+each investigation gives the exact place, condition and steps, the result to expect, and the screenshot file it belongs
+in. The root causes below were found with the command-line evidence, not with Visual Studio.
 
 ## Investigation 1: a contract test that failed only for one schema, only on Windows (conditional breakpoint, tracepoint)
 
@@ -32,15 +33,15 @@ machine. One version failing and the other passing points at data that only v2 h
    ```
 2. `git ls-files --eol ApexPost.Api/Contracts/V2/PartnerShipmentResponse.cs` showed `i/lf w/crlf`: LF in the repository,
    CRLF in this working copy (`core.autocrlf=true` on Windows).
-3. **Conditional breakpoint and tracepoint** to see which schemas carry a carriage return, without stopping on the
+3. **Conditional breakpoint and tracepoint (still to be run in Visual Studio)** to see which schemas carry a carriage return, without stopping on the
    other twenty. In `ApexPost.Api/Hosting/OpenApiDocuments.cs`, `LineEndingTransformer.NormaliseSchema`, on the line
    `schema.Description = Normalise(schema.Description);`:
    - Breakpoint > Conditions > *Conditional expression*, *Is true*: `schema.Description != null && schema.Description.Contains('\r')`
    - Actions > *Log a message* (tracepoint), with *Continue code execution* ticked:
      `CRLF in schema {schema.Title ?? schema.Description.Substring(0, 40)}`
    - Run `ContractTests` under the debugger (Test Explorer > Debug). The breakpoint sits on the line that normalises, so it
-     sees each description before the fix changes it. The tracepoint writes **one line** to the Output window, for
-     `PartnerShipmentResponse`, and the conditional breakpoint stops exactly once among all the schemas. Its multi-line
+     sees each description before the fix changes it. Expected, from the diff in step 1: the tracepoint writes **one line**
+     to the Output window, for `PartnerShipmentResponse`, and the conditional breakpoint stops once among all the schemas. Its multi-line
      `<summary>` is the only XML comment on a v2 schema that wraps onto two lines.
    - Screenshots: `docs/week6/debugging/01-conditional-breakpoint.png` (the condition dialog and the stop in the Locals
      window), `docs/week6/debugging/02-tracepoint-output.png` (the Output window line).
@@ -75,9 +76,9 @@ already keeps what it loaded with `[PersistentState]`; the edit page did not.
   ```
 - The two trace ids belong to two different admin panel traces: one under the page request (prerender), one under the
   circuit's `ComponentHub/UpdateRootComponents` call. The trace view shows the duplicate `Admin GetShipment` span.
-- **Visual Studio:** Debug > Performance Profiler > *Events Viewer* (or *.NET Counters*), target the admin panel, start,
-  open one edit page, stop. Filter the events on `System.Net.Http` / `RequestStart`: two request events for the
-  shipment per page load. With the debugger instead, the Diagnostic Tools *Events* tab shows the same with a breakpoint
+- **Visual Studio (still to be run):** Debug > Performance Profiler > *Events Viewer* (or *.NET Counters*), target the admin panel, start,
+  open one edit page, stop. Filter the events on `System.Net.Http` / `RequestStart`. Expected before the fix, from
+  the log above: two request events for the shipment per page load. With the debugger instead, the Diagnostic Tools *Events* tab shows the same with a breakpoint
   on `ShipmentEdit.OnParametersSetAsync` hit twice for one navigation. Screenshot:
   `docs/week6/debugging/03-diagnostic-tools-events.png`.
 
