@@ -1,0 +1,204 @@
+# Security findings (Week 6, A2 and A3)
+
+This file records the static and dynamic security review of ApexPost for Week 6: what was scanned, with which tool,
+what was found, and what happened to each finding. The scope is the API, the counter web app, the Application, Domain
+and Infrastructure layers, the courier client code (`Courier.Core`, `Courier.Offline` and the MAUI app) and the new admin
+panel. Every test ran on this machine against `localhost` only, with fictional data.
+
+Branch: `week6-security-admin`. The deliberately vulnerable demo is on `week6-vuln-demo` and is never merged.
+
+## 1. Tools
+
+| Tool | What it checked | How it ran |
+|---|---|---|
+| NuGet audit and `dotnet list package --vulnerable --include-transitive` | Known advisories in direct and transitive packages | Every restore (warnings are errors, so a vulnerable package fails the build), plus the command for the report. Output: `docs/week6/evidence/sast-*.txt` |
+| .NET analyzers: the compiler, the .NET SDK analyzers and the EF Core analyzer (EF1002, SQL injection in raw SQL) | Code patterns, on every build | `dotnet build`, warnings as errors (`Directory.Build.props`) |
+| SonarAnalyzer.CSharp 10.38 (the rules SonarQube runs for C#, including its security hotspot rules) | Security hotspots, bugs and code smells | Run locally with `-p:SonarLocal=true`; findings in `docs/week6/sonar/sonaranalyzer-*.txt` |
+| SonarQube Community 26.11 (server) | The same rules with coverage, hotspot review and the quality gate | `tools/week6/sonar.sh`. See QUALITY-REPORT.md for its status |
+| Git history search | Secrets ever committed, in all 134 commits | `git log --all -p -G '<pattern>'` for JWTs, keys, passwords and connection strings |
+| `tools/week6/burp-tests.sh`, through Burp Suite Community or direct | Authentication, authorization, injection, headers and cookies of the running apps | Section 5 |
+
+## 2. Findings
+
+Severity is the rating I gave it for this system, not a tool's default.
+
+| ID | Tool | Category | File and line | Severity | Status | Fix commit | Reasoning |
+|---|---|---|---|---|---|---|---|
+| SEC-01 | NuGet audit, `dotnet list package --vulnerable` | Vulnerable dependency | `ApexPost.Api/ApexPost.Api.csproj` (transitive, from `Microsoft.IdentityModel.Tokens` 8.19.2) | High | Fixed | `955f423` | `Microsoft.Bcl.Cryptography` 10.0.2 is affected by CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, .NET denial of service, published 10 Dec 2026). `master` no longer restored because warnings are errors. A direct reference pins 10.0.16 for every project that references the API. `DependencySecurityTests` fails if any resolved version is below 10.0.16. |
+| SEC-07 | NuGet audit | Vulnerable dependency (test only) | `ApexPost.UnitTests/ApexPost.UnitTests.csproj` (transitive, from bUnit) | High in a test host | Fixed | `36aa5a1` | bUnit pulls `Microsoft.Extensions.Validation` 10.0.13, affected by CVE-2026-136568 (GHSA-rqwp-67g9-2w53). Pinned to 10.0.16 and added to `DependencySecurityTests`. |
+| SEC-11 | Runtime check (`dotnet --list-runtimes`) | Vulnerable runtime | This machine: Microsoft.NETCore.App and Microsoft.AspNetCore.App 10.0.13 | High | **Open: needs the machine's owner** | — | Both advisories above are fixed in the .NET runtime too, from 10.0.16. A package pin fixes what the app ships; a framework-dependent app still runs on the installed runtime. Installing the 10.0.16 runtime (or a 10.0.4xx SDK that includes it) changes the machine, so it is left to its owner. Production hosts must run 10.0.16 or later. |
+| SEC-02 | Code review of `Program.cs` | Insecure storage (token in browser storage) | `ApexPost.Api/Program.cs` (Swagger UI, Development only) | Low | Fixed | `a26c001` | `EnablePersistAuthorization()` kept the bearer token in `localStorage`, where any script on the origin can read it and it survives the browser session. Removed; `Week6SecurityTests.SwaggerUi_Development_DoesNotPersistTheTokenInBrowserStorage`. |
+| SEC-03 | Code review, confirmed by reading the database file | Insecure storage (personal data in plain text) | `ApexPost.Courier.Offline/Storage/ScanDocumentMapper.cs` | Medium | Fixed | `4335e8e` | Couchbase Lite Community Edition cannot encrypt the file, so signature names and courier notes were stored in plain text on the device (`docs/week6/evidence/sec03-baseline-plaintext-on-disk.txt`). Now AES-256-GCM per value, bound to the document id and field, with the key in MAUI SecureStorage. `FieldEncryptionTests` reads the closed database files byte by byte. Details in MOBILE-SECURITY.md. |
+| SEC-04 | Dynamic test Z1 (section 5) | Broken access control (IDOR) | `ApexPost.Api/Controllers/ShipmentScansController.cs`, `List` | Medium | Fixed | `a26c001` | Any courier could read the signature name and notes of every other courier's scans by changing the tracking number. They are now `null` unless the caller is Admin or recorded the scan (`Security/ScanPrivacy.cs`). The rest of the history stays visible, because couriers hand parcels over to each other. `Week6SecurityTests` (four tests fail on Week 5 code). |
+| SEC-05 | Dynamic tests H1 to H3 and I3 | Security misconfiguration (headers) | `ApexPost.Api/Program.cs` | Low | Fixed | `a26c001` | The API sent no `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` or `Content-Security-Policy`, and shipment responses with personal data had no `Cache-Control`. `Security/SecurityHeaders.cs` adds them to every response, error responses included. |
+| SEC-06 | Git history and README review | Hardcoded credentials (well-known seed passwords) | `ApexPost.Web/Configuration/DatabaseSeedingHostedService.cs` | Medium | Fixed | `b68ea56` | The seed creates 20 fictional staff accounts, Administrators included, whose password pattern is published in README.md and the Postman collection. The only guard was `Database:SeedOnStartup`, so one wrong setting would have put well-known credentials into a real database. Seeding now also requires the Development environment. `DatabaseSeedingTests`. |
+| SEC-08 | Git history search | Hardcoded secret in history | `ApexPost.Web/appsettings.json` in `3065b8e` (25 Oct 2026) | Low | Fixed before Week 6; no rotation needed | `3d55179` (Week 2) | `"DemoPassword": "Password123!"` was committed once as a shared demo login and removed four commits later, when per-staff PBKDF2 hashes replaced it. Nothing reads that setting any more, so there is nothing left to rotate: the value is not a password of any account. It stays in history, which is acceptable for a removed demo value. |
+| SEC-09 | Git history search | Hardcoded key in history (test only) | `ApexPost.Testing/Api/ApiFactory.cs` in `c548a98` | Informational | Fixed before Week 6 | `2c363a6` (Week 5) | The API tests once derived their signing key from a constant string. Week 5 replaced it with random bytes per run. The key only ever signed tokens inside the in-memory test host, and no real API used it. |
+| SEC-10 | SonarAnalyzer S6444 (security hotspot) | Denial of service (regex) | `ApexPost.Courier.Offline.Harness/HarnessApp.cs:141` | Low | Fixed | `946b8d8` | The harness matched typed input with a regular expression without a timeout. Now 100 ms. |
+| SEC-12 | SonarAnalyzer S2245 (security hotspot) | Weak randomness | `ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:55`, `ApexPostApplicationServices.cs` (retry jitter) | — | Reviewed: safe | — | `Random` builds fictional seed data (seeded on purpose, so every install gets the same report totals) and spreads checkout retries by a few milliseconds. Neither is a secret, a token or an id an attacker could guess to gain anything. Tokens use the JWT library, and keys use `RandomNumberGenerator`. |
+| SEC-13 | SonarAnalyzer S2068 | Hardcoded credential | `ApexPost.Testing/Api/FakeStaff.cs` | — | False positive | — | A made-up password for in-memory test accounts. It is not the seed accounts' password and never reaches a database. |
+| SEC-14 | Design review | Session (token revocation) | API and admin panel | Low | Accepted risk | — | A JWT cannot be revoked. Signing out of the admin panel deletes its cookie, but a copied token would work until it expires, so staff tokens last 30 minutes (`Jwt:AccessTokenMinutes`) and admin panel cookies end with the token. A real identity provider with refresh tokens would replace this. |
+| SEC-15 | Design review | Brute force | `POST /api/v2/auth/token` | Low | Accepted risk | — | Sign-in is limited to 10 attempts a minute per caller address. Every admin panel user reaches the API from the panel's server, so the limit is shared by all of them. That is acceptable for a small back office and is the safer side to err on. |
+| DEMO-01 | EF Core analyzer EF1002 | SQL injection (deliberate demo) | `EfShipmentStore.cs` on `week6-vuln-demo` | High | Fixed on the demo branch, never merged | `ad11fb4` then `f789ed5` | Section 4. |
+| DEMO-02 | bUnit test, dynamic check | Stored XSS (deliberate demo) | `ShipmentDetails.razor` on `week6-vuln-demo` | High | Fixed on the demo branch, never merged | `ad11fb4` then `f789ed5` | Section 4. |
+
+## 3. The four categories
+
+### SQL injection: no real instance
+
+- All API, web app and repository queries are LINQ, which EF Core sends with parameters. The only free-text filter
+  that reaches SQL is the shipment list's `city`. `InjectionTests` sends `x' OR '1'='1`, `x' OR 1=1 --` and a `UNION`
+  payload through the real EF Core store on SQLite: they match nothing, and an ordinary city still filters.
+- The three stored procedures are called with `Database.SqlQuery<T>($"EXEC dbo.usp_AdjustStock @BranchCode = {branch}, ...")`
+  (`Repositories.cs:168`, `QueryServices.cs:177` and `:192`). An interpolated string passed to `SqlQuery` is a
+  `FormattableString`, and EF Core turns every hole into a `DbParameter`. The procedures use only their parameters.
+- `SqlScripts.cs` runs SQL text embedded in the assembly at build time, never text from a request.
+- The one dynamic SQL statement in the repository is `sql/performance/05_w2_estimate_investigation.sql`, a Week 3 DBA
+  investigation script, not application code. It builds `UPDATE STATISTICS` with `QUOTENAME` around a statistic name
+  taken from a fixed list.
+- Tracking numbers in routes must match `^APX-\d{8}$` (dynamic test I2 gets 404 for `APX-60000001' OR 1=1--`).
+- The courier app's SQL++ queries (Couchbase Lite) use `$parameters` (`ScanQueries.cs`).
+
+Because there was no real instance, DEMO-01 shows one on the demo branch.
+
+### XSS: no real instance
+
+- Razor (web app) and Blazor (admin panel) HTML-encode everything written with `@`. A search for `Html.Raw`,
+  `MarkupString` and `HtmlString` in `.cs`, `.cshtml` and `.razor` files finds only two comments: the one in
+  `ProblemAlert.razor` that says never to use it, and the XSS test's description.
+- The web app reflects `returnUrl` into its login form; dynamic test W1 sends `"><script>alert(1)</script>` and the
+  page holds it only encoded.
+- The API returns JSON or `application/problem+json`, now with `X-Content-Type-Options: nosniff` (SEC-05), so a browser
+  never sniffs a body as HTML.
+- The admin panel shows recipient names and courier notes, which are untrusted. `AdminComponentTests` puts `<script>`
+  in a name and `<img src=x onerror=...>` in notes: both render as text. `ProblemAlert`, which shows API error text,
+  has its own test. As a second line, the panel's CSP allows scripts and styles only from itself, with no
+  `'unsafe-inline'`, so even an injected inline handler would not run.
+
+Because there was no real instance, DEMO-02 shows one on the demo branch.
+
+### Insecure storage: real instances SEC-02 and SEC-03, fixed
+
+- Tokens: the courier app keeps its token in MAUI SecureStorage (Week 4). The admin panel keeps the API token only
+  inside its encrypted, HttpOnly, Secure, SameSite=Strict `__Host-` cookie, never in browser storage or script.
+  Swagger UI no longer persists the token (SEC-02).
+- Personal data on the device: signature names and notes are now encrypted (SEC-03). Android backup is off (Week 4).
+- Logs: nothing secret or personal is written; OBSERVABILITY.md shows the masking and the tests that prove it.
+- Local databases on servers: SQL Server holds personal data by design. It is protected by the least-privilege login
+  (Week 3), not by this review.
+
+### Hardcoded secrets: history checked, SEC-06, SEC-08 and SEC-09
+
+- `appsettings*.json` hold no secret: `Jwt:SigningKey`, `PartnerApiKeys:Keys` and `Integration:ApiKey` are empty, and
+  the real values live in user secrets. The admin panel has no secret at all: it signs in with the user's own
+  password and keeps only the token it gets back.
+- The Git history search covered all 134 commits for JWTs (`eyJ...`), keys, passwords, connection strings and
+  `X-Api-Key` values. It found SEC-08 and SEC-09, both removed before Week 6 and neither a live secret, and no JWT.
+- Real secrets are generated per machine: `tools/week6/burp-tests.sh` and the README read them from user secrets and
+  never print them.
+
+## 4. Vulnerability demo branch (`week6-vuln-demo`)
+
+The brief asks for a labelled demo for any category without a real instance. `week6-vuln-demo` branches from
+`826dfe9` and has two commits. `VULN-DEMO.md` at its root says what is wrong and not to merge it.
+
+| | DEMO-01: SQL injection | DEMO-02: stored XSS |
+|---|---|---|
+| Vulnerable code (`ad11fb4`) | `db.Shipments.FromSqlRaw($"SELECT * FROM {table} WHERE City = '{city}'")` in `EfShipmentStore.ListAsync` | `@((MarkupString)(scan.Notes?.Replace("\n", "<br>")))` in `ShipmentDetails.razor`, "to keep line breaks" |
+| Caught by | The EF Core analyzer: `error EF1002: Method 'FromSqlRaw' inserts interpolated strings directly into the SQL...`. The build fails, because warnings are errors (`demo-01-build-ef1002.txt`) | No static tool flagged `MarkupString` (neither the .NET analyzers nor SonarAnalyzer). The bUnit test caught it: the `img` element was in the page (`demo-tests-vulnerable.txt`). This is a known gap of the rule sets, and why the test exists |
+| Shown to be exploitable | Built with warnings allowed: all three `InjectionTests` payloads returned every shipment (`demo-tests-vulnerable.txt`) | The test renders a courier note `Left at door<img src=x onerror=alert(document.domain)>` and finds the `img` element |
+| Fix (`f789ed5`) | Back to the LINQ `Where`, which EF Core sends as a parameter | Back to `@(scan.Notes ?? "—")`, which Blazor encodes |
+| Retest | Build passes with warnings as errors; 4 of 4 `InjectionTests` pass (`demo-tests-fixed.txt`) | The bUnit test passes |
+
+`tools/week6/sonar.sh demo` analyses the vulnerable commit in SonarQube as a separate project (`apexpost-vuln-demo`),
+for the S2077 hotspot and the EF1002 issue SonarQube imports. QUALITY-REPORT.md says whether that has run.
+
+## 5. Burp testing (A3)
+
+### Method
+
+All three apps ran on this machine (API `https://localhost:7180`, web app `https://localhost:7125`, admin panel
+`https://localhost:7190`, LocalDB, fictional seed data). Every test request is in `tools/week6/burp-tests.sh`, so the
+whole set can be repeated exactly:
+
+```bash
+BURP=1 bash tools/week6/burp-tests.sh
+```
+
+With `BURP=1` every request goes through Burp Suite Community's proxy (`127.0.0.1:8080`, Burp's CA trusted), so all
+34 appear in **Proxy > HTTP history**. Without it they go direct. The script records request, expected result and
+actual result in `docs/week6/evidence/security-tests-*.md`. How each Burp tool was used:
+
+- **Repeater**: A3 (DELETE with the tampered token), Z1 and Z2 (the scan history URL with different couriers'
+  tokens), Z3 (changing `courierId` in the upload body), Z4 and Z5 (method and role), I1 to I3 (payloads in the
+  `city` filter, the route and the body), W4 and W5 (`branchCode` in the query).
+- **Decoder**: A3 (base64url-decode the JWT payload, change `"role":"Courier"` to `"Admin"`, encode it again and keep
+  the old signature) and A4 (a header with `"alg":"none"` and no signature).
+- **Proxy history**: response headers for H1 to H5, W2, P1, and the `Set-Cookie` flags for W3 and P2.
+
+The expired token in A2 is correctly signed with the local development key (read from user secrets) and has an `exp`
+one hour in the past, so it tests expiry, not the signature.
+
+### Results
+
+The same 34 requests ran twice: against the untouched Week 5 API (the `apx-baseline` worktree of `master`) to find the
+problems, and against this branch to retest the fixes.
+
+| ID | Category | Request | Expected | Week 5 API | Week 6 (retest) |
+|---|---|---|---|---|---|
+| A1 | Authentication | `GET /api/v2/shipments` without a token | 401, `WWW-Authenticate: Bearer` | 401 | 401 |
+| A2 | Authentication | Correctly signed token that expired an hour ago | 401, detail says expired | 401 | 401 |
+| A3 | Authentication | Courier token edited to `"role":"Admin"` in Decoder, signature kept, `DELETE` | 401 | 401 | 401 |
+| A4 | Authentication | Unsigned token (`alg: none`) claiming Admin | 401 | 401 | 401 |
+| A5 | Authentication | Partner route without `X-Api-Key` | 401 | 401 | 401 |
+| A6 | Authentication | Partner route with a wrong key | 401 | 401 | 401 |
+| A7 | Authentication | Partner route with the right key | 200, no recipient name | 200, none | 200, none |
+| A8 | Authentication | Partner route with a bearer token instead of the key | 401 | 401 | 401 |
+| Z1 | IDOR | Courier CR-2002 reads the scan history of a shipment CR-1001 scanned | Other courier's notes hidden | **Notes visible (SEC-04)** | Hidden |
+| Z2 | IDOR | Courier CR-1001 reads the same history | Own notes visible | Visible | Visible |
+| Z3 | IDOR | CR-2002 uploads a scan under `courierId` CR-1001 | 403 | 403 | 403 |
+| Z4 | Role escalation | Courier token `DELETE /api/v2/shipments/{id}` | 403 | 403 | 403 |
+| Z5 | Role escalation | Auditor token (staff sign-in) `PUT` shipment | 403 | n/a (no sign-in in Week 5) | 403 |
+| Z6 | Role escalation | `/dev/token` with a spoofed `X-Forwarded-For` | Still only for the developer's own machine | 200 (loopback) | 200 (loopback) |
+| I1 | SQL injection | `?city=x' OR '1'='1` | 200, `totalCount` 0 | 0 | 0 |
+| I2 | SQL injection | `APX-60000001' OR 1=1--` in the route | 404 | 404 | 404 |
+| I3 | XSS | Shipment with recipient name `<script>alert(1)</script>` | Stored as data, JSON with `nosniff` | **No `nosniff` (SEC-05)** | `nosniff` |
+| I4 | XSS | 404 error content type | `application/problem+json` | Yes | Yes |
+| H1 | Headers | API `X-Content-Type-Options` | `nosniff` | **Missing (SEC-05)** | `nosniff` |
+| H2 | Headers | API `Content-Security-Policy` | `default-src 'none'; frame-ancestors 'none'...` | **Missing (SEC-05)** | Present |
+| H3 | Headers | API `Cache-Control` on personal data | `no-store` | **Missing (SEC-05)** | `no-store` |
+| H4 | Headers | API `Strict-Transport-Security` in Development | Absent by design (HSTS outside Development; `SecurityTests`) | Absent | Absent |
+| H5 | Headers | API over plain HTTP | 307 to HTTPS | 307 | 307 |
+| W1 | XSS | Web `/Account/Login?returnUrl="><script>alert(1)</script>` | Encoded | Encoded | Encoded |
+| W2 | Headers | Web CSP | `script-src 'self'` | Present | Present |
+| W3 | Cookies | Web sign-in cookie | HttpOnly, Secure, SameSite=Strict | All three | All three |
+| W4 | IDOR | Branch B001 manager opens `/Reports?branchCode=B002` | 403 | 403 | 403 |
+| W5 | IDOR | Same manager, own branch | 200 | 200 | 200 |
+| W6 | Role escalation | Branch manager opens `/Products` (Administrator only) | 403 | 403 | 403 |
+| W7 | CSRF | Web `POST /Account/Logout` without an antiforgery token | 400 | 400 | 400 |
+| P1 | Headers | Admin panel CSP without `'unsafe-inline'` | `script-src 'self'` | Present | Present |
+| P2 | Cookies | Admin panel sign-in cookie | `__Host-`, HttpOnly, Secure, SameSite=Strict | n/a (no sign-in in Week 5) | All |
+| P3 | Open redirect | Admin sign-in with `ReturnUrl=https://evil.example` | Home, not evil.example | Home | Home |
+| P4 | CSRF | Admin `POST /logout` without an antiforgery token | 400 | 400 | 400 |
+
+Week 5 API: 27 passed and 7 failed, of which 5 were real findings (SEC-04, SEC-05) and 2 were features the Week 5 API
+did not have (`security-tests-week5-api.md`). Week 6: 34 of 34 passed (`security-tests-direct.md`). A dynamic test
+for the admin panel also found a bug: a refused `POST /logout` without a token threw instead of answering 400, because
+the status page re-executed the request (DEBUGGING-LOG.md, investigation 4). P4 is that retest.
+
+### Screenshots
+
+Burp is a desktop application, so its screenshots are taken by hand after running `BURP=1 bash tools/week6/burp-tests.sh`,
+and saved in `docs/week6/burp/`:
+
+| File | What it shows |
+|---|---|
+| `01-proxy-history.png` | Proxy > HTTP history with the 34 requests |
+| `02-repeater-idor-z1.png` | Repeater: Z1, the scan history with courier CR-2002's token, notes `null` |
+| `03-decoder-tampered-jwt.png` | Decoder: the payload decoded, `role` changed to Admin, encoded again (A3) |
+| `04-repeater-tampered-jwt-401.png` | Repeater: the tampered token refused with 401 |
+| `05-repeater-sqli-city.png` | Repeater: I1, `totalCount` 0 |
+| `06-response-headers.png` | An API response with the security headers (H1 to H3) |
+| `07-admin-cookie-flags.png` | The admin panel's `Set-Cookie` with `__Host-`, HttpOnly, Secure, SameSite=Strict (P2) |
+
+Rule followed: Burp only ever pointed at `localhost`. No external or third-party site was tested.
