@@ -1,0 +1,24 @@
+# A5: one request with a W3C traceparent header chosen by the caller, followed through the API's response, log and trace.
+# Screenshot of the same trace in the Aspire dashboard: docs/week6/observability/02-trace-from-traceparent.png
+> curl -H "traceparent: 00-50c62c789a533664e762f7d70d9cc6f1-802347bac3d81d9d-01" -H "Authorization: Bearer <dev token>" https://localhost:7180/api/v2/shipments/APX-10000001
+HTTP/1.1 200 OK
+X-Correlation-Id: 50c62c789a533664e762f7d70d9cc6f1
+
+> API console log line for the request (the trace id is 50c62c789a533664e762f7d70d9cc6f1)
+[09:47:54 INF] HTTP GET /api/v2/shipments/APX-10000001 responded 200 in 3.1 ms (user dev-admin, trace 50c62c789a533664e762f7d70d9cc6f1)
+
+> API rolling file log (compact JSON), same request
+  @t: 2026-12-14T04:17:54.7762677Z
+  @mt: HTTP {RequestMethod:l} {RequestPath:l} responded {StatusCode} in {Elapsed:0.0} ms
+  @tr: 50c62c789a533664e762f7d70d9cc6f1
+  @sp: 2fd3a023788690ac
+  RequestMethod: GET
+  RequestPath: /api/v2/shipments/APX-10000001
+  StatusCode: 200
+  UserId: dev-admin
+  UserRole: Admin
+  CorrelationId: 50c62c789a533664e762f7d70d9cc6f1
+  Endpoint: ApexPost.Api.Controllers.V2.ShipmentsController.Get (ApexPost.Api)
+  Application: ApexPost.Api
+  MachineName: DESKTOP-FB55L35
+  EnvironmentName: Development

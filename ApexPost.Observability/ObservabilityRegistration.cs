@@ -30,6 +30,9 @@ public static class ObservabilityRegistration
     /// <summary>Every ApexPost ActivitySource and Meter starts with this, such as ApexPost.Tracking.</summary>
     public const string ApexPostSources = "ApexPost.*";
 
+    /// <summary>The service.version resource attribute of every log, trace and metric.</summary>
+    public const string ServiceVersion = "week6";
+
     public static WebApplicationBuilder AddApexPostObservability(this WebApplicationBuilder builder, string serviceName)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -50,7 +53,7 @@ public static class ObservabilityRegistration
             writeToProviders: true);
 
         builder.Services.AddOpenTelemetry()
-            .ConfigureResource(resource => resource.AddService(serviceName, serviceVersion: "week6", serviceInstanceId: Environment.MachineName))
+            .ConfigureResource(resource => resource.AddService(serviceName, serviceVersion: ServiceVersion, serviceInstanceId: Environment.MachineName))
             .WithTracing(tracing =>
             {
                 tracing
@@ -112,7 +115,14 @@ public static class ObservabilityRegistration
             {
                 options.Endpoint = otlpEndpoint.ToString();
                 options.Protocol = OtlpProtocol.Grpc;
-                options.ResourceAttributes = new Dictionary<string, object> { ["service.name"] = serviceName };
+                // The same resource as the traces and metrics (see AddService above), so a viewer such as the Aspire
+                // dashboard shows one resource per app with its logs, traces and metrics together, not two replicas.
+                options.ResourceAttributes = new Dictionary<string, object>
+                {
+                    ["service.name"] = serviceName,
+                    ["service.version"] = ServiceVersion,
+                    ["service.instance.id"] = Environment.MachineName,
+                };
             });
         }
 
