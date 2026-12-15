@@ -254,7 +254,7 @@ It is proposed for `master` through a pull request and is not merged yet.
 | `f80ef4d` | 2026-12-15 | test: cover the telemetry set-up, request log levels, correlation ids, the login and error pages; random test password |
 | `e79e356` | 2026-12-15 | Week 6: clear the SonarQube reliability and security findings |
 | `69bb287` | 2026-12-15 | Week 6: refuse an omitted identity document type (SonarQube S6964) |
-| (next) | 2026-12-15 | docs: SonarQube server results, screenshots and reports (A1, A2) |
+| `d84937d` | 2026-12-15 | docs: SonarQube server results, screenshots and reports (A1, A2) |
 
 ## Early commit messages
 
