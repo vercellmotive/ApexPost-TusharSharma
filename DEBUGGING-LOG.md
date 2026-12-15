@@ -10,7 +10,7 @@ from user secrets. Both dumps were deleted as soon as they had been analysed.
 
 A note on tools: the command-line tools (`dotnet-dump`, `dotnet-counters`, `dotnet-trace`, all in
 `dotnet-tools.json`) and the logs were run and their output is committed. The Visual Studio windows (breakpoint
-conditions, tracepoints, Diagnostic Tools) are interactive and **have not been run yet (14 December 2026)**. For those,
+conditions, tracepoints, Diagnostic Tools) are interactive and **had not been run when this was submitted (15 December 2026)**. For those,
 each investigation gives the exact place, condition and steps, the result to expect, and the screenshot file it belongs
 in. The root causes below were found with the command-line evidence, not with Visual Studio.
 

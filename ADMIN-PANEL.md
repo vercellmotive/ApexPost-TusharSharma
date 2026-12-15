@@ -95,9 +95,9 @@ scan uploads (couriers only), and a partner route that uses an API key.
 | Read: details | `GET /api/v2/shipments/{trackingNumber}` | `/shipments/{trackingNumber}`: shipment, recipient, latest scan, journey (`06`) |
 | Read: scans | `GET /api/v2/shipments/{trackingNumber}/scans` | The scan history table on the details page. Admin sees signature names and notes; an Auditor sees them hidden, as the API returns them (SEC-04) (`06`, `14`) |
 | Create | `POST /api/v2/shipments` | `/shipments/new` (Admin) (`07`, `08`) |
-| Update | `PUT /api/v2/shipments/{trackingNumber}` | `/shipments/{trackingNumber}/edit` (Admin); tracking number and origin are read-only because the API does not change them (`12`) |
-| Delete | `DELETE /api/v2/shipments/{trackingNumber}` | *Delete* on the details page, with a confirmation dialog (Admin) (`09`, `10`) |
-| Change status | `PATCH .../status` | Not offered. The API allows it to Courier tokens only (Week 4, tested by `SecurityTests`): couriers move shipments along from their app. The details page shows the journey and says so |
+| Update | `PUT /api/v2/shipments/{trackingNumber}` | `/shipments/{trackingNumber}/edit` (Admin); tracking number and origin are read-only because the API does not change them (`12`). *Edit details* is not offered for a closed (Delivered or Failed) shipment, which the API would refuse with 409 |
+| Delete | `DELETE /api/v2/shipments/{trackingNumber}` | *Delete* on the details page, with a confirmation dialog (Admin) (`09`). Offered only while the shipment is in Created, the one status the API deletes; otherwise the page says why instead (`10`) |
+| Change status | `PATCH .../status` | Not offered, by design. The Week 5 contract allows status changes and scan uploads to Courier tokens only, and the Week 5 test `SecurityTests.StatusAndScanWrites_ByRole_OnlyCourierSucceeds` requires Admin and Auditor tokens to get 403. Giving the panel this operation would mean widening an API rule the brief says to keep, so couriers move shipments along from their app. The details page shows the journey and says so |
 | Upload scans | `POST .../scans` | Not offered: only a courier's device uploads its own scans |
 | Partner tracking | `GET /api/v2/partner/...` | Not offered: it is for partner systems with an API key, and returns less than the panel already shows |
 
@@ -114,13 +114,14 @@ when reporting a problem.
 | 401 | Sent to sign in again, with the page to come back to; nothing is lost but the unsaved form |
 | 403 | "You do not have permission to do that." with the API's reason. On the login page: the API's text for counter staff (`17`) |
 | 404 | A "not found" panel with the tracking number and a link back to the list (`11`) |
-| 409 | "That change is not possible right now." with the API's reason: a closed shipment, a shipment past Created, or a taken tracking number, which is also shown on the tracking number field (`08`, `10`) |
+| 409 | "That change is not possible right now." with the API's reason: a closed shipment, a shipment past Created, or a taken tracking number, which is also shown on the tracking number field (`08`). Status names in the API's text are written as words ("in transit", not `InTransit`). A 409 on Delete can still happen when a courier picks the shipment up while the page is open; the page then reloads the shipment, shows the reason and stops offering Delete (`10` shows the result) |
 | 429 | "Too many requests. Wait a minute and try again." |
 | 5xx | "The API could not complete the request..." with the trace id |
 | No answer | "The ApexPost API cannot be reached." (connection refused, or no answer within `ApexPostApi:TimeoutSeconds`) |
 
 Usability details: every form shows field errors next to the fields; buttons say what they do ("Create shipment",
-"Delete shipment") and are disabled while a request is running; the delete dialog explains the 409 rule before you try;
+"Delete shipment") and are disabled while a request is running; actions the API would refuse are not offered, and the
+page says why;
 dates are shown in UTC with the zone named; success messages appear after create, edit and delete; the top bar shows who is
 signed in, the role and when the session ends.
 
@@ -129,8 +130,8 @@ signed in, the role and when the session ends.
 | Test class | Kind | Count | What it covers |
 |---|---|---|---|
 | `IntegrationTests/Admin/AdminPanelTests` | The real panel and the real API pipeline, in process | 18 | Redirect to login; sign-in sets a strict cookie; wrong password, counter staff (403), open-redirect attempts; list, filter, details with scans as Admin and as Auditor; 404; Auditor sent to access denied; token expiry redirects; logout with and without an antiforgery token; CSP and headers; the panel references no database or Infrastructure assembly |
-| `UnitTests/Admin/AdminComponentTests` | bUnit, with a stub API | 19 | Create: 201 with the bearer token, 400 field errors, 409 duplicate, 401, an expired token never sent, client-side validation; details: delete 409 and 204, Auditor without buttons, script in names and notes shown as text; edit 409; `ProblemAlert` encoding and styles; `RedirectToLogin` |
-| `UnitTests/Admin/AdminLogicTests` | Unit | 46 | Return URLs, session expiry, revalidation, the cookie principal, error mapping for every status, field matching, form mapping, display, `[PersistentState]` on every data page |
+| `UnitTests/Admin/AdminComponentTests` | bUnit, with a stub API | 23 | Create: 201 with the bearer token, 400 field errors, 409 duplicate, 401, an expired token never sent, client-side validation; details: no Delete or Edit for shipments past Created or closed (every such status), delete 409 when the shipment was picked up meanwhile, delete 204, Auditor without buttons, script in names and notes shown as text; edit 409; `ProblemAlert` encoding and styles; `RedirectToLogin` |
+| `UnitTests/Admin/AdminLogicTests` | Unit | 58 | Return URLs, session expiry, revalidation, the cookie principal, error mapping for every status, field matching, form mapping, display, status names in API messages, the panel's Delete and Edit rules checked against the tracking domain's `CanBeDeleted` and `IsClosed` for every status, `[PersistentState]` on every data page |
 
 ## 7. Known limits
 
