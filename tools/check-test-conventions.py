@@ -17,9 +17,11 @@ TEST_PROJECTS = ["ApexPost.UnitTests", "ApexPost.IntegrationTests"]
 HELPER_PROJECTS = TEST_PROJECTS + ["ApexPost.Testing", "ApexPost.Specs"]
 
 TEST_ATTRIBUTE = re.compile(r"^\s*\[(\w*Fact|\w*Theory)\b")
-METHOD = re.compile(r"^\s*(?:public|private|internal)\s+(?:static\s+)?(?:async\s+)?[\w<>\[\],\s?]+?\s+(\w+)\s*\(")
+# The return type is tokens without spaces, joined by ", " inside generics, so it cannot overlap the \s+ after it
+# (the old [\w<>\[\],\s?]+?\s+ backtracked super-linearly, SonarQube python:S8786).
+METHOD = re.compile(r"^\s*(?:public|private|internal)\s+(?:static\s+)?(?:async\s+)?[\w<>\[\]?]+(?:,\s?[\w<>\[\]?]+)*\s+(\w+)\s*\(")
 MARKER = re.compile(r"^\s*//\s*(Arrange|Act|Assert)\b(.*)$")
-ASSERTS = re.compile(r"(?<![\w.])Assert\.|(?<![\w.])Assert[A-Z]\w*\s*\(|\.Verify(All|NoOtherCalls)?\s*\(")
+ASSERTS = re.compile(r"(?<![\w.])Assert\.|(?<![\w.])Assert[A-Z]\w*\s*\(|\.Verify\s*\(\s*(?:\w+\s*=>|\))|\.Verify(?:All|NoOtherCalls)\s*\(")
 THREE_PARTS = re.compile(r"^[A-Z][A-Za-z0-9]*_[A-Za-z0-9]+_[A-Za-z0-9]+$")
 
 

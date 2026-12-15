@@ -20,7 +20,7 @@ for (var index = 0; index < args.Length; index++)
     }
     else
     {
-        Console.Error.WriteLine("Usage: ApexPost.Courier.Offline.Harness [--data <folder for the database>] [--explain]");
+        await Console.Error.WriteLineAsync("Usage: ApexPost.Courier.Offline.Harness [--data <folder for the database>] [--explain]");
         return args[index] is "--help" or "-h" ? 0 : 2;
     }
 }

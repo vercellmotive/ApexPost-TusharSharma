@@ -64,7 +64,11 @@ public sealed partial class AdminPanelTests : IDisposable
     {
         var browser = Browser();
         var response = await PostLoginAsync(browser, email, FakeStaff.Password);
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        if (response.StatusCode != HttpStatusCode.Redirect)
+        {
+            throw new InvalidOperationException($"Signing in as {email} returned {(int)response.StatusCode}, not a redirect.");
+        }
+
         return browser;
     }
 

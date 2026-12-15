@@ -19,7 +19,8 @@ public sealed class ObservabilityRegistrationTests
     [Fact]
     public async Task AddApexPostObservability_OtlpEndpointConfigured_BuildsTracingMetricsAndLoggingWithTheExporter()
     {
-        // Arrange: nothing listens on this port; the exporters only connect when they have something to send.
+        // Nothing listens on this port; the exporters only connect when they have something to send.
+        // Arrange
         var builder = WebApplication.CreateBuilder();
         builder.Configuration[ObservabilityRegistration.OtlpEndpointSetting] = "http://127.0.0.1:4317";
 

@@ -114,13 +114,22 @@ public sealed class SensitiveDataEnricherTests
     [Fact]
     public void Guards_NullArguments_Throw()
     {
-        // Act and assert
-        Assert.Throws<ArgumentNullException>(() => _enricher.Enrich(null!, null!));
-        Assert.Throws<ArgumentNullException>(() => SensitiveData.IsSensitiveName(null!));
-        Assert.Throws<ArgumentNullException>(() => SensitiveData.ShouldMask("Email", null!));
-        Assert.Throws<ArgumentNullException>(() => SensitiveData.Scrub(null!));
+        // Arrange
         var policy = new SensitiveDataDestructuringPolicy();
-        Assert.Throws<ArgumentNullException>(() => policy.TryDestructure(null!, null!, out _));
+        Action[] calls =
+        [
+            () => _enricher.Enrich(null!, null!),
+            () => SensitiveData.IsSensitiveName(null!),
+            () => SensitiveData.ShouldMask("Email", null!),
+            () => SensitiveData.Scrub(null!),
+            () => policy.TryDestructure(null!, null!, out _),
+        ];
+
+        // Act
+        var thrown = calls.Select(Record.Exception).ToList();
+
+        // Assert
+        Assert.All(thrown, exception => Assert.IsType<ArgumentNullException>(exception));
     }
 
     private static LogEvent Event(params (string Name, LogEventPropertyValue Value)[] properties) =>

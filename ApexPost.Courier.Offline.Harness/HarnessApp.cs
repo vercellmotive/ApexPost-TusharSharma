@@ -56,7 +56,7 @@ public sealed class HarnessApp
         {
             while (!_inputEnded && !cancellationToken.IsCancellationRequested)
             {
-                _output.Write(MenuText());
+                await _output.WriteAsync(MenuText());
                 var choice = Ask("Choose an option (1-6): ");
                 if (choice is null)
                 {
@@ -72,7 +72,7 @@ public sealed class HarnessApp
                 }
                 catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or CouchbaseLiteException)
                 {
-                    _output.WriteLine($"Could not do that: {exception.Message}");
+                    await _output.WriteLineAsync($"Could not do that: {exception.Message}");
                 }
 
                 if (_settleDelay > TimeSpan.Zero)
@@ -109,10 +109,10 @@ public sealed class HarnessApp
                 DeleteScan();
                 break;
             case "6":
-                _output.WriteLine("Closing the database. Goodbye.");
+                await _output.WriteLineAsync("Closing the database. Goodbye.");
                 return false;
             default:
-                _output.WriteLine("Please choose a number from 1 to 6.");
+                await _output.WriteLineAsync("Please choose a number from 1 to 6.");
                 break;
         }
 
@@ -184,28 +184,28 @@ public sealed class HarnessApp
     {
         if (_repository.CountPending() == 0)
         {
-            _output.WriteLine("Nothing is waiting to sync.");
+            await _output.WriteLineAsync("Nothing is waiting to sync.");
             return;
         }
 
-        _output.WriteLine("Sending pending scans to the fake server...");
+        await _output.WriteLineAsync("Sending pending scans to the fake server...");
         var result = await _outbox.SyncPendingAsync(cancellationToken);
         foreach (var id in result.SyncedIds)
         {
-            _output.WriteLine($"  Synced   {id}");
+            await _output.WriteLineAsync($"  Synced   {id}");
         }
 
         foreach (var failure in result.Failures)
         {
-            _output.WriteLine($"  Failed   {failure.ScanId}  ({failure.Error})");
+            await _output.WriteLineAsync($"  Failed   {failure.ScanId}  ({failure.Error})");
         }
 
         foreach (var id in result.SkippedIds)
         {
-            _output.WriteLine($"  Skipped  {id}  (deleted while it was uploading)");
+            await _output.WriteLineAsync($"  Skipped  {id}  (deleted while it was uploading)");
         }
 
-        _output.WriteLine($"Done: {result.Synced} synced, {result.Failed} failed, {result.Skipped} skipped.");
+        await _output.WriteLineAsync($"Done: {result.Synced} synced, {result.Failed} failed, {result.Skipped} skipped.");
     }
 
     private void DeleteScan()
