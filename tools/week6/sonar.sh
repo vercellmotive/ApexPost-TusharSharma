@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Week 6, A1: SonarQube analysis of the whole solution with test coverage (coverlet, OpenCover format).
-# SonarQube Community runs locally (http://localhost:9000). The token is read from %USERPROFILE%\.apexpost-sonar-token
-# (tools/week6/save-sonar-token.ps1 writes it) and never printed.
+# SonarQube Community runs locally (http://localhost:9000, or SONAR_HOST). The token is read from
+# %USERPROFILE%\.apexpost-sonar-token (tools/week6/save-sonar-token.ps1 writes it), or from SONAR_TOKEN_FILE, and never printed.
 #
 #   bash tools/week6/sonar.sh gate       # create the "ApexPost Week 6" quality gate and the new-code definition
 #   bash tools/week6/sonar.sh baseline   # analyse the Week 5 code (master, in ../apx-baseline) as version week5-baseline
@@ -11,9 +11,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO="$(pwd)"
-HOST=http://localhost:9000
+HOST="${SONAR_HOST:-http://localhost:9000}"
 KEY=apexpost
-TOKEN="$(tr -d '\r\n ' < "$USERPROFILE/.apexpost-sonar-token")"
+TOKEN="$(tr -d '\r\n ' < "${SONAR_TOKEN_FILE:-$USERPROFILE/.apexpost-sonar-token}")"
 api() { curl -s -u "$TOKEN:" "$@"; }
 
 analyse() { # directory key version extra-build-args
@@ -36,13 +36,24 @@ case "${1:-}" in
     GATE="ApexPost Week 6"
     api -X POST "$HOST/api/qualitygates/create" --data-urlencode "name=$GATE" > /dev/null || true
     # Conditions on new code only, so the gate judges the change, not Week 1 to 5 (QUALITY-REPORT.md explains each one).
-    for condition in "new_coverage LT 70" "new_duplicated_lines_density GT 3" "new_security_hotspots_reviewed LT 100" \
+    for condition in "new_coverage LT 90" "new_duplicated_lines_density GT 3" "new_security_hotspots_reviewed LT 100" \
                      "new_software_quality_blocker_issues GT 0" "new_software_quality_high_issues GT 0" \
                      "new_blocker_violations GT 0" "new_critical_violations GT 0" \
                      "new_reliability_rating GT 1" "new_security_rating GT 1" "new_maintainability_rating GT 1"; do
       set -- $condition
       api -X POST "$HOST/api/qualitygates/create_condition" --data-urlencode "gateName=$GATE" -d "metric=$1&op=$2&error=$3" \
         | grep -q '"id"' && echo "condition $1 $2 $3" || echo "skipped $1 (not a metric in this SonarQube mode)"
+    done
+    # Newer SonarQube versions start a gate with "Clean as You Code" conditions (coverage 80%, no new issues of any kind).
+    # Set them to the conditions QUALITY-REPORT.md section 3 documents: coverage 90%, and no "any new issue" condition.
+    api -G "$HOST/api/qualitygates/show" --data-urlencode "name=$GATE" | node -e '
+      let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const c of JSON.parse(s).conditions){
+        if(c.metric==="new_coverage"&&c.error!=="90")console.log("update "+c.id+" new_coverage LT 90");
+        if(c.metric==="new_violations")console.log("delete "+c.id+" new_violations");}})' |
+    while read -r action id metric op error; do
+      if [[ $action == update ]]; then api -X POST "$HOST/api/qualitygates/update_condition" -d "id=$id&metric=$metric&op=$op&error=$error" > /dev/null
+      else api -X POST "$HOST/api/qualitygates/delete_condition" -d "id=$id" > /dev/null; fi
+      echo "$action condition $metric"
     done
     api -X POST "$HOST/api/projects/create" -d "project=$KEY&name=ApexPost%20Logistics" > /dev/null || true
     api -X POST "$HOST/api/qualitygates/select" --data-urlencode "gateName=$GATE" -d "projectKey=$KEY"
