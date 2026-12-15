@@ -516,14 +516,18 @@ Then open `http://localhost:18888`.
 |---|---|
 | `bash tools/week6/burp-tests.sh` | The 35 dynamic security tests against the three running apps; `BURP=1` sends them through Burp's proxy. It signs in with three fictional seed accounts and reads their passwords from `APEXPOST_AUDITOR_PASSWORD`, `APEXPOST_MANAGER_PASSWORD` and `APEXPOST_ADMIN_PASSWORD` (the values are in "Demo staff accounts" above); `HSTS=0` skips H6 |
 | `bash tools/week6/sonar-local.sh <commit> <name>` | SonarQube's C# rules (SonarAnalyzer) on any commit, in a temporary worktree, with the same scope every time; writes `docs/week6/sonar/sonaranalyzer-<name>.txt` |
-| `bash tools/week6/sonar.sh gate`, `baseline`, `after`, `demo`, `report` | SonarQube server analysis with coverage (needs a token, saved with `tools/week6/save-sonar-token.ps1`; not run for this submission) |
+| `bash tools/week6/sonar-docker.sh <commit> <project-key> <version>` | SonarQube server analysis with coverage of any commit: clones it into a .NET 10 SDK container and runs the scanner, build and tests there (the scanner's Java engine cannot open its loopback socket on this machine). Reads the token from `SONAR_TOKEN_FILE` and masks it in all output. See QUALITY-REPORT.md, section 1 |
+| `bash tools/week6/sonar.sh gate` | Creates the "ApexPost Week 6" quality gate (new-code coverage at least 90%) and the new-code definition on the server |
+| `bash tools/week6/semgrep.sh <commit>` | Semgrep in Docker with the project rule `tools/week6/semgrep/apexpost-rules.yml` (raw HTML in Razor, CWE-79); exit code 1 when it finds something |
+| `python3 tools/check-test-conventions.py` | Checks every test's name (`Method_Scenario_ExpectedResult`) and Arrange/Act/Assert markers; 0 of 600 break the rules (master before this branch: 15) |
 | `node tools/week6/load-get-shipment.mjs 3000` | Load for the dump investigation (localhost only) |
 | `node tools/week6/screenshots.mjs <plan.json>` | Headless Edge screenshots, used for `docs/week6/admin` and `docs/week6/observability` |
 | `dotnet dotnet-dump`, `dotnet dotnet-counters`, `dotnet dotnet-trace` | Diagnostics, in the local tool manifest (`dotnet tool restore`) |
 
-Tests after Week 6: **820 passed, 0 failed, 36 skipped** (`dotnet test ApexPost.slnx` on 15 December 2026, log in
+Tests after Week 6: **880 passed, 0 failed, 36 skipped** (`dotnet test ApexPost.slnx` on 15 December 2026, log in
 [`docs/week6/evidence/test-run-week6.txt`](docs/week6/evidence/test-run-week6.txt); the skipped tests need SQL Server
-through `APEXPOST_TEST_SQLSERVER`), with 80.0% line and 69.8% branch coverage ([`docs/week6/coverage/Summary.txt`](docs/week6/coverage/Summary.txt)).
+through `APEXPOST_TEST_SQLSERVER`). SonarQube measures the coverage of the code Week 6 added or changed at above 90%, and
+passes the quality gate; see QUALITY-REPORT.md for every figure.
 
 ### SDK and runtime
 
@@ -531,7 +535,7 @@ through `APEXPOST_TEST_SQLSERVER`), with 80.0% line and 69.8% branch coverage ([
 on the same machine is not picked up by accident. The machine's .NET runtime must be **10.0.16 or later**: 10.0.0 to
 10.0.15 are affected by CVE-2026-128145 and CVE-2026-136568 (SECURITY-FINDINGS.md, SEC-11). The package pins in the
 repository do not change the installed runtime. The Week 6 test suite was rerun on SDK 10.0.405 and runtime 10.0.16:
-820 passed, 36 skipped.
+880 passed, 36 skipped.
 
 ### AI usage (Week 6)
 
@@ -542,10 +546,15 @@ dashboard screenshots) and recorded their output. Every Week 6 commit says so in
 
 On 15 December 2026, at the student's request and with their permission to control Burp Suite on this machine, Claude
 Code also ran the dynamic tests through Burp's proxy and used Repeater and Decoder for the screenshots in
-`docs/week6/burp/` (localhost only), and wrote the follow-up fixes from the Week 6 review. Two things were not done and
-are marked in the reports: the SonarQube server analysis (the student chose not to create the server token, so A1 uses
-SonarQube's C# rules run locally) and the Visual Studio debugger screenshots (breakpoint conditions and tracepoints need
-typing in Visual Studio, which was not done).
+`docs/week6/burp/` (localhost only), and wrote the follow-up fixes from the Week 6 review.
+
+Also on 15 December 2026, at the student's request, Claude Code started a new SonarQube Community Build server in a
+local Docker container, created the quality gate, analysed the Week 5 baseline, the Week 6 code and the vulnerable demo
+on it, added tests until new-code coverage passed 90%, reviewed the remaining issues on the server (each with a reason
+in a comment), ran Semgrep and took the screenshots in `docs/week6/sonar/`. The server's admin password and the analysis
+token were kept in files in the user profile, never in the repository or in any log. The Visual Studio debugger steps
+in DEBUGGING-LOG.md (breakpoint conditions, tracepoints) need typing in Visual Studio, which Claude Code is not allowed to
+do on this machine, so those screenshots are taken by the student.
 
 ## Solution layout
 

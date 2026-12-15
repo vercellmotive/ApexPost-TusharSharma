@@ -4,84 +4,107 @@
 
 | Part | State |
 |---|---|
-| SonarQube Community 26.11 in Docker (`week6-sonarqube`, `http://localhost:9000`) | Running |
-| Analysis scripts (`tools/week6/sonar.sh`: quality gate, Week 5 baseline, Week 6 after, vulnerable demo, report) | Written |
-| Coverage from the Week 5 suite in OpenCover format | Done: section 4 |
-| SonarQube's C# rules run on the code (SonarAnalyzer.CSharp 10.38, the analyzer SonarQube uses), on the Week 5 baseline, before the fixes and after, with the same scope each time | Done: `tools/week6/sonar-local.sh`, sections 2, 5 and 7 |
-| Fixes: three cognitive complexity refactors, code smells, hotspots | Done: section 6 |
-| **Server analysis: dashboards, gate result, duplications, debt ratio, screenshots** | **Not run for this submission.** The owner decided on 15 Dec 2026 not to create a SonarQube user token, which the server needs for an analysis. The server and the scripts are ready (section 7); the numbers below come from the same C# rules run locally |
+| SonarQube Community Build 26.12 server, in a local Docker container (`apexpost-sonar-w6`, `http://localhost:9010`) | **Run**: Week 5 baseline, every Week 6 commit, and the vulnerable demo as a separate project |
+| Quality gate "ApexPost Week 6", new-code coverage at least 90% | **Passed** on the final commit `69bb287`: new-code coverage 91.4% (section 3) |
+| Coverage imported from the test suite (OpenCover) | Done: 81.6% overall, 91.4% on new code (section 4) |
+| Duplications and technical debt (server) | Duplication 0.4% overall, 0.0% on new code; debt 0 min, debt ratio 0.0% (section 7) |
+| Dashboard screenshots | `docs/week6/sonar/01` to `07` (section 8) |
+| Fixes: complexity refactors, code smells, hotspots, then every server finding | Done: sections 6 and 7. Overall Security, Reliability and Maintainability are all **A**; 0 bugs, 0 vulnerabilities, 0 hotspots |
+| SonarQube's C# rules run locally on the same commits (SonarAnalyzer.CSharp 10.38) | Done earlier: `tools/week6/sonar-local.sh`, section 5. Kept as a second, server-free check |
 
-Nothing in this report is estimated: every number comes from a tool's output committed under `docs/week6/`. Measures that
-only the SonarQube server computes (quality gate status, duplications, technical debt and debt ratio) are marked "not
-measured" instead of being guessed.
+Nothing in this report is estimated: every number comes from the server's API or from a tool's output committed under
+`docs/week6/`.
 
 ## 1. Set-up
 
-- **Server:** SonarQube Community Build 26.11, Docker image `sonarqube:community`, volumes for data and extensions, port
-  9000 on this machine.
-- **Scanner:** `dotnet-sonarscanner` 12.1 (begin, build, test, end). It downloads its own Java runtime from the server.
+- **Server:** SonarQube Community Build 26.12 (`sonarqube:community`), a new container started for this report on
+  15 December 2026, bound to `127.0.0.1:9010` only, on its own Docker network `apexpost-sonar-net`. The admin
+  password was changed on first start; it and the analysis token are kept in files in the user profile
+  (`%USERPROFILE%\.apexpost-sonar-w6\`), never in the repository. The project is readable without signing in on this
+  local server only, so the screenshots could be taken headlessly.
+- **Scanner:** `dotnet-sonarscanner` 12.1 (begin, build, test, end), run by `tools/week6/sonar-docker.sh` inside the
+  `mcr.microsoft.com/dotnet/sdk:10.0` container. It clones the commit to analyse from the local repository (read-only
+  mount), so the working tree is never touched, and masks the token in everything it prints. It runs in a container
+  because the scanner's Java engine could not open its loopback socket on this Windows machine.
 - **Scope:** `ApexPost.slnx`: the API, the counter web app, the admin panel, Application, Domain, Infrastructure,
   Tracking, the courier Core and Offline libraries, the observability library and the tests. The MAUI app is in
   `ApexPost.Mobile.slnx` and needs mobile workloads, so it is not part of the analysis.
 - **Exclusions**, and why: EF Core `Migrations` and the NSwag client in `Generated/` are generated code; `wwwroot/lib`
-  is Bootstrap; `docs`, `contracts` and `sql` are not C#. Test projects and the demo console apps are excluded from
-  coverage (they are the tests, not the code under test) but still analysed with Sonar's test rules.
+  is Bootstrap; `docs`, `contracts`, `sql` and PDFs are not code. Test projects and the demo console apps are
+  excluded from coverage (they are the tests, not the code under test) but still analysed with Sonar's test rules.
 - **Coverage:** coverlet's collector in OpenCover format, `--collect:"XPlat Code Coverage;Format=opencover"`, imported
-  with `sonar.cs.opencover.reportsPaths=TestResults/**/coverage.opencover.xml`.
-- **New code:** "previous version". The baseline is analysed as version `week5-baseline` and the Week 6 code as `week6`,
-  so new code is everything Week 6 changed.
+  with `sonar.cs.opencover.reportsPaths`. All 880 tests run in every analysis (36 SQL Server tests are skipped).
+- **New code:** "previous version". The baseline `0e8ef31` is analysed as version `week5-baseline`, dated to its own
+  commit (17 November 2026) with `sonar.projectDate`; every Week 6 analysis is version `week6`. SonarQube decides what
+  is new from each line's git blame date against that baseline, so new code is exactly the lines Week 6 added or changed
+  (1 525 lines to cover).
+
+```bash
+bash tools/week6/sonar.sh gate
+SONAR_PROJECT_DATE=2026-11-17 bash tools/week6/sonar-docker.sh 0e8ef31 apexpost week5-baseline
+bash tools/week6/sonar-docker.sh HEAD apexpost week6
+```
+
+(`SONAR_HOST` and `SONAR_TOKEN_FILE` point the scripts at the server and the token file.)
 
 ## 2. Baseline (before any fix)
 
-The baseline is the Week 5 code exactly as submitted: `master` at `0e8ef31`, checked out as a worktree in
-`../apx-baseline`. Its restore fails NuGet audit (SEC-01, a December 2026 advisory), so that one build treats NU1903
-as a warning.
+The baseline is the Week 5 code exactly as submitted, `0e8ef31`, analysed on the server with the same scanner, scope and
+exclusions as the Week 6 code. Its restore fails NuGet audit (SEC-01, a December 2026 advisory), so analysis builds
+run with the audit off; the Week 6 code restores with the audit on.
 
 | Measure | Week 5 baseline |
 |---|---|
-| Issues found by SonarQube's C# rules (`sonar-local.sh`, `docs/week6/sonar/sonaranalyzer-week5-baseline.txt`) | **100 in application code, 27 in test code** |
-| Of which: cognitive complexity above 15 (S3776, Critical in "Sonar way") | **3** in application code (`DatabaseSeeder.BuildHistory` 30, `ScanSyncService.RunAsync` 24, `TransactionService.CheckoutAsync` 19) |
-| Of which: security hotspot rules | S2245 (pseudo-random numbers) 1, S6444 (regular expression without a timeout) 1 |
-| Line coverage | **78.1%** (`docs/week5/coverage/Summary.txt`, the same coverlet collector) |
-| Branch coverage | **67.6%** |
-| Quality gate status, duplications, technical debt and debt ratio | not measured: these come only from the SonarQube server (Status) |
-| Tests | 655 passed, 36 skipped (SQL Server tests need `APEXPOST_TEST_SQLSERVER`); but see SEC-01: `master` no longer restores |
+| Quality gate | Passed (the gate judges new code only, and the baseline is the first analysis) |
+| Overall ratings: Security, Reliability, Maintainability | **D, D, A** |
+| Issues (SonarQube server) | 109: 18 with a security impact, 49 with a reliability impact, 74 with a maintainability impact (an issue can have more than one) |
+| Vulnerabilities (Standard Experience) | 2 |
+| Security hotspots | 0 open |
+| Coverage, line coverage, branch coverage (server) | **79.0%, 81.7%, 69.3%** |
+| Duplicated lines | 0.5% (4 blocks) |
+| Technical debt | 260 min, debt ratio 0.1% |
+| Lines of code | 12 205 |
+| Cognitive complexity above 15 (S3776, Critical) | **3** in application code (`DatabaseSeeder.BuildHistory` 30, `ScanSyncService.RunAsync` 24, `TransactionService.CheckoutAsync` 19), from `sonar-local.sh` |
+| Tests | 655 passed, 36 skipped |
 
 ## 3. Quality gate: "ApexPost Week 6"
 
-`bash tools/week6/sonar.sh gate` creates it, selects it for the project and sets the new-code definition. Every
-condition is on **new code**, so the gate judges what Week 6 changed and does not fail for weeks 1 to 5:
+`bash tools/week6/sonar.sh gate` creates it, selects it for the project and sets the new-code definition
+(`docs/week6/sonar/03-quality-gate-definition.png`). Every condition is on **new code**, so the gate judges what Week 6
+changed and does not fail for weeks 1 to 5. The final commit passes every condition
+(`docs/week6/sonar/01-after-new-code-gate-passed.png`):
 
-| Condition | Threshold | Why this one |
-|---|---|---|
-| Coverage on new code | at least 70% | The brief's example, and achievable: the existing suite is at 78%. Lower would let untested code in; 100% would push tests that assert nothing |
-| New Blocker and High (Critical) issues | 0 | The brief's rule. These are the issues most likely to be real defects |
-| Security hotspots reviewed on new code | 100% | A hotspot is code a human must look at. Reviewing it, safe or not, is the minimum |
-| Duplicated lines on new code | at most 3% | Copy-paste spreads bugs; 3% is Sonar's default |
-| Reliability, security and maintainability rating on new code | A | No new bug, vulnerability or debt above Sonar's A threshold |
+| Condition | Threshold | Result on `69bb287` | Why this one |
+|---|---|---|---|
+| Coverage on new code | at least **90%** | **91.4%** (96 of 1 525 lines not covered) | Week 6 code is new and written with its tests, so it can meet a high bar; the whole code base (81.6%) is held to the Week 5 level by not getting worse. 100% would push tests that assert nothing |
+| New Blocker and High issues | 0 | 0 and 0 | The brief's rule. These are the issues most likely to be real defects |
+| Security hotspots reviewed on new code | 100% | no hotspots in new code | A hotspot is code a human must look at. Reviewing it, safe or not, is the minimum |
+| Duplicated lines on new code | at most 3% | 0.0% | Copy-paste spreads bugs; 3% is Sonar's default |
+| Reliability, security and maintainability rating on new code | A | A, A, A | No new bug, vulnerability or debt above Sonar's A threshold |
 
-The script creates both the Multi-Quality-Rule metrics (`new_software_quality_blocker_issues`,
-`new_software_quality_high_issues`) and the Standard Experience ones (`new_blocker_violations`, `new_critical_violations`);
-SonarQube accepts the ones its mode uses and the script reports any it skips.
+The gate failed on the first Week 6 analysis (`ce44097`): new-code coverage was 88.3% and the security rating C, from
+the hard-coded test password (S2068, SEC-13). Tests for the admin list and pager, the log masking, the telemetry set-up,
+the request log levels, the correlation ids and the login and error pages, and a password generated per test run, made
+it pass (`f80ef4d`). The gate was then kept green through the fixes in section 7.
+
+The default "Sonar way" gate also fails on any new issue. That condition was removed from this gate, because the 11
+new-code issues left are all Info level (section 7) and are not defects.
 
 ## 4. Coverage after Week 6
 
-From `docs/week6/coverage/Summary.txt` (coverlet OpenCover, ReportGenerator, the same filters as Week 5):
+From the SonarQube server, which imports the coverage of all 880 tests:
 
-| Measure | Week 5 | Week 6 |
+| Measure | Week 5 baseline `0e8ef31` | Week 6 `69bb287` |
 |---|---|---|
-| Line coverage | 78.1% | **80.0%** (8 505 of 10 623 lines) |
-| Branch coverage | 67.6% | **69.8%** (2 532 of 3 625) |
-| Tests | 655 passed, 36 skipped | **820 passed, 36 skipped** on 15 Dec 2026 (`docs/week6/evidence/test-run-week6.txt`); 803 passed in three full runs in a row on 14 Dec, before the B3 follow-up tests |
+| Coverage (lines and branches) | 79.0% | **81.6%** |
+| Line coverage | 81.7% | **83.9%** |
+| Branch coverage | 69.3% | **74.3%** |
+| Coverage on new code | — | **91.4%** (gate: at least 90%) |
+| Tests | 655 passed, 36 skipped | **880 passed, 36 skipped** (`docs/week6/evidence/test-run-week6.txt`) |
 
-New code, which the gate's 70% condition applies to:
-
-| Assembly or class (new in Week 6) | Line coverage |
-|---|---|
-| `ApexPost.Admin` (the admin panel) | 88.2% |
-| `ApexPost.Observability` | 82.6% |
-| `AuthController`, `AccessTokenIssuer`, `ScanPrivacy`, `SecurityHeaders` (API) | 100% each |
-| `AesGcmFieldProtector` (courier offline store) | 89.7% |
+`docs/week6/sonar/05-new-code-coverage-by-file.png` lists new-code coverage per file. ReportGenerator's figures for
+the same suite (`docs/week6/coverage/Summary.txt`, before the follow-up tests) were 80.0% line and 69.8% branch; the server
+counts lines slightly differently (it also covers Razor files), so the two are not mixed in one table.
 
 ## 5. What SonarQube's rules found
 
@@ -138,79 +161,85 @@ test (`DocumentModelTests`), which SonarQube's test rules do not include. It was
 
 ### Critical and Blocker issues
 
-S3776 is the only Critical rule the analyzer reported in application code, and all three are fixed. The server was not run
-(Status), so this rests on the analyzer's rules, which are the rules the server applies to C#.
+S3776 is the only Critical rule the local analyzer reported in application code, and all three are fixed. On the server,
+the High-impact issues left after that were S6967 (false positives, below); the final analysis has 0 Blocker, 0 High,
+0 Medium and 0 Low open issues.
 
-### Rules not fixed, and why
+### Every server finding, reviewed
 
-No rule was switched off and no suppression attribute or `NOSONAR` comment was added. If the server analysis is run later,
-the false positives below should be marked "False positive" or "Accepted" in SonarQube with the same reasons.
+After the A1 fixes the server still reported issues that the local rules had listed as "not fixed". Each one was looked
+at again; most were fixed, and the rest were marked on the server with the reason in a comment
+(`docs/week6/sonar/06-reviewed-issues-with-reasons.png`). No rule was switched off and no `NOSONAR` was added.
 
-| Rule | Where | Reason |
+| Rule | Where | Outcome |
 |---|---|---|
-| S6967 `ModelState.IsValid` not checked | Web MVC actions | False positive: the web app validates every action globally (`ValidationActionFilter`, `[RedisplayOnInvalid]`), so an invalid model never reaches the action |
-| S6964 under-posting of value types | Web view models (11 properties) | Not changed this week, and not yet reviewed one by one. An omitted non-nullable value posts as its default (0, false) instead of failing validation; each of the 11 needs a check that its default is safe or that it is `[Required]` on a nullable type. Listed for a later week |
-| S6667 exception not logged in a catch | `AdminApi`, `AdminSignIn` | Deliberate: these catches handle expected API answers (400, 401, 409...). Logging the exception would write the API's response body into the log; the kind, status and title are logged instead |
-| S1144 unused private setter | `Shipment.Id` | False positive: EF Core sets the key through it |
-| S2068 hard-coded password | `ApexPost.Testing/Api/FakeStaff.cs` | False positive: a made-up password for in-memory test accounts (SEC-13) |
-| S1075 hard-coded URI | `ApiVersions` (the sunset policy link), `OpenApiDocuments` (contact URL), `ApiPageBase` (the leading `/` of a return URL) | Published, fixed addresses and a path separator, not configuration |
-| S6966 `Console.WriteLine` instead of `WriteLineAsync` | The consumer demo and the courier harness | Console programs where synchronous console output is fine |
+| S2068 hard-coded password (Vulnerability) | `ApexPost.Testing/Api/FakeStaff.cs` | **Fixed** (`f80ef4d`): the test password is generated per run (SEC-13) |
+| S6964 value-type input under-posting (11) | Web view models | **6 fixed** (`e79e356`, `69bb287`): `QuantityDelta`, `ReasonCode`, staff `Role` and the three `DocumentType` inputs are nullable and required, so an omitted field is refused instead of becoming 0, the first reason, the first role or Passport. Tests: `PostStockAdjust_FieldOmitted_Returns400...`, `RequiredWhenVerifyingAttributeTests`. **5 accepted**: bools bound from a checkbox or hidden flag, where "omitted means false" is how HTML forms work |
+| S6966 synchronous call where an async one exists (19) | Consumer demo, courier harness | **Fixed** (`e79e356`): they await `WriteLineAsync` |
+| python:S8786 super-linear regex | `tools/check-test-conventions.py` | **Fixed** (`e79e356`): the method pattern cannot backtrack; the checker's output on all tests is unchanged |
+| S6967 `ModelState.IsValid` not checked (15) | Web MVC actions | **False positive**: the global `ValidationActionFilter` checks it before every action. Now proved by `ValidationActionFilterTests` and `MvcOptions_EveryController_RunsTheValidationFilter` |
+| S6932 raw request data | `IntegrationController.ParcelStatus` | **Accepted**: `Request.Query` is read only to tell a blank tracking id (400) from a missing one (the documented demo default) |
+| S2245 pseudo-random generator (Vulnerability) | `DatabaseSeeder` | **False positive**: fictional seed data with a fixed seed (SEC-12); nothing secret comes from it |
+| S6667 exception not logged in a catch | `AdminApi`, `AdminSignIn` | Deliberate: the catches handle expected API answers; logging the exception would log the API's response body |
+| S1144, S1075 | `Shipment.Id`, published URLs | False positives, as in Week 6's first pass |
 
 ## 7. After (Week 6)
 
-### Before and after, measured
+### Before and after, measured on the server
 
-SonarQube's C# rules (SonarAnalyzer.CSharp 10.38) with the same scope, rules and SDK on each commit (section 5). "Before
-the fixes" is the Week 6 branch just before the A1 commit `946b8d8`: it already holds the new Week 6 code (admin panel,
-observability), so the issues those added are counted before they are fixed.
-
-| Measure | Week 5 baseline `0e8ef31` | Week 6 before the A1 fixes `b1d6594` | Week 6 after `34ef238` |
+| Measure | Week 5 baseline `0e8ef31` | First Week 6 analysis `ce44097` | Week 6 final `69bb287` |
 |---|---|---|---|
-| Issues in application code | 100 | 111 | **94** |
-| Issues in test code | 27 | 29 | 29 |
+| Quality gate (new code) | — | **Failed** (coverage 88.3%, security C) | **Passed** |
+| Security rating (overall) | D | D | **A** |
+| Reliability rating (overall) | D | D | **A** |
+| Maintainability rating (overall) | A | A | **A** |
+| Vulnerabilities | 2 | 2 | **0** |
+| Bugs | 0 | 0 | 0 |
+| Open issues | 109 | 113 | **64**, all Info level |
+| Issues with a security impact | 18 | 18 | **0** |
+| Issues with a reliability impact | 49 | 47 | **0** |
+| Security hotspots | 0 | 0 | 0 |
+| Coverage, overall | 79.0% | 80.9% | **81.6%** |
+| Coverage, new code | — | 88.3% | **91.4%** |
+| Duplicated lines | 0.5% | 0.4% | 0.4% (0.0% on new code) |
+| Technical debt | 260 min (0.1%) | 250 min (0.1%) | **0 min (0.0%)** |
+| Lines of code | 12 205 | 14 767 | 14 801 |
+
+`docs/week6/sonar/04-activity-baseline-to-week6.png` shows the issue count over the analyses.
+
+The 64 open issues are .NET analyzer hints imported at Info level (CA1861 constant arrays, CA1873 logging argument
+evaluation, SYSLIB1045 generated regex, CA1859 concrete types). 11 of them are in new code. None has a security or
+reliability impact.
+
+The local SonarAnalyzer comparison (section 5) is kept below, because it shows the complexity fixes that the server
+numbers include.
+
+| Measure (SonarAnalyzer.CSharp, local) | Week 5 baseline `0e8ef31` | Week 6 before the A1 fixes `b1d6594` | Week 6 after `34ef238` |
+|---|---|---|---|
+| Issues in application code | 100 | 111 | 94 |
 | S3776 cognitive complexity above 15 (Critical) | 3 | 3 | **0** |
 | S1541 cyclomatic complexity above 10 | 15 | 16 | 14 |
-| S3358 nested ternary | 2 | 4 | **1** |
-| S1118 static-only class without a protected constructor | 2 | 3 | **0** |
-| S1994 loop condition never tested | 1 | 1 | **0** |
-| S9422 use `System.Threading.Lock` | 1 | 1 | **0** |
-| S6966 synchronous call where an async one exists | 21 | 22 | 19 |
+| S3358 nested ternary | 2 | 4 | 1 |
 | Security hotspots: S6444 regex without a timeout | 1 | 1 | **0** |
-| Security hotspots: S2245 pseudo-random numbers (reviewed safe, SEC-12) | 1 | 1 | 1 |
-| Security hotspots: S2068 password in code (test fake, false positive SEC-13) | 0 | 1 (test code) | 1 (test code) |
-| Line coverage (coverlet) | 78.1% | n/a | **80.0%** |
-| Branch coverage (coverlet) | 67.6% | n/a | **69.8%** |
-| Quality gate status, duplications, technical debt and debt ratio | not measured | not measured | not measured (server not run) |
 
-The 29 test-code issues are the same 27 as in Week 5 plus S2068 in the Week 6 test fake and S1118 on a test `Program`.
-S6667 rose from 2 to 4 with the admin panel's two deliberate catches (section 6, "Rules not fixed").
+### The vulnerable demo on the server
 
-### Running the server analysis later
+`ad11fb4` (branch `week6-vuln-demo`, never merged) was analysed as a separate project, `apexpost-vuln-demo`, so it
+never enters the main project's history. SonarQube reports the SQL injection twice on `EfShipmentStore.cs:29`: its own
+rule S2077 "Use a parameterized query instead of string formatting" and the imported EF1002
+(`docs/week6/sonar/07-vuln-demo-sql-injection-caught.png`). The tests in the same run fail where they should
+(`docs/week6/sonar/sonarqube-server-vuln-demo-run.txt`). SonarQube does not flag the XSS demo (`MarkupString`), so
+Semgrep does (SECURITY-FINDINGS.md, section 4).
 
-The server (`week6-sonarqube`, SonarQube Community 26.11) and the scripts are ready. With a user token from
-My Account > Security:
+## 8. Evidence
 
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\week6\save-sonar-token.ps1
-```
-
-```bash
-bash tools/week6/sonar.sh gate
-```
-
-```bash
-bash tools/week6/sonar.sh baseline
-```
-
-```bash
-bash tools/week6/sonar.sh after
-```
-
-```bash
-bash tools/week6/sonar.sh report
-```
-
-`gate` creates the quality gate in section 3; `baseline` and `after` analyse `0e8ef31` and the current commit with coverage;
-`report` prints the gate status, bugs, vulnerabilities, hotspots, code smells, coverage, duplications and debt ratio of
-both. The dashboard screenshots (`docs/week6/sonar/01-baseline-overview.png` to `06-vuln-demo-hotspot.png`) can only be
-taken after that, so `docs/week6/sonar/` holds the analyzer output files instead.
+| File | Shows |
+|---|---|
+| `docs/week6/sonar/01-after-new-code-gate-passed.png` | Gate passed, new-code coverage 91.4%, duplication 0.0% |
+| `docs/week6/sonar/02-after-overall.png` | Overall: Security, Reliability and Maintainability A, coverage 81.6%, duplication 0.4% |
+| `docs/week6/sonar/03-quality-gate-definition.png` | The "ApexPost Week 6" conditions |
+| `docs/week6/sonar/04-activity-baseline-to-week6.png` | The analyses from the Week 5 baseline to the final commit |
+| `docs/week6/sonar/05-new-code-coverage-by-file.png` | New-code coverage per file |
+| `docs/week6/sonar/06-reviewed-issues-with-reasons.png` | The issues marked false positive or accepted, each with a comment |
+| `docs/week6/sonar/07-vuln-demo-sql-injection-caught.png` | S2077 and EF1002 on the demo's SQL injection |
+| `docs/week6/sonar/sonarqube-server-*-run.txt` | The scanner output of the baseline, final and demo runs (token masked) |

@@ -42,7 +42,8 @@ public sealed class FieldEncryptionTests : IDisposable
         var scan = SaveDeliveredScan();
         _db.Database.Dispose();
 
-        // Act: open the folder with plain Couchbase Lite, as a tool reading a copied database would.
+        // Open the folder with plain Couchbase Lite, as a tool reading a copied database would.
+        // Act
         using var raw = new Database(CourierDatabase.DefaultName, new DatabaseConfiguration { Directory = _db.Folder });
         using var document = raw.GetDefaultCollection().GetDocument(scan.Id)!;
         var storedSignature = document.GetString(ScanFields.RecipientSignatureName)!;

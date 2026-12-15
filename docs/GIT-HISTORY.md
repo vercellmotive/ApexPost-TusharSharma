@@ -219,10 +219,11 @@ Both are pushed so their history can be checked, and both end with the fix.
 | [`week6-vuln-demo`](https://github.com/vercellmotive/ApexPost-TusharSharma/commits/week6-vuln-demo) | `ad11fb4` deliberately vulnerable (SQL injection in the city filter, stored XSS through `MarkupString`); `f789ed5` the fix | A2: the EF Core analyzer (EF1002) failing the build and the regression tests failing on `ad11fb4`, all passing on `f789ed5` (SECURITY-FINDINGS.md section 4) |
 | [`week6-debug-repro`](https://github.com/vercellmotive/ApexPost-TusharSharma/commits/week6-debug-repro) | `8af7092` deliberate leak (an event handler that is never unsubscribed); `275c782` the fix | A4: the memory dump investigation (DEBUGGING-LOG.md, investigation 3) |
 
-### Week 6 follow-up (`week6-security-admin`, after PR #31)
+### Week 6 follow-up (`week6-security-admin`, PR #32)
 
-A review of the merged work against the brief (79/100) led to these commits on the same branch, proposed for `master`
-through a second pull request. Each one answers a point of the review.
+A review of the merged work against the brief found gaps, which these commits on the same branch close. They were merged
+into `master` through [PR #32](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/32) as `5568234` on 15 December
+2026 (parents `72cc923` and `71ab692`).
 
 | Commit | Date | Message |
 |---|---|---|
@@ -232,7 +233,28 @@ through a second pull request. Each one answers a point of the review.
 | `6ed4fc4` | 2026-12-15 | test(security): prove the value leaked in history (SEC-08) opens no staff account |
 | `64da2c3` | 2026-12-15 | chore(quality): same-scope SonarAnalyzer runs for the Week 5 baseline, before and after the fixes (A1) |
 | `d0ca990` | 2026-12-15 | docs(security): the dynamic tests run through Burp, with Repeater and Decoder screenshots (A3) |
-| this commit | 2026-12-15 | docs: Week 6 test-run log, admin panel notes, README and this history |
+| `3606fe8` | 2026-12-15 | docs: Week 6 test-run log, admin panel notes, README and this history |
+| `af17b36` | 2026-12-15 | chore(quality): sonar.sh takes the server and token file from the environment, and sets the gate to 90% new-code coverage |
+| `5ac38e3` | 2026-12-15 | test(admin, observability): shipment list, pager and log-masking branches that had no test |
+| `71ab692` | 2026-12-15 | chore(quality): run the SonarQube analysis in a .NET SDK container, and never let the token reach a log |
+
+### Week 6 final gaps (`week6-final-gaps`)
+
+A second review scored the merged work and listed what was still missing: the SonarQube server had never been run, no
+scanner caught the XSS demo, and the Visual Studio debugger steps were not done. This branch starts from `master` at
+`5568234` and closes the first two; the debugger screenshots need typing in Visual Studio and are taken by the student.
+It is proposed for `master` through a pull request and is not merged yet.
+
+| Commit | Date | Message |
+|---|---|---|
+| `e4b1f0c` | 2026-12-15 | chore(quality, security): SonarQube analysis works in the container; Semgrep catches the XSS demo (A1, A2) |
+| `0b952e1` | 2026-12-15 | chore(quality): new code in SonarQube = lines changed after the last Week 5 commit |
+| `bff4102` | 2026-12-15 | chore(quality): set the new-code period on the main branch, which this SonarQube version requires |
+| `ce44097` | 2026-12-15 | chore(quality): date the baseline analysis to its commit so SonarQube sees Week 6 lines as new code |
+| `f80ef4d` | 2026-12-15 | test: cover the telemetry set-up, request log levels, correlation ids, the login and error pages; random test password |
+| `e79e356` | 2026-12-15 | Week 6: clear the SonarQube reliability and security findings |
+| `69bb287` | 2026-12-15 | Week 6: refuse an omitted identity document type (SonarQube S6964) |
+| `d84937d` | 2026-12-15 | docs: SonarQube server results, screenshots and reports (A1, A2) |
 
 ## Early commit messages
 

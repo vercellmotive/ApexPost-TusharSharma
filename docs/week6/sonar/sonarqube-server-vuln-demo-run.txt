@@ -1,0 +1,22 @@
+# SonarQube server analysis of the vulnerable demo ad11fb4 (project apexpost-vuln-demo, version demo), 15 December 2026
+# Command: SONAR_TOKEN_FILE="$USERPROFILE/.apexpost-sonar-w6/user-token" bash tools/week6/sonar-docker.sh ad11fb4 apexpost-vuln-demo demo
+# The failing tests are the point: InjectionTests and the bUnit XSS test catch the demo's two vulnerabilities.
+
+analysing ad11fb4 as apexpost-vuln-demo demo
+06:48:54.654  Pre-processing succeeded.
+    54 Warning(s)
+    0 Error(s)
+[xUnit.net 00:00:13.75]     ApexPost.UnitTests.Admin.AdminComponentTests.ShipmentDetails_ScriptInRecipientNameAndScanNotes_IsShownAsText [FAIL]
+Failed!  - Failed:     1, Passed:   412, Skipped:     0, Total:   413, Duration: 17 s - ApexPost.UnitTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 40 s - ApexPost.Specs.dll (net10.0)
+[xUnit.net 00:01:04.91]     ApexPost.IntegrationTests.Api.InjectionTests.ListShipments_CityWithSqlInjectionPayload_MatchesNothing(payload: "x' OR '1'='1") [FAIL]
+[xUnit.net 00:01:05.10]     ApexPost.IntegrationTests.Api.InjectionTests.ListShipments_CityWithSqlInjectionPayload_MatchesNothing(payload: "x' OR 1=1 --") [FAIL]
+[xUnit.net 00:01:05.36]     ApexPost.IntegrationTests.Api.InjectionTests.ListShipments_CityWithSqlInjectionPayload_MatchesNothing(payload: "Sydney' UNION SELECT * FROM Shipments --") [FAIL]
+Failed!  - Failed:     3, Passed:   358, Skipped:    36, Total:   397, Duration: 1 m 25 s - ApexPost.IntegrationTests.dll (net10.0)
+06:54:37.840  INFO: 275 files ignored because of scm ignore settings
+06:55:21.472  INFO: SCM Publisher SCM provider for this project is: git
+06:55:21.474  INFO: SCM Publisher 315 source files to be analyzed
+06:55:23.620  INFO: SCM Publisher 315/315 source files have been analyzed (done) | time=2145ms
+06:55:23.776  INFO: SCM revision ID 'ad11fb4a234ddc0f4cd4cc57cf1a022d0a84d89d'
+06:55:25.702  INFO: ANALYSIS SUCCESSFUL, you can find the results at: http://apexpost-sonar-w6:9000/dashboard?id=apexpost-vuln-demo
+06:55:26.231  Post-processing succeeded.

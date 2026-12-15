@@ -1,0 +1,10 @@
+analysing 0e8ef31 as apexpost week5-baseline
+05:56:56.951  Pre-processing succeeded.
+    50 Warning(s)
+    0 Error(s)
+Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 5 s - ApexPost.UnitTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 11 s - ApexPost.Specs.dll (net10.0)
+Passed!  - Failed:     0, Passed:   315, Skipped:    36, Total:   351, Duration: 22 s - ApexPost.IntegrationTests.dll (net10.0)
+06:01:11.616  INFO: ANALYSIS SUCCESSFUL, you can find the results at: http://apexpost-sonar-w6:9000/dashboard?id=apexpost
+06:01:11.616  INFO: Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+06:01:11.988  Post-processing succeeded.

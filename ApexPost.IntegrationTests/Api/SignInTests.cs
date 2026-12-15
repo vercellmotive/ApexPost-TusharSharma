@@ -24,8 +24,8 @@ public sealed class SignInTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    private Task<HttpResponseMessage> SignInAs(string email, string password = FakeStaff.Password) =>
-        _factory.CreateAnonymousClient().PostAsJsonAsync(SignIn, new { email, password });
+    private Task<HttpResponseMessage> SignInAs(string email, string? password = null) =>
+        _factory.CreateAnonymousClient().PostAsJsonAsync(SignIn, new { email, password = password ?? FakeStaff.Password });
 
     [Fact]
     public async Task SignIn_Administrator_ReturnsShortLivedAdminTokenWithoutPersonalData()
@@ -90,11 +90,14 @@ public sealed class SignInTests : IDisposable
     }
 
     [Theory]
-    [InlineData(FakeStaff.AdminEmail, "Wrong-Password-123")]
-    [InlineData("nobody@apexpost.example", FakeStaff.Password)]
-    [InlineData(FakeStaff.InactiveAdminEmail, FakeStaff.Password)]
-    public async Task SignIn_WrongPasswordUnknownEmailOrDeactivated_Returns401WithTheSameMessage(string email, string password)
+    [InlineData(FakeStaff.AdminEmail, false)]
+    [InlineData("nobody@apexpost.example", true)]
+    [InlineData(FakeStaff.InactiveAdminEmail, true)]
+    public async Task SignIn_WrongPasswordUnknownEmailOrDeactivated_Returns401WithTheSameMessage(string email, bool rightPassword)
     {
+        // Arrange
+        var password = rightPassword ? FakeStaff.Password : "Wrong-" + FakeStaff.Password;
+
         // Act
         var response = await SignInAs(email, password);
 

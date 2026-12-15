@@ -34,7 +34,10 @@ public sealed class InjectionTests : IDisposable
                 city,
                 weightKg = 2.5m,
             });
-            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            if (created.StatusCode != HttpStatusCode.Created)
+            {
+                throw new InvalidOperationException($"Creating {trackingNumber} returned {(int)created.StatusCode}.");
+            }
         }
 
         return admin;

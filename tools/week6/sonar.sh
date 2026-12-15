@@ -60,8 +60,10 @@ case "${1:-}" in
     done
     api -X POST "$HOST/api/projects/create" -d "project=$KEY&name=ApexPost%20Logistics" > /dev/null || true
     api -X POST "$HOST/api/qualitygates/select" --data-urlencode "gateName=$GATE" -d "projectKey=$KEY"
-    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&type=PREVIOUS_VERSION"
-    echo "gate '$GATE' selected for $KEY; new code = changes since the previous version"
+    # New code = changes since the previous version (week5-baseline). SonarQube compares each line's git date with the date
+    # of that analysis, so the baseline is analysed with sonar.projectDate set to the date of its commit (sonar-docker.sh).
+    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&branch=main&type=PREVIOUS_VERSION"
+    echo "gate '$GATE' selected for $KEY; new code = changes since the previous version (week5-baseline)"
     ;;
   baseline)
     [[ -d ../apx-baseline ]] || git worktree add ../apx-baseline 0e8ef31

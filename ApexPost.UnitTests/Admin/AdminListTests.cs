@@ -76,7 +76,7 @@ public sealed class AdminListTests : BunitContext
         api.Respond(HttpMethod.Get, Shipments, HttpStatusCode.OK, Page(3, 4, 70, StubApi.Shipment()));
         OpenAt("shipments?page=3");
         var page = Render<ShipmentList>();
-        page.WaitForAssertion(() => Assert.Contains("page 3 of 4", page.Markup, StringComparison.Ordinal));
+        page.WaitForState(() => page.Markup.Contains("page 3 of 4", StringComparison.Ordinal));
 
         // Act
         page.Find("#status").Change("Delivered");

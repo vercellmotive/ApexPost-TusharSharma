@@ -19,10 +19,13 @@ public sealed class StockAdjustmentRequest
     [RegularExpression("^[A-Za-z0-9_-]{1,20}$")]
     public string ProductSku { get; set; } = string.Empty;
 
-    public int QuantityDelta { get; set; }
+    // Nullable with [Required]: an omitted field is refused instead of becoming 0 or the first reason (S6964).
+    [Required]
+    public int? QuantityDelta { get; set; }
 
+    [Required]
     [EnumDataType(typeof(StockAdjustmentReason))]
-    public StockAdjustmentReason ReasonCode { get; set; }
+    public StockAdjustmentReason? ReasonCode { get; set; }
 }
 
 public sealed class BranchStatusRequest

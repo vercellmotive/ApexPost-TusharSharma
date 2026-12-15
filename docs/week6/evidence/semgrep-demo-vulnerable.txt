@@ -1,0 +1,18 @@
+# bash tools/week6/semgrep.sh ad11fb4   (project rule apexpost-razor-raw-html)
+semgrep 1.188.0 on ad11fb4
+
+
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+
+    ApexPost.Admin/Components/Pages/Shipments/ShipmentDetails.razor
+   ❯❯❱ tmp.apexpost-razor-raw-html
+          ❰❰ Blocking ❱❱
+          Raw HTML in a Razor view. Blazor and Razor encode output by default; MarkupString and Html.Raw
+          switch that off, so text from a user, a courier or the API runs as markup (stored XSS, CWE-79).
+          Render the value as text, and keep line breaks with CSS (white-space: pre-line) instead.
+
+          116┆ <td class="small">@((MarkupString)(scan.Notes?.Replace("\n", "<br>") ?? "—"))</td>
+
+exit code: 1

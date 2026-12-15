@@ -120,7 +120,7 @@ public class CounterController : Controller, IRepopulatesForm
                     shipments,
                     moneyOrders,
                     model.IncludeIdentityVerification,
-                    model.DocumentType,
+                    model.DocumentType.GetValueOrDefault(),
                     model.DocumentNumber,
                     model.PaymentMethod),
                 transactionId,

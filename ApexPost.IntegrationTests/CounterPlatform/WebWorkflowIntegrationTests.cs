@@ -56,10 +56,26 @@ public sealed class WebWorkflowIntegrationTests : IClassFixture<ApexPostWebAppli
     }
 
     [Fact]
+    public void MvcOptions_EveryController_RunsTheValidationFilter()
+    {
+        // A global filter applies to every MVC action, so no action can skip the ModelState.IsValid check.
+        // Arrange
+        var options = _factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Mvc.MvcOptions>>().Value;
+
+        // Act
+        var registered = options.Filters.OfType<Microsoft.AspNetCore.Mvc.ServiceFilterAttribute>()
+            .Any(filter => filter.ServiceType == typeof(ApexPost.Web.Filters.ValidationActionFilter));
+
+        // Assert
+        Assert.True(registered);
+    }
+
+    [Fact]
     public void SeedStaff_ValueLeakedInHistory_OpensNoAccount()
     {
-        // Arrange: SEC-08, the shared demo value committed in 3065b8e and removed in 3d55179. If any account still
+        // SEC-08, the shared demo value committed in 3065b8e and removed in 3d55179. If any account still
         // accepted it, the leak would need a rotation; this proves none does.
+        // Arrange
         const string leakedSec08Value = "Password123!";
         var staff = _factory.Database.AllStaff();
         var hasher = _factory.Services.GetRequiredService<IPasswordHasher>();
@@ -259,6 +275,33 @@ public sealed class WebWorkflowIntegrationTests : IClassFixture<ApexPostWebAppli
 
         // Assert
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("quantityDelta")]
+    [InlineData("reasonCode")]
+    public async Task PostStockAdjust_FieldOmitted_Returns400InsteadOfAdjustingByADefault(string omitted)
+    {
+        // Before S6964 was fixed, an omitted quantity became 0 and an omitted reason the first reason.
+        // Arrange
+        var client = CreateClient(_factory);
+        await SignInAsync(client, "hugo@apexpost.com");
+        var token = await GetTokenAsync(client, "/Catalog");
+        var form = new Dictionary<string, string>
+        {
+            ["productSku"] = "SKU-001",
+            ["quantityDelta"] = "1",
+            ["reasonCode"] = "Replenishment",
+            ["__RequestVerificationToken"] = token,
+        };
+        form.Remove(omitted);
+
+        // Act
+        var response = await client.PostAsync("/Stock/Adjust", new FormUrlEncodedContent(form));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(omitted, await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

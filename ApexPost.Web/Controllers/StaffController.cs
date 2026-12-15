@@ -123,5 +123,5 @@ public sealed class StaffController : Controller, IRepopulatesForm
     }
 
     private static StaffRecordInput ToInput(StaffFormViewModel model) =>
-        new(model.Name, model.Email, model.Role, model.HomeBranchCode, model.Password);
+        new(model.Name, model.Email, model.Role ?? throw new InvalidOperationException("ValidationActionFilter refuses a staff form without a role."), model.HomeBranchCode, model.Password);
 }

@@ -22,8 +22,10 @@ public sealed class StaffFormViewModel : IValidatableObject
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
+    // Nullable with [Required]: an omitted role is refused instead of becoming the first role (S6964).
+    [Required]
     [EnumDataType(typeof(StaffRole))]
-    public StaffRole Role { get; set; }
+    public StaffRole? Role { get; set; }
 
     [Required]
     public string HomeBranchCode { get; set; } = string.Empty;

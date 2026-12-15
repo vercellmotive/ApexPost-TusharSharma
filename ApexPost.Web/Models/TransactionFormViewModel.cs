@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using ApexPost.Application.Queries;
 using ApexPost.Domain.Enums;
 using ApexPost.Domain.ValueObjects;
+using ApexPost.Web.Attributes;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
@@ -26,8 +27,11 @@ public class TransactionFormViewModel
         Enumerable.Range(0, 3).Select(_ => new MoneyOrderInputViewModel()).ToList();
 
     public bool IncludeIdentityVerification { get; set; }
+
+    // Nullable (S6964): an omitted document type is refused when identity verification is ticked, instead of becoming Passport.
+    [RequiredWhenVerifying]
     [EnumDataType(typeof(DocumentType))]
-    public DocumentType DocumentType { get; set; }
+    public DocumentType? DocumentType { get; set; }
     public string? DocumentNumber { get; set; }
 
     [Required]

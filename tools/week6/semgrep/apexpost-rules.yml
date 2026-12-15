@@ -1,0 +1,23 @@
+# Week 6, A2: project rules for Semgrep (https://semgrep.dev), run by tools/week6/semgrep.sh.
+# Neither the .NET analyzers nor SonarQube Community flag raw HTML in Razor, so this rule covers that gap (DEMO-02).
+rules:
+  - id: apexpost-razor-raw-html
+    languages: [generic]
+    paths:
+      include: ["*.razor", "*.cshtml"]
+    patterns:
+      - pattern-either:
+          - pattern: (MarkupString)
+          - pattern: new MarkupString(...)
+          - pattern: Html.Raw(...)
+      # A comment that tells developers not to use it is not a use.
+      - pattern-not-inside: "@* ... *@"
+    message: >-
+      Raw HTML in a Razor view. Blazor and Razor encode output by default; MarkupString and Html.Raw switch that off,
+      so text from a user, a courier or the API runs as markup (stored XSS, CWE-79). Render the value as text, and keep
+      line breaks with CSS (white-space: pre-line) instead.
+    severity: ERROR
+    metadata:
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp: "A03:2021 - Injection"
+      references: [SECURITY-FINDINGS.md section 4, DEMO-02]

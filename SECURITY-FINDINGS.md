@@ -14,7 +14,8 @@ Branch: `week6-security-admin`. The deliberately vulnerable demo is on `week6-vu
 | NuGet audit and `dotnet list package --vulnerable --include-transitive` | Known advisories in direct and transitive packages | Every restore (warnings are errors, so a vulnerable package fails the build), plus the command for the report. Output: `docs/week6/evidence/sast-*.txt` |
 | .NET analyzers: the compiler, the .NET SDK analyzers and the EF Core analyzer (EF1002, SQL injection in raw SQL) | Code patterns, on every build | `dotnet build`, warnings as errors (`Directory.Build.props`) |
 | SonarAnalyzer.CSharp 10.38 (the rules SonarQube runs for C#, including its security hotspot rules) | Security hotspots, bugs and code smells | Run locally with `-p:SonarLocal=true`; findings in `docs/week6/sonar/sonaranalyzer-*.txt` |
-| SonarQube Community 26.11 (server) | The same rules with coverage, hotspot review and the quality gate | `tools/week6/sonar.sh`. See QUALITY-REPORT.md for its status |
+| SonarQube Community Build 26.12 (server, local Docker container `apexpost-sonar-w6`) | The same rules with coverage, issue and hotspot review and the quality gate | `tools/week6/sonar-docker.sh` (scanner in a .NET SDK container) and `tools/week6/sonar.sh gate`. Results and screenshots: QUALITY-REPORT.md, `docs/week6/sonar/` |
+| Semgrep 1.188 (Docker image `semgrep/semgrep`), with the project rule `tools/week6/semgrep/apexpost-rules.yml` | Raw HTML output in Razor: `(MarkupString)`, `new MarkupString(...)`, `Html.Raw(...)` (CWE-79), which neither the .NET analyzers nor SonarQube's C# rules check | `tools/week6/semgrep.sh <commit>`. Output: `docs/week6/evidence/semgrep-*.txt` |
 | Git history search | Secrets ever committed, in all 134 commits | `git log --all -p -G '<pattern>'` for JWTs, keys, passwords and connection strings |
 | `tools/week6/burp-tests.sh`, through Burp Suite Community or direct | Authentication, authorization, injection, headers and cookies of the running apps | Section 5 |
 
@@ -36,11 +37,11 @@ Severity is the rating I gave it for this system, not a tool's default.
 | SEC-09 | Git history search | Hardcoded key in history (test only) | `ApexPost.Testing/Api/ApiFactory.cs` in `c548a98` | Informational | Fixed before Week 6 | `2c363a6` (Week 5) | The API tests once derived their signing key from a constant string. Week 5 replaced it with random bytes per run. The key only ever signed tokens inside the in-memory test host, and no real API used it. |
 | SEC-10 | SonarAnalyzer S6444 (security hotspot) | Denial of service (regex) | `ApexPost.Courier.Offline.Harness/HarnessApp.cs:141` | Low | Fixed | `946b8d8` | The harness matched typed input with a regular expression without a timeout. Now 100 ms. |
 | SEC-12 | SonarAnalyzer S2245 (security hotspot) | Weak randomness | `ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:55`, `ApexPostApplicationServices.cs` (retry jitter) | — | Reviewed: safe | — | `Random` builds fictional seed data (seeded on purpose, so every install gets the same report totals) and spreads checkout retries by a few milliseconds. Neither is a secret, a token or an id an attacker could guess to gain anything. Tokens use the JWT library, and keys use `RandomNumberGenerator`. |
-| SEC-13 | SonarAnalyzer S2068 | Hardcoded credential | `ApexPost.Testing/Api/FakeStaff.cs` | — | False positive | — | A made-up password for in-memory test accounts. It is not the seed accounts' password and never reaches a database. |
+| SEC-13 | SonarAnalyzer S2068 (on the SonarQube server: a Vulnerability, security rating C on new code) | Hardcoded credential | `ApexPost.Testing/Api/FakeStaff.cs` | Low | Fixed | `f80ef4d` | A made-up password for in-memory test accounts, never a real or seed password. It was first recorded as a false positive, but the server counted it against the gate, and a fixed password string in the repository is a habit to avoid, so the fake password is now generated for each test run (`Test-<guid>-Aa1!`). The sign-in tests read it from `FakeStaff.Password`. |
 | SEC-14 | Design review | Session (token revocation) | API and admin panel | Low | Accepted risk | — | A JWT cannot be revoked. Signing out of the admin panel deletes its cookie, but a copied token would work until it expires, so staff tokens last 30 minutes (`Jwt:AccessTokenMinutes`) and admin panel cookies end with the token. A real identity provider with refresh tokens would replace this. |
 | SEC-15 | Design review | Brute force | `POST /api/v2/auth/token` | Low | Accepted risk | — | Sign-in is limited to 10 attempts a minute per caller address. Every admin panel user reaches the API from the panel's server, so the limit is shared by all of them. That is acceptable for a small back office and is the safer side to err on. |
-| DEMO-01 | EF Core analyzer EF1002 | SQL injection (deliberate demo) | `EfShipmentStore.cs` on `week6-vuln-demo` | High | Fixed on the demo branch, never merged | `ad11fb4` then `f789ed5` | Section 4. |
-| DEMO-02 | bUnit test, dynamic check | Stored XSS (deliberate demo) | `ShipmentDetails.razor` on `week6-vuln-demo` | High | Fixed on the demo branch, never merged | `ad11fb4` then `f789ed5` | Section 4. |
+| DEMO-01 | EF Core analyzer EF1002; SonarQube S2077 | SQL injection (deliberate demo) | `EfShipmentStore.cs` on `week6-vuln-demo` | High | Fixed on the demo branch, never merged | `ad11fb4` then `f789ed5` | Section 4. |
+| DEMO-02 | Semgrep rule `apexpost-razor-raw-html`; bUnit test | Stored XSS (deliberate demo) | `ShipmentDetails.razor` on `week6-vuln-demo` | High | Fixed on the demo branch, never merged | `ad11fb4` then `f789ed5` | Section 4. |
 
 ## 3. The four categories
 
@@ -105,13 +106,24 @@ The brief asks for a labelled demo for any category without a real instance. `we
 | | DEMO-01: SQL injection | DEMO-02: stored XSS |
 |---|---|---|
 | Vulnerable code (`ad11fb4`) | `db.Shipments.FromSqlRaw($"SELECT * FROM {table} WHERE City = '{city}'")` in `EfShipmentStore.ListAsync` | `@((MarkupString)(scan.Notes?.Replace("\n", "<br>")))` in `ShipmentDetails.razor`, "to keep line breaks" |
-| Caught by | The EF Core analyzer: `error EF1002: Method 'FromSqlRaw' inserts interpolated strings directly into the SQL...`. The build fails, because warnings are errors (`demo-01-build-ef1002.txt`) | No static tool flagged `MarkupString` (neither the .NET analyzers nor SonarAnalyzer). The bUnit test caught it: the `img` element was in the page (`demo-tests-vulnerable.txt`). This is a known gap of the rule sets, and why the test exists |
+| Caught by (static) | The EF Core analyzer: `error EF1002: Method 'FromSqlRaw' inserts interpolated strings directly into the SQL...`. The build fails, because warnings are errors (`demo-01-build-ef1002.txt`). The SonarQube server, analysing `ad11fb4` as project `apexpost-vuln-demo`, reports it twice on `EfShipmentStore.cs:29`: its own rule **S2077** "Use a parameterized query instead of string formatting" (Security) and the imported EF1002 (`docs/week6/sonar/07-vuln-demo-sql-injection-caught.png`) | **Semgrep**, with the project rule `apexpost-razor-raw-html`: 1 finding, `ShipmentDetails.razor:116`, exit code 1 on `ad11fb4` (`semgrep-demo-vulnerable.txt`); 0 findings, exit code 0, on the fix `f789ed5` and on `master` (`semgrep-demo-fixed.txt`, `semgrep-master.txt`). Neither the .NET analyzers nor SonarQube's C# rules flag `MarkupString`, which is why the Semgrep rule was written |
+| Caught by (tests) | All three `InjectionTests` payloads fail on `ad11fb4`: they return every shipment (`demo-tests-vulnerable.txt`; the SonarQube container's run of the same commit shows the same 3 failures) | The bUnit test `ShipmentDetails_ScriptInRecipientNameAndScanNotes_IsShownAsText` fails on `ad11fb4`: the `img` element is in the page |
 | Shown to be exploitable | Built with warnings allowed: all three `InjectionTests` payloads returned every shipment (`demo-tests-vulnerable.txt`) | The test renders a courier note `Left at door<img src=x onerror=alert(document.domain)>` and finds the `img` element |
 | Fix (`f789ed5`) | Back to the LINQ `Where`, which EF Core sends as a parameter | Back to `@(scan.Notes ?? "—")`, which Blazor encodes |
 | Retest | Build passes with warnings as errors; 4 of 4 `InjectionTests` pass (`demo-tests-fixed.txt`) | The bUnit test passes |
 
-`tools/week6/sonar.sh demo` analyses the vulnerable commit in SonarQube as a separate project (`apexpost-vuln-demo`),
-for the S2077 hotspot and the EF1002 issue SonarQube imports. QUALITY-REPORT.md says whether that has run.
+The demo was analysed on the SonarQube server as a separate project, so the vulnerable code never enters the main
+project's history:
+
+```bash
+SONAR_TOKEN_FILE="$USERPROFILE/.apexpost-sonar-w6/user-token" bash tools/week6/sonar-docker.sh ad11fb4 apexpost-vuln-demo demo
+```
+
+The Semgrep check runs on any commit in a container (no install):
+
+```bash
+bash tools/week6/semgrep.sh ad11fb4
+```
 
 ## 5. Burp testing (A3)
 
