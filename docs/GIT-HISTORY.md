@@ -176,6 +176,64 @@ Checking the documents against the code turned up two code samples that did not 
 |---|---|---|
 | (this file) | 2026-11-15 | docs: make the naming example and the TDD log match the code |
 
+## Week 6: security, quality, observability and the admin panel (`week6-security-admin`)
+
+The branch started from `master` at `0e8ef31`. Every fix has its own commit, and the finding IDs in the messages
+(SEC-01 and so on) are the rows of `SECURITY-FINDINGS.md`. The Week 6 commits carry a `Co-Authored-By: Claude` trailer
+(README.md, AI usage).
+
+| Commit | Date | Message |
+|---|---|---|
+| `955f423` | 2026-12-12 | fix(security): pin Microsoft.Bcl.Cryptography 10.0.16 for CVE-2026-128145 (SEC-01) |
+| `5cd6deb` | 2026-12-12 | fix(api): make the OpenAPI documents independent of checkout line endings |
+| `a26c001` | 2026-12-12 | fix(security): API headers, scan privacy and Swagger token storage (SEC-02, SEC-04, SEC-05) |
+| `4335e8e` | 2026-12-12 | fix(security): encrypt signature names and notes in the courier's offline store (SEC-03) |
+| `b68ea56` | 2026-12-12 | fix(security): seed the demo staff accounts only in Development (SEC-06) |
+| `0246e37` | 2026-12-12 | feat(api): staff sign-in for the admin panel (POST /api/v2/auth/token) |
+| `a0b71dd` | 2026-12-12 | feat(observability): Serilog structured logging, masking and OpenTelemetry (A5) |
+| `d4a31ee` | 2026-12-12 | fix(observability): one console line per event, and server URLs are not masked |
+| `36aa5a1` | 2026-12-12 | feat(admin): Blazor admin panel on top of the ApexPost API (Part B) |
+| `826dfe9` | 2026-12-12 | test(security): SQL injection and stored XSS regression tests (A2, A3) |
+| `99f585c` | 2026-12-12 | perf(admin): read a shipment once per edit page visit (DEBUGGING-LOG investigation 2) |
+| `27b5f4d` | 2026-12-12 | docs(week6): evidence from the demo and debug branches |
+| `519754a` | 2026-12-12 | test(security): repeatable A3 dynamic tests, through Burp or direct |
+| `b1d6594` | 2026-12-14 | docs(week6): admin panel and telemetry screenshots, traceparent evidence |
+| `946b8d8` | 2026-12-14 | refactor(quality): A1 cognitive complexity, code smells and a hotspot |
+| `3bd8ef0` | 2026-12-14 | docs(week6): the six Week 6 reports, coverage and the README section |
+| `b834b1e` | 2026-12-14 | fix(security): runtime 10.0.16 on this machine, and pin the repository to a .NET 10 SDK (SEC-11) |
+| `ed49145` | 2026-12-14 | docs(week6): say plainly that the Burp and Visual Studio steps have not been run yet |
+
+`946b8d8`'s message names the refactored checkout method `CounterCheckoutService.CheckoutAsync`; the class is
+`TransactionService` (QUALITY-REPORT.md section 6 has the right name). The message was left as it is, because rewriting it
+would change the hash of every later commit.
+
+Merged into `master` through [PR #31](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/31) as merge commit
+`72cc923` on 2026-12-15. Its parents are `0e8ef31`, the previous `master`, and `ed49145`.
+
+### Branches that are never merged
+
+Both are pushed so their history can be checked, and both end with the fix.
+
+| Branch | Commits | What it shows |
+|---|---|---|
+| [`week6-vuln-demo`](https://github.com/vercellmotive/ApexPost-TusharSharma/commits/week6-vuln-demo) | `ad11fb4` deliberately vulnerable (SQL injection in the city filter, stored XSS through `MarkupString`); `f789ed5` the fix | A2: the EF Core analyzer (EF1002) failing the build and the regression tests failing on `ad11fb4`, all passing on `f789ed5` (SECURITY-FINDINGS.md section 4) |
+| [`week6-debug-repro`](https://github.com/vercellmotive/ApexPost-TusharSharma/commits/week6-debug-repro) | `8af7092` deliberate leak (an event handler that is never unsubscribed); `275c782` the fix | A4: the memory dump investigation (DEBUGGING-LOG.md, investigation 3) |
+
+### Week 6 follow-up (`week6-security-admin`, after PR #31)
+
+A review of the merged work against the brief (79/100) led to these commits on the same branch, proposed for `master`
+through a second pull request. Each one answers a point of the review.
+
+| Commit | Date | Message |
+|---|---|---|
+| `e7cd4d6` | 2026-12-15 | fix(admin): offer Delete and Edit only when the API accepts them, and show statuses as words (B3) |
+| `34ef238` | 2026-12-15 | test(security): no passwords in the dynamic test script, and an HSTS test outside Development (A3) |
+| `bb65f93` | 2026-12-15 | fix(admin): clearer reason when Delete is not offered, and a new screenshot of it |
+| `6ed4fc4` | 2026-12-15 | test(security): prove the value leaked in history (SEC-08) opens no staff account |
+| `64da2c3` | 2026-12-15 | chore(quality): same-scope SonarAnalyzer runs for the Week 5 baseline, before and after the fixes (A1) |
+| `d0ca990` | 2026-12-15 | docs(security): the dynamic tests run through Burp, with Repeater and Decoder screenshots (A3) |
+| this commit | 2026-12-15 | docs: Week 6 test-run log, admin panel notes, README and this history |
+
 ## Early commit messages
 
 The first commits have weak messages, such as `3065b8e` ("Final submittion commit."), which holds 84 files. They stay as they are: rewriting them would change every later commit hash on `master`, and break the links from the pull requests above. Work since then uses a feature branch, a pull request and a message that says what changed.

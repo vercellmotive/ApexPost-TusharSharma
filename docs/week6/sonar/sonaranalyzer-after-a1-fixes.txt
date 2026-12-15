@@ -1,4 +1,10 @@
-# SonarAnalyzer.CSharp 10.38, week6 branch after the A1 fixes (application and test code)
+# SonarAnalyzer.CSharp 10.38.0.16364 on HEAD (34ef238), tools/week6/sonar-local.sh
+# Scope: every project in ApexPost.slnx at that commit. Rules: the package defaults plus S3776 and S1541.
+# Issues: 123 (application code 94, test code 29). Build errors: 0.
+# Application code by rule: S6966 19, S6967 15, S1541 14, S6964 11, S3928 6, S6667 4, S1075 3, S4136 3, S2292 2, S2325 2, S3267 2, S8969 2, S1144 1, S127 1, S2245 1, S2365 1, S3220 1, S3241 1, S3358 1, S6608 1, S6618 1, S6931 1, S6932 1
+# Test code by rule: S8969 5, S108 2, S2365 2, S3993 2, S6580 2, S1075 1, S1118 1, S1155 1, S1172 1, S1994 1, S2068 1, S2325 1, S2551 1, S2701 1, S3267 1, S3776 1, S3998 1, S4136 1, S6608 1, S6966 1, S9422 1
+
+## Application code
 ApexPost.Admin/Api/AdminApi.cs:47 S6667 Logging in a catch clause should pass the caught exception as a parameter.
 ApexPost.Admin/Auth/AdminSignIn.cs:31 S6667 Logging in a catch clause should pass the caught exception as a parameter.
 ApexPost.Admin/Components/Shared/ApiPageBase.cs:42 S1075 Remove this hardcoded path-delimiter.
@@ -57,38 +63,9 @@ ApexPost.Infrastructure/Persistence/EntityConfigurations.cs:60 S1541 The Cycloma
 ApexPost.Infrastructure/Persistence/PersistenceMapper.cs:10 S4136 All 'ToDomain' method overloads should be adjacent.
 ApexPost.Infrastructure/Persistence/PersistenceMapper.cs:22 S4136 All 'ToRecord' method overloads should be adjacent.
 ApexPost.Infrastructure/Persistence/PersistenceMapper.cs:29 S4136 All 'CopyTo' method overloads should be adjacent.
-ApexPost.IntegrationTests/Api/CourierAppEndToEndTests.cs:68 S108 Either remove or fill this block of code.
-ApexPost.IntegrationTests/CounterPlatform/ErrorMappingAndOverPostingTests.cs:115 S6608 Indexing at Count-1 should be used instead of the "Enumerable" extension method "Last"
-ApexPost.IntegrationTests/CounterPlatform/PersistenceModelTests.cs:307 S2701 Remove or correct this assertion.
-ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:166 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
-ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:192 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
-ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:194 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
-ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:27 S3993 Specify AttributeUsage on 'SqlServerFactAttribute' to improve readability, even though it inherits it from its base type.
-ApexPost.IntegrationTests/CounterPlatform/WebWorkflowIntegrationTests.cs:215 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
-ApexPost.IntegrationTests/Courier/ScanSyncTests.cs:32 S1172 Remove this parameter 'rejectIds', whose value is ignored in the method.
-ApexPost.IntegrationTests/Offline/ChangeListenerTests.cs:156 S1155 Use '.Any()' to test whether this 'IEnumerable<string>' is empty or not.
-ApexPost.IntegrationTests/Offline/DocumentModelTests.cs:183 S3776 Refactor this method to reduce its Cognitive Complexity from 19 to the 15 allowed.
-ApexPost.IntegrationTests/Offline/HarnessAppTests.cs:240 S3998 Replace this lock on 'StringWriter' with a lock against an object that cannot be accessed across application domain boundaries.
-ApexPost.IntegrationTests/Offline/HarnessAppTests.cs:270 S2551 Lock on a dedicated object instance instead.
-ApexPost.IntegrationTests/Tracking/SqlServerTrackingTests.cs:28 S3993 Specify AttributeUsage on 'SqlServerFactAttribute' to improve readability, even though it inherits it from its base type.
-ApexPost.IntegrationTests/Tracking/SqlServerTrackingTests.cs:71 S2325 Make 'CreateService' a static method.
-ApexPost.Testing/Api/FakeStaff.cs:15 S2068 "password" detected here, make sure this is not a hard-coded credential.
-ApexPost.Testing/CounterPlatform/InMemoryDatabase.cs:15 S9422 Use 'System.Threading.Lock' for field '_gate'.
-ApexPost.Testing/Courier/CourierTestSupport.cs:153 S1075 Refactor your code not to use hardcoded absolute paths or URIs.
-ApexPost.Testing/Courier/CourierTestSupport.cs:198 S108 Either remove or fill this block of code.
-ApexPost.Testing/Courier/CourierTestSupport.cs:207 S1994 This loop's stop condition tests 'condition' but the incrementer updates 'waited'.
-ApexPost.Testing/Courier/CourierTestSupport.cs:25 S4136 All 'Then' method overloads should be adjacent.
-ApexPost.Testing/Offline/OfflineTestSupport.cs:29 S2365 Refactor 'LogLines' into a method, properties should not copy collections.
-ApexPost.Testing/Tracking/TrackingDoubles.cs:232 S3267 Loops should be simplified using the "Where" LINQ method
-ApexPost.Testing/Tracking/TrackingDoubles.cs:81 S2365 Refactor 'AllScans' into a method, properties should not copy collections.
 ApexPost.Tracking.Infrastructure/TrackingDbContext.cs:32 S6618 Use "string.Create" instead of "FormattableString".
 ApexPost.Tracking/Application/ShipmentService.cs:147 S1541 The Cyclomatic Complexity of this method is 16 which is greater than 10 authorized.
 ApexPost.Tracking/Domain/Shipment.cs:29 S1144 Remove the unused private setter 'set_Id'.
-ApexPost.UnitTests/CounterPlatform/DomainRulesTests.cs:342 S6580 Use a format provider when parsing date and time.
-ApexPost.UnitTests/CounterPlatform/DomainRulesTests.cs:343 S6580 Use a format provider when parsing date and time.
-ApexPost.UnitTests/Offline/OutboxServiceTests.cs:180 S6966 Await CancelAsync instead.
-ApexPost.UnitTests/Tracking/ShipmentServiceTests.cs:334 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
-ApexPost.UnitTests/Tracking/TrackingTelemetryTests.cs:11 S1118 Add a 'private' constructor or the 'static' keyword to the class declaration.
 ApexPost.Web/Authorization/AuditingAuthorizationResultHandler.cs:25 S1541 The Cyclomatic Complexity of this method is 15 which is greater than 10 authorized.
 ApexPost.Web/Controllers/AccountController.cs:33 S6967 ModelState.IsValid should be checked in controller actions.
 ApexPost.Web/Controllers/BranchesController.cs:41 S6967 ModelState.IsValid should be checked in controller actions.
@@ -122,3 +99,34 @@ ApexPost.Web/Models/ServiceFormViewModels.cs:56 S6964 Value type property used a
 ApexPost.Web/Models/StaffFormViewModel.cs:26 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
 ApexPost.Web/Models/TransactionFormViewModel.cs:28 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
 ApexPost.Web/Models/TransactionFormViewModel.cs:30 S6964 Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+
+## Test code
+ApexPost.IntegrationTests/Api/CourierAppEndToEndTests.cs:68 S108 Either remove or fill this block of code.
+ApexPost.IntegrationTests/CounterPlatform/ErrorMappingAndOverPostingTests.cs:115 S6608 Indexing at Count-1 should be used instead of the "Enumerable" extension method "Last"
+ApexPost.IntegrationTests/CounterPlatform/PersistenceModelTests.cs:307 S2701 Remove or correct this assertion.
+ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:166 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:192 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:194 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.IntegrationTests/CounterPlatform/SqlServerIntegrationTests.cs:27 S3993 Specify AttributeUsage on 'SqlServerFactAttribute' to improve readability, even though it inherits it from its base type.
+ApexPost.IntegrationTests/CounterPlatform/WebWorkflowIntegrationTests.cs:215 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.IntegrationTests/Courier/ScanSyncTests.cs:32 S1172 Remove this parameter 'rejectIds', whose value is ignored in the method.
+ApexPost.IntegrationTests/Offline/ChangeListenerTests.cs:156 S1155 Use '.Any()' to test whether this 'IEnumerable<string>' is empty or not.
+ApexPost.IntegrationTests/Offline/DocumentModelTests.cs:183 S3776 Refactor this method to reduce its Cognitive Complexity from 19 to the 15 allowed.
+ApexPost.IntegrationTests/Offline/HarnessAppTests.cs:240 S3998 Replace this lock on 'StringWriter' with a lock against an object that cannot be accessed across application domain boundaries.
+ApexPost.IntegrationTests/Offline/HarnessAppTests.cs:270 S2551 Lock on a dedicated object instance instead.
+ApexPost.IntegrationTests/Tracking/SqlServerTrackingTests.cs:28 S3993 Specify AttributeUsage on 'SqlServerFactAttribute' to improve readability, even though it inherits it from its base type.
+ApexPost.IntegrationTests/Tracking/SqlServerTrackingTests.cs:71 S2325 Make 'CreateService' a static method.
+ApexPost.Testing/Api/FakeStaff.cs:15 S2068 "password" detected here, make sure this is not a hard-coded credential.
+ApexPost.Testing/CounterPlatform/InMemoryDatabase.cs:15 S9422 Use 'System.Threading.Lock' for field '_gate'.
+ApexPost.Testing/Courier/CourierTestSupport.cs:153 S1075 Refactor your code not to use hardcoded absolute paths or URIs.
+ApexPost.Testing/Courier/CourierTestSupport.cs:198 S108 Either remove or fill this block of code.
+ApexPost.Testing/Courier/CourierTestSupport.cs:207 S1994 This loop's stop condition tests 'condition' but the incrementer updates 'waited'.
+ApexPost.Testing/Courier/CourierTestSupport.cs:25 S4136 All 'Then' method overloads should be adjacent.
+ApexPost.Testing/Offline/OfflineTestSupport.cs:29 S2365 Refactor 'LogLines' into a method, properties should not copy collections.
+ApexPost.Testing/Tracking/TrackingDoubles.cs:232 S3267 Loops should be simplified using the "Where" LINQ method
+ApexPost.Testing/Tracking/TrackingDoubles.cs:81 S2365 Refactor 'AllScans' into a method, properties should not copy collections.
+ApexPost.UnitTests/CounterPlatform/DomainRulesTests.cs:342 S6580 Use a format provider when parsing date and time.
+ApexPost.UnitTests/CounterPlatform/DomainRulesTests.cs:343 S6580 Use a format provider when parsing date and time.
+ApexPost.UnitTests/Offline/OutboxServiceTests.cs:180 S6966 Await CancelAsync instead.
+ApexPost.UnitTests/Tracking/ShipmentServiceTests.cs:334 S8969 Remove this null-forgiving operator; the compiler already knows this expression is not null here.
+ApexPost.UnitTests/Tracking/TrackingTelemetryTests.cs:11 S1118 Add a 'private' constructor or the 'static' keyword to the class declaration.

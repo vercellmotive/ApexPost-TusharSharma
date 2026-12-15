@@ -8,7 +8,7 @@
         <div class="fw-semibold">@(Headline ?? Problem.Headline)</div>
         @if (!string.IsNullOrWhiteSpace(Problem.Detail))
         {
-            <div>@Problem.Detail</div>
+            <div>@Display.InWords(Problem.Detail)</div>
         }
         else if (!string.IsNullOrWhiteSpace(Problem.Title) && Problem.Kind != ApiProblemKind.Validation)
         {

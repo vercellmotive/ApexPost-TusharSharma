@@ -32,7 +32,7 @@ Severity is the rating I gave it for this system, not a tool's default.
 | SEC-04 | Dynamic test Z1 (section 5) | Broken access control (IDOR) | `ApexPost.Api/Controllers/ShipmentScansController.cs`, `List` | Medium | Fixed | `a26c001` | Any courier could read the signature name and notes of every other courier's scans by changing the tracking number. They are now `null` unless the caller is Admin or recorded the scan (`Security/ScanPrivacy.cs`). The rest of the history stays visible, because couriers hand parcels over to each other. `Week6SecurityTests` (four tests fail on Week 5 code). |
 | SEC-05 | Dynamic tests H1 to H3 and I3 | Security misconfiguration (headers) | `ApexPost.Api/Program.cs` | Low | Fixed | `a26c001` | The API sent no `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` or `Content-Security-Policy`, and shipment responses with personal data had no `Cache-Control`. `Security/SecurityHeaders.cs` adds them to every response, error responses included. |
 | SEC-06 | Git history and README review | Hardcoded credentials (well-known seed passwords) | `ApexPost.Web/Configuration/DatabaseSeedingHostedService.cs` | Medium | Fixed | `b68ea56` | The seed creates 20 fictional staff accounts, Administrators included, whose password pattern is published in README.md and the Postman collection. The only guard was `Database:SeedOnStartup`, so one wrong setting would have put well-known credentials into a real database. Seeding now also requires the Development environment. `DatabaseSeedingTests`. |
-| SEC-08 | Git history search | Hardcoded secret in history | `ApexPost.Web/appsettings.json` in `3065b8e` (25 Oct 2026) | Low | Fixed before Week 6; no rotation needed | `3d55179` (Week 2) | `"DemoPassword": "Password123!"` was committed once as a shared demo login and removed four commits later, when per-staff PBKDF2 hashes replaced it. Nothing reads that setting any more, so there is nothing left to rotate: the value is not a password of any account. It stays in history, which is acceptable for a removed demo value. |
+| SEC-08 | Git history search | Hardcoded secret in history | `ApexPost.Web/appsettings.json` in `3065b8e` (25 Oct 2026) | Low | Fixed before Week 6; no rotation needed (tested) | `3d55179` (Week 2) | `"DemoPassword": "Password123!"` was committed once as a shared demo login and removed four commits later, when per-staff PBKDF2 hashes replaced it. Nothing reads that setting any more, so there is nothing left to rotate: the value is not a password of any account, which `WebWorkflowIntegrationTests.SeedStaff_ValueLeakedInHistory_OpensNoAccount` checks against all 20 seeded staff hashes with the real PBKDF2 hasher. It stays in history, which is acceptable for a removed demo value that opens nothing. |
 | SEC-09 | Git history search | Hardcoded key in history (test only) | `ApexPost.Testing/Api/ApiFactory.cs` in `c548a98` | Informational | Fixed before Week 6 | `2c363a6` (Week 5) | The API tests once derived their signing key from a constant string. Week 5 replaced it with random bytes per run. The key only ever signed tokens inside the in-memory test host, and no real API used it. |
 | SEC-10 | SonarAnalyzer S6444 (security hotspot) | Denial of service (regex) | `ApexPost.Courier.Offline.Harness/HarnessApp.cs:141` | Low | Fixed | `946b8d8` | The harness matched typed input with a regular expression without a timeout. Now 100 ms. |
 | SEC-12 | SonarAnalyzer S2245 (security hotspot) | Weak randomness | `ApexPost.Infrastructure/Persistence/DatabaseSeeder.cs:55`, `ApexPostApplicationServices.cs` (retry jitter) | — | Reviewed: safe | — | `Random` builds fictional seed data (seeded on purpose, so every install gets the same report totals) and spreads checkout retries by a few milliseconds. Neither is a secret, a token or an id an attacker could guess to gain anything. Tokens use the JWT library, and keys use `RandomNumberGenerator`. |
@@ -95,7 +95,7 @@ Because there was no real instance, DEMO-02 shows one on the demo branch.
 - The Git history search covered all 134 commits for JWTs (`eyJ...`), keys, passwords, connection strings and
   `X-Api-Key` values. It found SEC-08 and SEC-09, both removed before Week 6 and neither a live secret, and no JWT.
 - Real secrets are generated per machine: `tools/week6/burp-tests.sh` and the README read them from user secrets and
-  never print them.
+  never print them. The script's sign-in passwords come from environment variables, not from the script.
 
 ## 4. Vulnerability demo branch (`week6-vuln-demo`)
 
@@ -115,8 +115,10 @@ for the S2077 hotspot and the EF1002 issue SonarQube imports. QUALITY-REPORT.md 
 
 ## 5. Burp testing (A3)
 
-**Status (14 December 2026): the tests ran, but not yet through Burp.** All 34 requests were sent directly to the apps
-by the script below. The run through Burp's proxy and the Burp screenshots are still to be done.
+**Status:** run through Burp Suite Community 2026.12.2 on 15 December 2026, 35 of 35 passed
+(`docs/week6/evidence/security-tests-burp.md`), with the screenshots below. On 14 December the same requests had only
+been sent directly (`security-tests-direct.md`), and against the Week 5 API to find the problems
+(`security-tests-week5-api.md`).
 
 ### Method
 
@@ -128,26 +130,34 @@ whole set can be repeated exactly:
 BURP=1 bash tools/week6/burp-tests.sh
 ```
 
-With `BURP=1` every request goes through Burp Suite Community's proxy (`127.0.0.1:8080`, Burp's CA trusted), so all
-34 appear in **Proxy > HTTP history**. Without it they go direct, which is how the results below were produced. The script records request, expected result and
-actual result in `docs/week6/evidence/security-tests-*.md`. The script builds the
-tampered and unsigned tokens itself; "in Decoder" in its output names the manual equivalent. What each Burp tool is
-for when the tests are repeated by hand:
+With `BURP=1` every request goes through Burp Suite Community's proxy (`127.0.0.1:8080`, Burp's CA trusted), so they
+appear in **Proxy > HTTP history**. Without it they go direct. The script records request, expected result and actual
+result in `docs/week6/evidence/security-tests-*.md`. It contains no password: the three fictional staff accounts it
+signs in with are read from `APEXPOST_AUDITOR_PASSWORD`, `APEXPOST_MANAGER_PASSWORD` and `APEXPOST_ADMIN_PASSWORD`
+(README.md, Week 6), and the JWT signing key, the partner key and the connection string from user secrets. Nothing secret
+is printed. The script builds the tampered and unsigned tokens itself, the way Decoder does by hand.
 
-- **Repeater**: A3 (DELETE with the tampered token), Z1 and Z2 (the scan history URL with different couriers'
-  tokens), Z3 (changing `courierId` in the upload body), Z4 and Z5 (method and role), I1 to I3 (payloads in the
-  `city` filter, the route and the body), W4 and W5 (`branchCode` in the query).
-- **Decoder**: A3 (base64url-decode the JWT payload, change `"role":"Courier"` to `"Admin"`, encode it again and keep
-  the old signature) and A4 (a header with `"alg":"none"` and no signature).
-- **Proxy history**: response headers for H1 to H5, W2, P1, and the `Set-Cookie` flags for W3 and P2.
+H6 checks HSTS where it is switched on. HSTS is off in Development, and ASP.NET Core never sends it to `localhost`, so H4
+can only show it absent. The script starts the same API build in Production on `https://localhost:7181` and requests it
+as `api.apexpost.example`, which curl's `--resolve` maps to 127.0.0.1, then stops it. Nothing leaves the machine. Burp
+would resolve that name itself, so H6 goes direct; the other 34 requests went through Burp.
+
+How each Burp tool was used on 15 December (screenshots below):
+
+- **Proxy > HTTP history**: all 34 proxied requests, with the response headers for H1 to H5, W2 and P1, and the
+  `Set-Cookie` flags for W3 and P2.
+- **Repeater**: Z1 (the scan history read with courier CR-2002's token, sent again), A3 (the `DELETE` with the tampered
+  token, sent again) and I1 (the SQL injection payload in the `city` filter, sent again).
+- **Decoder**: a courier token's payload decoded from Base64 (`"role":"Courier"`), and the same claims with
+  `"role":"Admin"` encoded again. That is the A3 tampering; the old signature no longer matches, so the API answers 401.
 
 The expired token in A2 is correctly signed with the local development key (read from user secrets) and has an `exp`
 one hour in the past, so it tests expiry, not the signature.
 
 ### Results
 
-The same 34 requests ran twice: against the untouched Week 5 API (the `apx-baseline` worktree of `master`) to find the
-problems, and against this branch to retest the fixes.
+The requests ran against the untouched Week 5 API (the `apx-baseline` worktree of `master`) to find the problems, and
+against this branch to retest the fixes: direct on 14 December, through Burp on 15 December, with the same results.
 
 | ID | Category | Request | Expected | Week 5 API | Week 6 (retest) |
 |---|---|---|---|---|---|
@@ -174,6 +184,7 @@ problems, and against this branch to retest the fixes.
 | H3 | Headers | API `Cache-Control` on personal data | `no-store` | **Missing (SEC-05)** | `no-store` |
 | H4 | Headers | API `Strict-Transport-Security` in Development | Absent by design (HSTS outside Development; `SecurityTests`) | Absent | Absent |
 | H5 | Headers | API over plain HTTP | 307 to HTTPS | 307 | 307 |
+| H6 | Headers | API in Production, requested as `api.apexpost.example` | `Strict-Transport-Security` with `max-age` | not run (added on 15 Dec) | `max-age=2592000` |
 | W1 | XSS | Web `/Account/Login?returnUrl="><script>alert(1)</script>` | Encoded | Encoded | Encoded |
 | W2 | Headers | Web CSP | `script-src 'self'` | Present | Present |
 | W3 | Cookies | Web sign-in cookie | HttpOnly, Secure, SameSite=Strict | All three | All three |
@@ -187,24 +198,27 @@ problems, and against this branch to retest the fixes.
 | P4 | CSRF | Admin `POST /logout` without an antiforgery token | 400 | 400 | 400 |
 
 Week 5 API: 27 passed and 7 failed, of which 5 were real findings (SEC-04, SEC-05) and 2 were features the Week 5 API
-did not have (`security-tests-week5-api.md`). Week 6: 34 of 34 passed (`security-tests-direct.md`). A dynamic test
+did not have (`security-tests-week5-api.md`). Week 6: 34 of 34 passed direct (`security-tests-direct.md`, 14 Dec), and
+35 of 35 through Burp with H6 (`security-tests-burp.md`, 15 Dec). A dynamic test
 for the admin panel also found a bug: a refused `POST /logout` without a token threw instead of answering 400, because
 the status page re-executed the request (DEBUGGING-LOG.md, investigation 4). P4 is that retest.
 
 ### Screenshots
 
-**Not taken yet.** Burp is a desktop application, so its screenshots are taken by hand after running
-`BURP=1 bash tools/week6/burp-tests.sh`, and will be saved in `docs/week6/burp/`:
+Taken in Burp on 15 December 2026, after `BURP=1 bash tools/week6/burp-tests.sh`, in `docs/week6/burp/`:
 
 | File | What it shows |
 |---|---|
-| `01-proxy-history.png` | Proxy > HTTP history with the 34 requests |
-| `02-repeater-idor-z1.png` | Repeater: Z1, the scan history with courier CR-2002's token, notes `null` |
-| `03-decoder-tampered-jwt.png` | Decoder: the payload decoded, `role` changed to Admin, encoded again (A3) |
-| `04-repeater-tampered-jwt-401.png` | Repeater: the tampered token refused with 401 |
-| `05-repeater-sqli-city.png` | Repeater: I1, `totalCount` 0 |
-| `06-response-headers.png` | An API response with the security headers (H1 to H3) |
-| `07-admin-cookie-flags.png` | The admin panel's `Set-Cookie` with `__Host-`, HttpOnly, Secure, SameSite=Strict (P2) |
+| [`01-proxy-history.png`](docs/week6/burp/01-proxy-history.png) | Proxy > HTTP history: the requests to the API (7180), the web app (7125) and the admin panel (7190) |
+| [`02-repeater-idor-z1.png`](docs/week6/burp/02-repeater-idor-z1.png) | Repeater, Z1: courier CR-2002 reads a CR-1001 scan; `notes` and `recipientSignatureName` are `null`. The response also shows H1 to H3 (`nosniff`, the API's CSP, `Cache-Control: no-store`) |
+| [`03-decoder-jwt-payload-decoded.png`](docs/week6/burp/03-decoder-jwt-payload-decoded.png) | Decoder: a courier token's payload decoded, `"role":"Courier"` |
+| [`04-decoder-role-admin-encoded.png`](docs/week6/burp/04-decoder-role-admin-encoded.png) | Decoder: the same claims with `"role":"Admin"`, encoded again (A3) |
+| [`05-repeater-tampered-jwt-401.png`](docs/week6/burp/05-repeater-tampered-jwt-401.png) | Repeater, A3: the `DELETE` with the tampered token refused, 401 with `error="invalid_token"` |
+| [`06-repeater-sqli-city.png`](docs/week6/burp/06-repeater-sqli-city.png) | Repeater, I1: `city=x' OR '1'='1` returns `totalCount` 0 |
+| [`07-admin-signin-cookie-and-redirect.png`](docs/week6/burp/07-admin-signin-cookie-and-redirect.png) | The admin sign-in response: `__Host-ApexPostAdmin` with `secure; samesite=strict; httponly` (P2), `Location: https://localhost:7190/` instead of evil.example (P3), the CSP without `unsafe-inline` (P1) |
+
+The tokens and the cookie in these screenshots belong to this machine's development key and data protection keys,
+were issued for fictional accounts, and expired 30 minutes after the run.
 
 Rule followed: every test request went to `localhost`, and the script has no other target. No external or third-party
 site was tested.

@@ -56,6 +56,23 @@ public sealed class WebWorkflowIntegrationTests : IClassFixture<ApexPostWebAppli
     }
 
     [Fact]
+    public void SeedStaff_ValueLeakedInHistory_OpensNoAccount()
+    {
+        // Arrange: SEC-08, the shared demo value committed in 3065b8e and removed in 3d55179. If any account still
+        // accepted it, the leak would need a rotation; this proves none does.
+        const string leakedSec08Value = "Password123!";
+        var staff = _factory.Database.AllStaff();
+        var hasher = _factory.Services.GetRequiredService<IPasswordHasher>();
+
+        // Act
+        var opened = staff.Where(person => hasher.Verify(leakedSec08Value, person.PasswordHash)).Select(person => person.Email).ToList();
+
+        // Assert
+        Assert.NotEmpty(staff);
+        Assert.Empty(opened);
+    }
+
+    [Fact]
     public async Task PostStockAdjust_ByAClerk_Returns403AndIsAudited()
     {
         // Arrange

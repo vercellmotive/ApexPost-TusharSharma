@@ -22,6 +22,9 @@ public sealed class StubApi : HttpMessageHandler
 
     public ConcurrentQueue<(HttpMethod Method, string Path, string? Authorization, string? Body)> Requests { get; } = new();
 
+    /// <summary>The query string of every request, in order ("?page=1&amp;pageSize=20").</summary>
+    public ConcurrentQueue<string> Queries { get; } = new();
+
     public void Respond(HttpMethod method, string path, HttpStatusCode status, object? body = null) =>
         _responses[$"{method} {path}"] = (status, body is null ? null : JsonSerializer.Serialize(body, JsonSerializerOptions.Web));
 
@@ -30,6 +33,7 @@ public sealed class StubApi : HttpMessageHandler
         var path = request.RequestUri!.AbsolutePath;
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         Requests.Enqueue((request.Method, path, request.Headers.Authorization?.ToString(), body));
+        Queries.Enqueue(request.RequestUri.Query);
         if (!_responses.TryGetValue($"{request.Method} {path}", out var canned))
         {
             return new HttpResponseMessage(HttpStatusCode.NotImplemented);

@@ -514,14 +514,16 @@ Then open `http://localhost:18888`.
 
 | Command | What it does |
 |---|---|
-| `bash tools/week6/burp-tests.sh` | The 34 dynamic security tests against the three running apps; `BURP=1` sends them through Burp's proxy |
-| `bash tools/week6/sonar.sh gate`, `baseline`, `after`, `demo`, `report` | SonarQube analysis with coverage (needs a token, saved with `tools/week6/save-sonar-token.ps1`) |
+| `bash tools/week6/burp-tests.sh` | The 35 dynamic security tests against the three running apps; `BURP=1` sends them through Burp's proxy. It signs in with three fictional seed accounts and reads their passwords from `APEXPOST_AUDITOR_PASSWORD`, `APEXPOST_MANAGER_PASSWORD` and `APEXPOST_ADMIN_PASSWORD` (the values are in "Demo staff accounts" above); `HSTS=0` skips H6 |
+| `bash tools/week6/sonar-local.sh <commit> <name>` | SonarQube's C# rules (SonarAnalyzer) on any commit, in a temporary worktree, with the same scope every time; writes `docs/week6/sonar/sonaranalyzer-<name>.txt` |
+| `bash tools/week6/sonar.sh gate`, `baseline`, `after`, `demo`, `report` | SonarQube server analysis with coverage (needs a token, saved with `tools/week6/save-sonar-token.ps1`; not run for this submission) |
 | `node tools/week6/load-get-shipment.mjs 3000` | Load for the dump investigation (localhost only) |
 | `node tools/week6/screenshots.mjs <plan.json>` | Headless Edge screenshots, used for `docs/week6/admin` and `docs/week6/observability` |
 | `dotnet dotnet-dump`, `dotnet dotnet-counters`, `dotnet dotnet-trace` | Diagnostics, in the local tool manifest (`dotnet tool restore`) |
 
-Tests after Week 6: **803 passed, 36 skipped** (`dotnet test ApexPost.slnx`; the skipped tests need SQL Server through
-`APEXPOST_TEST_SQLSERVER`), with 80.0% line and 69.8% branch coverage ([`docs/week6/coverage/Summary.txt`](docs/week6/coverage/Summary.txt)).
+Tests after Week 6: **820 passed, 0 failed, 36 skipped** (`dotnet test ApexPost.slnx` on 15 December 2026, log in
+[`docs/week6/evidence/test-run-week6.txt`](docs/week6/evidence/test-run-week6.txt); the skipped tests need SQL Server
+through `APEXPOST_TEST_SQLSERVER`), with 80.0% line and 69.8% branch coverage ([`docs/week6/coverage/Summary.txt`](docs/week6/coverage/Summary.txt)).
 
 ### SDK and runtime
 
@@ -529,17 +531,21 @@ Tests after Week 6: **803 passed, 36 skipped** (`dotnet test ApexPost.slnx`; the
 on the same machine is not picked up by accident. The machine's .NET runtime must be **10.0.16 or later**: 10.0.0 to
 10.0.15 are affected by CVE-2026-128145 and CVE-2026-136568 (SECURITY-FINDINGS.md, SEC-11). The package pins in the
 repository do not change the installed runtime. The Week 6 test suite was rerun on SDK 10.0.405 and runtime 10.0.16:
-803 passed, 36 skipped.
+820 passed, 36 skipped.
 
 ### AI usage (Week 6)
 
 Week 6 was done with **Claude Code**, Anthropic's coding agent (model Claude Opus 5.5), working in this repository at the
 student's request. It wrote the Week 6 code, tests, scripts and reports, ran the tools (build, tests, coverage, NuGet
 audit, SonarAnalyzer, `dotnet-dump`, `dotnet-counters`, the dynamic security tests, headless Edge for the panel and
-dashboard screenshots) and recorded their output. Every Week 6 commit says so in a `Co-Authored-By` trailer. Steps
-that need the Visual Studio, Burp Suite or SonarQube user interfaces, and the SonarQube token, are the student's and
-were still to be done on 14 December 2026: the SonarQube server analysis, the Burp run and the Visual Studio
-screenshots. The reports mark each of them.
+dashboard screenshots) and recorded their output. Every Week 6 commit says so in a `Co-Authored-By` trailer.
+
+On 15 December 2026, at the student's request and with their permission to control Burp Suite on this machine, Claude
+Code also ran the dynamic tests through Burp's proxy and used Repeater and Decoder for the screenshots in
+`docs/week6/burp/` (localhost only), and wrote the follow-up fixes from the Week 6 review. Two things were not done and
+are marked in the reports: the SonarQube server analysis (the student chose not to create the server token, so A1 uses
+SonarQube's C# rules run locally) and the Visual Studio debugger screenshots (breakpoint conditions and tracepoints need
+typing in Visual Studio, which was not done).
 
 ## Solution layout
 

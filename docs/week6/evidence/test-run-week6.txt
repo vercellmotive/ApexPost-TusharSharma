@@ -1,0 +1,10 @@
+# Week 6 full test run
+Command: dotnet test ApexPost.slnx
+Started: 2026-12-15 05:08 UTC   Finished: 2026-12-15 05:09 UTC   Exit code: 0
+Code: commit 6ed4fc4 on week6-security-admin (no uncommitted code changes; only documents changed after it)
+SDK: 10.0.405   Runtime: Microsoft.NETCore.App 10.0.16 (the tests target net10.0)   OS: Windows Version 10.0.22000.2538
+Skipped tests need SQL Server through APEXPOST_TEST_SQLSERVER (not set on this machine).
+
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 7 s - ApexPost.Specs.dll (net10.0)
+Passed!  - Failed:     0, Passed:   363, Skipped:    36, Total:   399, Duration: 34 s - ApexPost.IntegrationTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   433, Skipped:     0, Total:   433, Duration: 4 s - ApexPost.UnitTests.dll (net10.0)
