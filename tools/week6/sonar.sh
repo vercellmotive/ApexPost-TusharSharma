@@ -64,7 +64,7 @@ case "${1:-}" in
     # version" would treat nothing as new when old commits are analysed after the fact, because it compares blame dates
     # with the date of the previous analysis.
     DAYS=$(node -e 'console.log(Math.floor((Date.now()-new Date(process.argv[1]))/864e5))' "$(git log -1 --format=%cI 0e8ef31)")
-    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&type=NUMBER_OF_DAYS&value=$DAYS"
+    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&branch=main&type=NUMBER_OF_DAYS&value=$DAYS"
     echo "gate '$GATE' selected for $KEY; new code = lines changed in the last $DAYS days, after the last Week 5 commit"
     ;;
   baseline)
