@@ -238,6 +238,24 @@ into `master` through [PR #32](https://github.com/vercellmotive/ApexPost-TusharS
 | `5ac38e3` | 2026-12-15 | test(admin, observability): shipment list, pager and log-masking branches that had no test |
 | `71ab692` | 2026-12-15 | chore(quality): run the SonarQube analysis in a .NET SDK container, and never let the token reach a log |
 
+### Week 6 final gaps (`week6-final-gaps`)
+
+A second review scored the merged work and listed what was still missing: the SonarQube server had never been run, no
+scanner caught the XSS demo, and the Visual Studio debugger steps were not done. This branch starts from `master` at
+`5568234` and closes the first two; the debugger screenshots need typing in Visual Studio and are taken by the student.
+It is proposed for `master` through a pull request and is not merged yet.
+
+| Commit | Date | Message |
+|---|---|---|
+| `e4b1f0c` | 2026-12-15 | chore(quality, security): SonarQube analysis works in the container; Semgrep catches the XSS demo (A1, A2) |
+| `0b952e1` | 2026-12-15 | chore(quality): new code in SonarQube = lines changed after the last Week 5 commit |
+| `bff4102` | 2026-12-15 | chore(quality): set the new-code period on the main branch, which this SonarQube version requires |
+| `ce44097` | 2026-12-15 | chore(quality): date the baseline analysis to its commit so SonarQube sees Week 6 lines as new code |
+| `f80ef4d` | 2026-12-15 | test: cover the telemetry set-up, request log levels, correlation ids, the login and error pages; random test password |
+| `e79e356` | 2026-12-15 | Week 6: clear the SonarQube reliability and security findings |
+| `69bb287` | 2026-12-15 | Week 6: refuse an omitted identity document type (SonarQube S6964) |
+| (next) | 2026-12-15 | docs: SonarQube server results, screenshots and reports (A1, A2) |
+
 ## Early commit messages
 
 The first commits have weak messages, such as `3065b8e` ("Final submittion commit."), which holds 84 files. They stay as they are: rewriting them would change every later commit hash on `master`, and break the links from the pull requests above. Work since then uses a feature branch, a pull request and a message that says what changed.

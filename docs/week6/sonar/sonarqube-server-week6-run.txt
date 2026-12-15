@@ -1,0 +1,18 @@
+# SonarQube server analysis of 69bb287 (project apexpost, version week6), 15 December 2026
+# Command: SONAR_TOKEN_FILE="$USERPROFILE/.apexpost-sonar-w6/user-token" bash tools/week6/sonar-docker.sh 69bb287 apexpost week6
+# Output as printed by the script (tokens are masked by the script; this file was checked for none).
+
+analysing 69bb287 as apexpost week6
+07:13:39.155  Pre-processing succeeded.
+    22 Warning(s)
+    0 Error(s)
+Passed!  - Failed:     0, Passed:   487, Skipped:     0, Total:   487, Duration: 8 s - ApexPost.UnitTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 13 s - ApexPost.Specs.dll (net10.0)
+Passed!  - Failed:     0, Passed:   369, Skipped:    36, Total:   405, Duration: 47 s - ApexPost.IntegrationTests.dll (net10.0)
+07:17:55.872  INFO: 275 files ignored because of scm ignore settings
+07:18:35.465  INFO: SCM Publisher SCM provider for this project is: git
+07:18:35.468  INFO: SCM Publisher 6 source files to be analyzed
+07:18:36.315  INFO: SCM Publisher 6/6 source files have been analyzed (done) | time=845ms
+07:18:36.589  INFO: SCM revision ID '69bb287a0926124cf4f4736b925fcfbe16800289'
+07:18:38.091  INFO: ANALYSIS SUCCESSFUL, you can find the results at: http://apexpost-sonar-w6:9000/dashboard?id=apexpost
+07:18:38.549  Post-processing succeeded.
