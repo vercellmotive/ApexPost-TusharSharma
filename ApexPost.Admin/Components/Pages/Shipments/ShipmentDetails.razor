@@ -27,7 +27,7 @@
                 else
                 {
                     <span class="small text-muted" data-testid="delete-unavailable">
-                        @(Display.IsClosed(shipment.Status) ? "Closed: details can no longer change, and" : "Picked up:") only a shipment in Created status can be deleted.
+                        @(Display.IsClosed(shipment.Status) ? "Closed: details can no longer change, and" : "Already picked up:") only a shipment in Created status can be deleted.
                     </span>
                 }
             </div>
