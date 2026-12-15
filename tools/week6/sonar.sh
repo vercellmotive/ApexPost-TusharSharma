@@ -60,12 +60,10 @@ case "${1:-}" in
     done
     api -X POST "$HOST/api/projects/create" -d "project=$KEY&name=ApexPost%20Logistics" > /dev/null || true
     api -X POST "$HOST/api/qualitygates/select" --data-urlencode "gateName=$GATE" -d "projectKey=$KEY"
-    # New code = lines whose git blame date is after the last Week 5 commit (0e8ef31, master before Week 6). "Previous
-    # version" would treat nothing as new when old commits are analysed after the fact, because it compares blame dates
-    # with the date of the previous analysis.
-    DAYS=$(node -e 'console.log(Math.floor((Date.now()-new Date(process.argv[1]))/864e5))' "$(git log -1 --format=%cI 0e8ef31)")
-    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&branch=main&type=NUMBER_OF_DAYS&value=$DAYS"
-    echo "gate '$GATE' selected for $KEY; new code = lines changed in the last $DAYS days, after the last Week 5 commit"
+    # New code = changes since the previous version (week5-baseline). SonarQube compares each line's git date with the date
+    # of that analysis, so the baseline is analysed with sonar.projectDate set to the date of its commit (sonar-docker.sh).
+    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&branch=main&type=PREVIOUS_VERSION"
+    echo "gate '$GATE' selected for $KEY; new code = changes since the previous version (week5-baseline)"
     ;;
   baseline)
     [[ -d ../apx-baseline ]] || git worktree add ../apx-baseline 0e8ef31

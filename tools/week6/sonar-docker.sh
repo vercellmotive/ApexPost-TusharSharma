@@ -8,6 +8,9 @@
 # Variables passed into the container start with SQ_: MSBuild reads environment variables as properties, so a
 # variable called VERSION would become the package version and break the restore.
 #
+# SONAR_PROJECT_DATE (yyyy-MM-dd) dates the analysis, so a baseline of an old commit can be analysed today and still be
+# older than the code that came after it.
+#
 # Environment: SONAR_CONTAINER (default apexpost-sonar-w6), SONAR_NETWORK (default apexpost-sonar-net),
 # SONAR_TOKEN_FILE (default %USERPROFILE%\.apexpost-sonar-token). The token is passed as an environment variable,
 # never on a command line that is printed, and every output line is masked.
@@ -21,7 +24,7 @@ export SONAR_TOKEN
 mask() { sed -E 's/(squ|sqa|sqp)_[A-Za-z0-9]+/\1_***/g; s/(sonar\.(token|login)=)[^ "]+/\1***/g'; }
 
 MSYS2_ARG_CONV_EXCL='*' docker run --rm --network "$NETWORK" -e SONAR_TOKEN -e SQ_COMMIT="$COMMIT" -e SQ_KEY="$KEY" -e SQ_VERSION="$VERSION" \
-  -e SQ_EXTRA="$EXTRA" -e SQ_HOST="http://$CONTAINER:9000" -v "$REPO:/repo:ro" mcr.microsoft.com/dotnet/sdk:10.0 bash -c '
+  -e SQ_EXTRA="$EXTRA" -e SQ_DATE="${SONAR_PROJECT_DATE:-}" -e SQ_HOST="http://$CONTAINER:9000" -v "$REPO:/repo:ro" mcr.microsoft.com/dotnet/sdk:10.0 bash -c '
 set -uo pipefail
 export PATH="$PATH:/root/.dotnet/tools" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 LANG=C.UTF-8 LC_ALL=C.UTF-8
 # File names in the repository are UTF-8 (one PDF has an en dash), and the scanner Java must read them as UTF-8.
@@ -30,7 +33,7 @@ git config --global --add safe.directory "*"
 git clone -q /repo /src && cd /src && git -c advice.detachedHead=false checkout -q "$SQ_COMMIT" || exit 1
 echo "analysing $(git rev-parse --short HEAD) as $SQ_KEY $SQ_VERSION"
 dotnet tool install -g dotnet-sonarscanner --version 12.1.0 > /dev/null
-dotnet sonarscanner begin /k:"$SQ_KEY" /n:"ApexPost Logistics" /v:"$SQ_VERSION" /d:sonar.host.url="$SQ_HOST" /d:sonar.token="$SONAR_TOKEN" \
+dotnet sonarscanner begin /k:"$SQ_KEY" /n:"ApexPost Logistics" /v:"$SQ_VERSION" ${SQ_DATE:+/d:sonar.projectDate=$SQ_DATE} /d:sonar.host.url="$SQ_HOST" /d:sonar.token="$SONAR_TOKEN" \
   /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml" \
   /d:sonar.exclusions="**/Migrations/**,**/Generated/**,**/wwwroot/lib/**,docs/**,contracts/**,sql/**,**/*.pdf" \
   /d:sonar.coverage.exclusions="ApexPost.UnitTests/**,ApexPost.IntegrationTests/**,ApexPost.Specs/**,ApexPost.Testing/**,tools/**,ApexPost.Client/Generated/**,ApexPost.Client.Consumer/**,ApexPost.Courier.Offline.Harness/**" \
@@ -43,6 +46,6 @@ dotnet build ApexPost.slnx --no-restore --no-incremental -nologo -v q -p:TreatWa
 grep -E " error " build.log | sort -u | head -5; grep -E "Warning\(s\)|Error\(s\)" build.log | tail -2
 dotnet test ApexPost.slnx --no-build -nologo -v q --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults 2>&1 | grep -E "Passed!|Failed!|\[FAIL\]" || true
 dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN" > end.log 2>&1
-if grep -q -i "post-processing succeeded" end.log; then grep -E -i "analysis successful|post-processing succeeded|dashboard" end.log
+if grep -q -i "post-processing succeeded" end.log; then grep -E -i "analysis successful|post-processing succeeded|scm|blame" end.log | head -12
 else grep -v -i "^\s*at " end.log | grep -E -i "error|caused|exception|failed|warn" | head -25; fi
 ' 2>&1 | mask | grep -v -i 'sonar.token'
