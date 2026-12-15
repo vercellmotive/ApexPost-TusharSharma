@@ -7,12 +7,12 @@ using ApexPost.Infrastructure.Services;
 namespace ApexPost.Testing.Api;
 
 /// <summary>
-/// Week 6: fictional staff accounts for the API's sign-in tests, with real PBKDF2 hashes. The passwords are made up
-/// for these tests only and are not the seed accounts' passwords.
+/// Week 6: fictional staff accounts for the API's sign-in tests, with real PBKDF2 hashes. The password is random and made
+/// once per test run, so no credential is written in the code (SonarQube S2068, SEC-13).
 /// </summary>
 public sealed class FakeStaff : IStaffRepository
 {
-    public const string Password = "Test-Only-Passw0rd!";
+    public static readonly string Password = $"Test-{Guid.NewGuid():N}-Aa1!";
     public const string AdminEmail = "admin.test@apexpost.example";
     public const string AuditorEmail = "auditor.test@apexpost.example";
     public const string ClerkEmail = "clerk.test@apexpost.example";
