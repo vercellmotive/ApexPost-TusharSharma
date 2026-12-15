@@ -60,8 +60,12 @@ case "${1:-}" in
     done
     api -X POST "$HOST/api/projects/create" -d "project=$KEY&name=ApexPost%20Logistics" > /dev/null || true
     api -X POST "$HOST/api/qualitygates/select" --data-urlencode "gateName=$GATE" -d "projectKey=$KEY"
-    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&type=PREVIOUS_VERSION"
-    echo "gate '$GATE' selected for $KEY; new code = changes since the previous version"
+    # New code = lines whose git blame date is after the last Week 5 commit (0e8ef31, master before Week 6). "Previous
+    # version" would treat nothing as new when old commits are analysed after the fact, because it compares blame dates
+    # with the date of the previous analysis.
+    DAYS=$(node -e 'console.log(Math.floor((Date.now()-new Date(process.argv[1]))/864e5))' "$(git log -1 --format=%cI 0e8ef31)")
+    api -X POST "$HOST/api/new_code_periods/set" -d "project=$KEY&type=NUMBER_OF_DAYS&value=$DAYS"
+    echo "gate '$GATE' selected for $KEY; new code = lines changed in the last $DAYS days, after the last Week 5 commit"
     ;;
   baseline)
     [[ -d ../apx-baseline ]] || git worktree add ../apx-baseline 0e8ef31
