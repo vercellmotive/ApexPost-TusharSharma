@@ -318,7 +318,7 @@ The pipeline order is deliberate:
 1. `UseForwardedHeaders` accepts only headers from the framework's trusted proxy list. `ForwardedHeaders:KnownProxies` can add explicitly trusted proxy IPs; it must run before anything that reads the client IP or scheme.
 2. `UseHsts` (non-Development) adds browser HTTPS enforcement using the effective scheme.
 3. `RequestCorrelationMiddleware` validates or generates `X-Correlation-Id`, opens a logging scope, and sets the response header in `OnStarting` so it survives the exception handler's `Response.Clear()`. It is first so every later log line carries the ID (`Logging:Console:IncludeScopes` is on).
-4. `RequestLoggingMiddleware` logs method, path and final status in `finally`. It sits **outside** the exception boundary, so a failed request is logged as 500 rather than the default 200.
+4. `UseSerilogRequestLogging` (Week 6, through `UseApexPostRequestLogging`; it replaced the Week 2 `RequestLoggingMiddleware`) writes one structured event per request with the method, path, final status, time, user id, role and correlation id. It sits **outside** the exception boundary, so a failed request is logged as 500 rather than the default 200. See OBSERVABILITY.md.
 5. `RequestTimingMiddleware` measures every request in `finally`, also outside the exception boundary, and warns above `Performance:SlowRequestThresholdMs`.
 6. `GlobalExceptionMiddleware` turns any failure below it into safe Problem Details with the trace ID. A client-cancelled request is logged as cancellation and recorded as 499, never as a failure.
 7. `SecurityHeadersMiddleware` sets CSP, `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` in `OnStarting`, so error responses get them too.

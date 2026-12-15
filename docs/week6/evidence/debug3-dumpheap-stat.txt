@@ -1,0 +1,46 @@
+# dotnet-dump analyze apexpost-api-leak.dmp (week6-debug-repro, after 6000 GET requests). The dump itself is not committed.
+> dumpheap -stat -live  (ApexPost types and the largest types)
+          MT   Count   TotalSize Class Name
+7ff7a8a7b140       1          24 ApexPost.Observability.ObservabilityRegistration+<>c
+7ff7a946d7e0       1          24 OpenTelemetry.Internal.StripedCounter
+7ff7a8af4a20       1          24 ApexPost.Api.Hosting.ApiServiceRegistration+<>c
+7ff7a8ba0908       1          24 Microsoft.Extensions.Options.DataAnnotationValidateOptions<ApexPost.Api.Security.JwtOptions>
+7ff7a8ba0c38       1          24 Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions+<>c__DisplayClass0_0<ApexPost.Api.Security.JwtOptions>
+7ff7a8b8eb98       1          24 ApexPost.Api.Security.ApiSecurity+<>c
+7ff7a8be8e08       1          24 ApexPost.Api.Hosting.ApiVersions+<>c
+7ff7a8c1c7d0       1          24 ApexPost.Infrastructure.Persistence.SqlServerRegistration+<>c
+7ff7a8ca9f70       1          24 Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions+<>c__DisplayClass18_0<ApexPost.Infrastructure.Persistence.ApexPostDbContext>
+7ff7a8caa198       1          24 Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions+<>c__19<ApexPost.Infrastructure.Persistence.ApexPostDbContext>
+7ff7a8caa268       1          24 Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions+<>c__10<ApexPost.Infrastructure.Persistence.ApexPostDbContext, ApexPost.Infrastructure.Persistence.ApexPostDbContext>
+7ff7a8caa5d8       1          24 ApexPost.Tracking.Infrastructure.TrackingRegistration+<>c
+7ff7a8cabc28       1          24 Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions+<>c__DisplayClass18_0<ApexPost.Tracking.Infrastructure.TrackingDbContext>
+7ff7a8cabe50       1          24 Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions+<>c__19<ApexPost.Tracking.Infrastructure.TrackingDbContext>
+7ff7a8cabf00       1          24 Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions+<>c__10<ApexPost.Tracking.Infrastructure.TrackingDbContext, ApexPost.Tracking.Infrastructure.TrackingDbContext>
+7ff7a8d0eff0       1          24 ApexPost.Observability.SensitiveDataDestructuringPolicy
+7ff7a8d0f2a8       1          24 ApexPost.Observability.SensitiveDataMaskingEnricher
+7ff7a903cfc8       1          24 Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.ResourceCounter+UnlimitedCounter
+7ff7a9056780       1          24 ApexPost.Api.Security.SecurityHeaders+<>c
+7ff7a9242ca8       1          24 Microsoft.AspNetCore.Http.EndpointFilterExtensions+<>c__DisplayClass1_0<Microsoft.AspNetCore.Builder.RouteHandlerBuilder, ApexPost.Api.Security.PartnerApiKeyFilter>
+7ff7a8d06cc8       1          24 Microsoft.Extensions.Logging.Logger<ApexPost.Api.Hosting.DevelopmentDatabase>
+7ff7a9429250       1          24 Microsoft.Extensions.Options.IPostConfigureOptions<ApexPost.Api.Security.JwtOptions>[]
+7ff7a9428f50       1          24 Microsoft.Extensions.Options.OptionsCache<ApexPost.Api.Security.JwtOptions>
+7ff7a942ea58       1          24 Microsoft.Extensions.Options.OptionsMonitor<ApexPost.Api.Security.JwtOptions>+<>c
+7ff7a942ecb0       1          24 Microsoft.Extensions.Options.OptionsCache<ApexPost.Api.Security.JwtOptions>+<>c__3<Microsoft.Extensions.Options.IOptionsFactory<ApexPost.Api.Security.JwtOptions>>
+7ff7a99d8b18       1          24 Microsoft.EntityFrameworkCore.Storage.ValueConversion.EnumToNumberConverter<ApexPost.Tracking.Domain.ScanType, System.Int32>+<>c
+7ff7a9a0f858       1          24 Microsoft.EntityFrameworkCore.Storage.ValueConversion.EnumToNumberConverter<ApexPost.Tracking.Domain.ShipmentStatus, System.Int32>+<>c
+7ff7a9b041c8       1          24 ApexPost.Tracking.Infrastructure.TrackingDbContext+<>c
+7ff7a9cde6b0       1          24 Microsoft.EntityFrameworkCore.Storage.ValueConversion.EnumToStringConverter<ApexPost.Tracking.Domain.ShipmentStatus>+<>c
+
+> dumpheap -stat -live (top 12 by size)
+7ff7a8864220      15         960 System.Func<System.Object, System.Boolean>
+7ff7a8a6a9c0      15         960 System.Threading.TimerCallback
+7ff7a8caa778   6,000     960,000 ApexPost.Tracking.Infrastructure.TrackingDbContext
+7ff7a8cd0170  12,003     960,240 System.Collections.Generic.Dictionary<Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceCacheKey, System.Object>
+7ff7a9206068  12,000     960,000 System.Collections.Generic.Dictionary<System.Reflection.MethodInfo, System.String>
+7ff7a920ae70      30         960 System.Collections.Generic.List<Microsoft.AspNetCore.Mvc.Abstractions.ParameterDescriptor>
+7ff7a9262e40      24         960 System.Linq.Expressions.InstanceMethodCallExpression1
+7ff7aa119780  12,000     960,000 System.Collections.Generic.Dictionary<Microsoft.EntityFrameworkCore.Update.IReadOnlyModificationCommand, System.Collections.Generic.Dictionary<Microsoft.EntityFrameworkCore.Update.IReadOnlyModificationCommand, System.Object>>
+7ff7aa9adf98       6         960 System.Collections.Generic.Dictionary<System.String, System.Text.Json.Serialization.Metadata.JsonPropertyInfo>+Entry[]
+7ff7ab5a4a30      20         960 System.Collections.Concurrent.ConcurrentDictionary<System.String, System.UInt64>+Node
+7ff7a972ed90       4         992 Microsoft.EntityFrameworkCore.Storage.GuidTypeMapping
+7ff7aa933f48       2         992 System.Collections.Concurrent.ConcurrentDictionary<System.Type, Microsoft.AspNetCore.Components.Endpoints.FormMapping.FormDataConverter>+VolatileNode[]

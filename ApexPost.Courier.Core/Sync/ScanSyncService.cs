@@ -73,67 +73,80 @@ public sealed class ScanSyncService : IDisposable
         _oneRunAtATime.Dispose();
     }
 
+    /// <summary>
+    /// Week 6 (A1, QUALITY-REPORT.md): this method had a cognitive complexity of 24 against Sonar's limit of 15 (S3776):
+    /// three loops, the three outcomes of an upload and the three outcomes of each scan, all nested in one body. The
+    /// outcome of each scan now lives in <see cref="ApplyAccepted"/> and the counts in <see cref="RunTally"/>; the
+    /// behaviour is unchanged, which the Week 5 sync tests confirm.
+    /// </summary>
     private async Task<SyncReport> RunAsync(CancellationToken cancellationToken)
     {
         var uploader = _uploaders();
         var pending = _scans.FindPending();
-        var synced = 0;
-        var failures = new List<SyncFailure>();
-        var handled = 0;
-        var leftOut = 0;
-        string? stopReason = null;
+        var tally = new RunTally();
 
-        foreach (var batch in pending.Chunk(BatchSize))
+        // The API takes one shipment's scans per request, so each batch of 20 is split by tracking number.
+        foreach (var shipment in pending.Chunk(BatchSize).SelectMany(batch => batch.GroupBy(scan => scan.TrackingNumber)))
         {
-            // The API takes one shipment's scans per request, so a batch of 20 is split by tracking number.
-            foreach (var shipment in batch.GroupBy(scan => scan.TrackingNumber))
+            var scans = shipment.ToList();
+            var result = await uploader.UploadBatchAsync(shipment.Key, scans, cancellationToken);
+            if (result.Succeeded)
             {
-                var scans = shipment.ToList();
-                var result = await uploader.UploadBatchAsync(shipment.Key, scans, cancellationToken);
-                if (result.Succeeded)
-                {
-                    var rejected = (result.Value.Rejections ?? []).ToDictionary(rejection => rejection.ScanId, rejection => rejection.Reason ?? "Rejected by the server.");
-                    foreach (var scan in scans)
-                    {
-                        if (rejected.TryGetValue(scan.Id, out var reason))
-                        {
-                            MarkFailed(scan, reason, failures);
-                        }
-                        else if (WasChangedSince(scan))
-                        {
-                            // Edited or deleted while it was uploading: what the server has is not what the device
-                            // has now, so it is not marked Synced. An edited scan stays Pending and goes up again.
-                            leftOut++;
-                        }
-                        else
-                        {
-                            // Accepted now, or a duplicate the server already had from an earlier attempt.
-                            _scans.UpdateSyncStatus(scan.Id, DomainSyncStatus.Synced);
-                            synced++;
-                        }
-                    }
-                }
-                else if (result.IsTransient || result.Failure == ApiFailureKind.Unauthorized)
-                {
-                    // The scans are fine; the server or the sign-in is not. Keep them Pending and stop this run.
-                    stopReason = result.Message;
-                    _logger.LogWarning("Sync stopped: {Reason}", result.Message);
-                    return Report(synced, failures, pending.Count - handled + leftOut, stopReason);
-                }
-                else
-                {
-                    // 400, 403 or 404: these scans will be refused every time, so they are Failed, with the reason.
-                    foreach (var scan in scans)
-                    {
-                        MarkFailed(scan, result.Message ?? "Refused by the server.", failures);
-                    }
-                }
-
-                handled += scans.Count;
+                ApplyAccepted(scans, result.Value, tally);
             }
+            else if (result.IsTransient || result.Failure == ApiFailureKind.Unauthorized)
+            {
+                // The scans are fine; the server or the sign-in is not. Keep them Pending and stop this run.
+                _logger.LogWarning("Sync stopped: {Reason}", result.Message);
+                return Report(tally.Synced, tally.Failures, pending.Count - tally.Handled + tally.LeftOut, result.Message);
+            }
+            else
+            {
+                // 400, 403 or 404: these scans will be refused every time, so they are Failed, with the reason.
+                scans.ForEach(scan => MarkFailed(scan, result.Message ?? "Refused by the server.", tally.Failures));
+            }
+
+            tally.Handled += scans.Count;
         }
 
-        return Report(synced, failures, leftOut, stopReason);
+        return Report(tally.Synced, tally.Failures, tally.LeftOut, stopReason: null);
+    }
+
+    /// <summary>What a 200 answer means for each scan in the upload.</summary>
+    private void ApplyAccepted(List<ShipmentScan> scans, ScanUploadResponseDto accepted, RunTally tally)
+    {
+        var rejected = (accepted.Rejections ?? []).ToDictionary(rejection => rejection.ScanId, rejection => rejection.Reason ?? "Rejected by the server.");
+        foreach (var scan in scans)
+        {
+            if (rejected.TryGetValue(scan.Id, out var reason))
+            {
+                MarkFailed(scan, reason, tally.Failures);
+            }
+            else if (WasChangedSince(scan))
+            {
+                // Edited or deleted while it was uploading: what the server has is not what the device has now, so
+                // it is not marked Synced. An edited scan stays Pending and goes up again.
+                tally.LeftOut++;
+            }
+            else
+            {
+                // Accepted now, or a duplicate the server already had from an earlier attempt.
+                _scans.UpdateSyncStatus(scan.Id, DomainSyncStatus.Synced);
+                tally.Synced++;
+            }
+        }
+    }
+
+    /// <summary>The counts of one sync run.</summary>
+    private sealed class RunTally
+    {
+        public int Synced { get; set; }
+
+        public int Handled { get; set; }
+
+        public int LeftOut { get; set; }
+
+        public List<SyncFailure> Failures { get; } = [];
     }
 
     /// <summary>

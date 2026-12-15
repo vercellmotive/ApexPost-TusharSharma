@@ -25,6 +25,9 @@ internal static class OpenApiDocuments
                 options.AddSchemaTransformer(new EnumSchemaTransformer(documentName));
                 options.AddDocumentTransformer<RequiredRequestFieldsTransformer>();
                 options.AddDocumentTransformer<SecuritySchemesTransformer>();
+
+                // Last, so it sees the descriptions every other transformer and the XML comments added.
+                options.AddDocumentTransformer<LineEndingTransformer>();
             });
         }
 
@@ -106,6 +109,7 @@ internal static class OpenApiDocuments
             nameof(Contracts.UpdateStatusRequest),
             nameof(Contracts.ScanUploadRequest),
             nameof(Contracts.ScanUploadItem),
+            nameof(Contracts.V2.SignInRequest),
         ];
 
         public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
@@ -167,6 +171,79 @@ internal static class OpenApiDocuments
         }
     }
 
+    /// <summary>
+    /// Week 6, DEBUGGING-LOG investigation 1. Multi-line XML comments keep the line endings of the source file, so on
+    /// a Windows checkout (core.autocrlf=true) a description contained "\r\n" and the served document differed from the
+    /// committed contract, which was made on a checkout with "\n". The document must be the same on every machine, so
+    /// every description is normalised to "\n".
+    /// </summary>
+    internal sealed class LineEndingTransformer : IOpenApiDocumentTransformer
+    {
+        public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
+        {
+            if (document.Info is { } info)
+            {
+                info.Description = Normalise(info.Description);
+            }
+
+            foreach (var path in document.Paths.Values.OfType<OpenApiPathItem>())
+            {
+                path.Description = Normalise(path.Description);
+                foreach (var operation in path.Operations?.Values.AsEnumerable() ?? [])
+                {
+                    NormaliseOperation(operation);
+                }
+            }
+
+            var visited = new HashSet<OpenApiSchema>(ReferenceEqualityComparer.Instance);
+            foreach (var schema in document.Components?.Schemas?.Values ?? [])
+            {
+                NormaliseSchema(schema, visited);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        internal static string? Normalise(string? text) => text?.ReplaceLineEndings("\n");
+
+        private static void NormaliseOperation(OpenApiOperation operation)
+        {
+            operation.Summary = Normalise(operation.Summary);
+            operation.Description = Normalise(operation.Description);
+            foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
+            {
+                parameter.Description = Normalise(parameter.Description);
+            }
+
+            if (operation.RequestBody is OpenApiRequestBody body)
+            {
+                body.Description = Normalise(body.Description);
+            }
+
+            foreach (var response in operation.Responses?.Values.OfType<OpenApiResponse>() ?? [])
+            {
+                response.Description = Normalise(response.Description);
+            }
+        }
+
+        private static void NormaliseSchema(IOpenApiSchema? candidate, HashSet<OpenApiSchema> visited)
+        {
+            // References point at component schemas, which are normalised where they are defined.
+            if (candidate is not OpenApiSchema schema || !visited.Add(schema))
+            {
+                return;
+            }
+
+            schema.Description = Normalise(schema.Description);
+            foreach (var child in (schema.Properties?.Values ?? []).Concat(schema.AllOf ?? []).Concat(schema.OneOf ?? []).Concat(schema.AnyOf ?? []))
+            {
+                NormaliseSchema(child, visited);
+            }
+
+            NormaliseSchema(schema.Items, visited);
+        }
+    }
+
     private const string BearerScheme = "Bearer";
     private const string ApiKeyScheme = "ApiKey";
 
@@ -183,10 +260,15 @@ internal static class OpenApiDocuments
                 operation.Deprecated = true;
             }
 
+            // Anonymous routes are the partner route, which takes an API key, and sign-in, which takes nothing.
             var anonymous = context.Description.ActionDescriptor.EndpointMetadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any();
-            var scheme = anonymous ? ApiKeyScheme : BearerScheme;
-            operation.Security ??= [];
-            operation.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(scheme, context.Document)] = [] });
+            var partner = context.Description.RelativePath?.Contains("/partner/", StringComparison.Ordinal) == true;
+            if (!anonymous || partner)
+            {
+                var scheme = anonymous ? ApiKeyScheme : BearerScheme;
+                operation.Security ??= [];
+                operation.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(scheme, context.Document)] = [] });
+            }
 
             // The route constraint is invisible to the generator, so the pattern is added here.
             foreach (var parameter in operation.Parameters ?? [])

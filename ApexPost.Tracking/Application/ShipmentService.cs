@@ -152,11 +152,17 @@ public sealed class ShipmentService(IShipmentStore store, IBranchRepository bran
     {
         ArgumentNullException.ThrowIfNull(scans);
 
+        // Week 6: the custom span of A5. It appears in the trace under the API's request span and above the SQL spans.
+        using var activity = TrackingTelemetry.Source.StartActivity("UploadScans");
+        activity?.SetTag("apexpost.tracking_number", trackingNumber);
+        activity?.SetTag("apexpost.scans.batch_size", scans.Count);
+
         // A courier uploads only the scans they made. One scan under another courier id refuses the whole batch,
         // because it means the device or the token is wrong, not that one scan is bad.
         var foreign = scans.FirstOrDefault(scan => !string.Equals(scan.CourierId, uploadingCourierId, StringComparison.Ordinal));
         if (string.IsNullOrWhiteSpace(uploadingCourierId) || foreign is not null)
         {
+            activity?.SetTag("apexpost.result", "forbidden");
             return new ServiceError(
                 ServiceErrorKind.Forbidden,
                 "Not your scans",
@@ -168,6 +174,7 @@ public sealed class ShipmentService(IShipmentStore store, IBranchRepository bran
         var shipment = await store.FindAsync(trackingNumber, ct);
         if (shipment is null)
         {
+            activity?.SetTag("apexpost.result", "not_found");
             return ServiceError.ShipmentNotFound(trackingNumber);
         }
 
@@ -221,7 +228,9 @@ public sealed class ShipmentService(IShipmentStore store, IBranchRepository bran
         // A scan that another upload stored in the meantime was skipped by the store, so it is a duplicate too.
         duplicates += fresh.Count - stored.Count;
         await CloseDeliveryAsync(shipment, fresh.Where(scan => stored.Contains(scan.ScanId)).ToList(), now, ct);
-        return ServiceResult<ScanUploadOutcome>.Success(new ScanUploadOutcome(stored.Count, duplicates, rejections));
+        var outcome = new ScanUploadOutcome(stored.Count, duplicates, rejections);
+        TrackingTelemetry.RecordUpload(activity, scans.Count, outcome);
+        return ServiceResult<ScanUploadOutcome>.Success(outcome);
     }
 
     /// <summary>

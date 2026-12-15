@@ -34,9 +34,7 @@ public class ReportsController : Controller
             return Forbid();
         }
 
-        var reportBranch = !string.IsNullOrWhiteSpace(branchCode)
-            ? branchCode
-            : User.IsInRole("Auditor") ? null : assignedBranch;
+        var reportBranch = ReportBranch(branchCode, assignedBranch);
         var reportDate = date
             ?? await _reportingService.GetLatestSalesDateAsync(reportBranch, ct)
             ?? DateOnly.FromDateTime(DateTime.UtcNow);
@@ -46,6 +44,17 @@ public class ReportsController : Controller
             await _reportingService.GetDailyBranchSalesAsync(reportBranch, reportDate, ct),
             await _reportingService.GetLowStockAsync(reportBranch, _lowStockRule.Threshold, ct),
             await _reportingService.GetShippingVolumeAsync(reportBranch, ct)));
+    }
+
+    // The branch asked for (SameBranchOnly has already checked it), else every branch for an auditor, else the user's own.
+    private string? ReportBranch(string? requested, string assignedBranch)
+    {
+        if (!string.IsNullOrWhiteSpace(requested))
+        {
+            return requested;
+        }
+
+        return User.IsInRole("Auditor") ? null : assignedBranch;
     }
 
     [HttpGet]

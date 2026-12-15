@@ -1,0 +1,207 @@
+@page "/shipments/{TrackingNumber}"
+@inherits ApiPageBase
+
+<PageTitle>@Normalised · ApexPost Admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="shipments">Shipments</a></li>
+        <li class="breadcrumb-item active font-monospace" aria-current="page">@Normalised</li>
+    </ol>
+</nav>
+
+@if (State?.Shipment is { } shipment)
+{
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><span class="font-monospace">@shipment.TrackingNumber</span> <StatusBadge Status="shipment.Status" /></h1>
+        <AuthorizeView Policy="@AdminPolicies.CanEdit">
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary" href="@($"shipments/{shipment.TrackingNumber}/edit")">Edit details</a>
+                <button type="button" class="btn btn-outline-danger" @onclick="() => _confirmDelete = true">Delete</button>
+            </div>
+        </AuthorizeView>
+    </div>
+
+    @if (Created == true)
+    {
+        <div class="alert alert-success" role="status">Shipment created.</div>
+    }
+    else if (Updated == true)
+    {
+        <div class="alert alert-success" role="status">Changes saved.</div>
+    }
+
+    <ProblemAlert Problem="Problem" />
+
+    <div class="mb-4"><JourneyTracker Status="shipment.Status" /></div>
+    <p class="small text-muted">Couriers move a shipment along its journey from their app; the API accepts status changes from Courier tokens only.</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Shipment</div>
+                <dl class="card-body row mb-0">
+                    <dt class="col-5">Origin branch</dt><dd class="col-7">@shipment.OriginBranchCode</dd>
+                    <dt class="col-5">Weight</dt><dd class="col-7">@Display.Weight(shipment.WeightKg)</dd>
+                    <dt class="col-5">Created</dt><dd class="col-7">@Display.Time(shipment.CreatedAtUtc)</dd>
+                    <dt class="col-5">Updated</dt><dd class="col-7 mb-0">@Display.Time(shipment.UpdatedAtUtc)</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Recipient</div>
+                <dl class="card-body row mb-0">
+                    <dt class="col-4">Name</dt><dd class="col-8" data-testid="recipient-name">@shipment.Recipient.Name</dd>
+                    <dt class="col-4">Phone</dt><dd class="col-8">@shipment.Recipient.Phone</dd>
+                    <dt class="col-4">Address</dt><dd class="col-8">@shipment.Recipient.Address</dd>
+                    <dt class="col-4">City</dt><dd class="col-8 mb-0">@shipment.Recipient.City</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Latest scan</div>
+                <div class="card-body">
+                    @if (shipment.LatestScan is { } latest)
+                    {
+                        <div class="fw-semibold">@Display.ScanType(latest.ScanType)</div>
+                        <div>@latest.Location</div>
+                        <div class="small text-muted">@Display.Time(latest.ScannedAtUtc)</div>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No scans yet.</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5">Scan history</h2>
+    @if (State.ScansProblem is { } scansProblem)
+    {
+        <ProblemAlert Problem="scansProblem" Headline="The scan history could not be loaded." />
+    }
+    else if (State.Scans.Count == 0)
+    {
+        <p class="text-muted">No scans have been uploaded for this shipment.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" data-testid="scan-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Scanned</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Courier</th>
+                        <th scope="col">Signed by</th>
+                        <th scope="col">Notes</th>
+                        <th scope="col">Received</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var scan in State.Scans)
+                    {
+                        <tr>
+                            <td class="text-nowrap small">@Display.Time(scan.ScannedAtUtc)</td>
+                            <td>@Display.ScanType(scan.ScanType)</td>
+                            <td>@scan.Location</td>
+                            <td class="font-monospace small">@scan.CourierId</td>
+                            <td>@(scan.RecipientSignatureName ?? "—")</td>
+                            <td class="small">@(scan.Notes ?? "—")</td>
+                            <td class="text-nowrap small text-muted">@Display.Time(scan.ReceivedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <AuthorizeView Policy="@AdminPolicies.CanEdit">
+            <NotAuthorized>
+                <p class="small text-muted">Signature names and notes are shown to Admin staff and to the courier who recorded the scan only.</p>
+            </NotAuthorized>
+        </AuthorizeView>
+    }
+
+    <ConfirmDialog Visible="_confirmDelete" Title="Delete this shipment?" ConfirmText="Delete shipment" Busy="_deleting"
+                   OnConfirm="DeleteAsync" OnCancel="() => _confirmDelete = false">
+        <p>Shipment <span class="font-monospace">@shipment.TrackingNumber</span> and its scans will be deleted. This cannot be undone.</p>
+        <p class="mb-0 small text-muted">Only a shipment still in Created status can be deleted. The API refuses anything else with 409 Conflict, and the reason is shown here.</p>
+    </ConfirmDialog>
+}
+else if (Problem?.Kind == ApiProblemKind.NotFound)
+{
+    <div class="text-center py-5" data-testid="not-found">
+        <h1 class="h4">Shipment <span class="font-monospace">@Normalised</span> was not found</h1>
+        <p class="text-muted">Check the tracking number. It may also have been deleted.</p>
+        <a class="btn btn-outline-primary" href="shipments">Back to shipments</a>
+    </div>
+}
+else if (Problem is not null)
+{
+    <ProblemAlert Problem="Problem" />
+}
+else
+{
+    <Loading />
+}
+
+@code {
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "created")]
+    public bool? Created { get; set; }
+
+    [SupplyParameterFromQuery(Name = "updated")]
+    public bool? Updated { get; set; }
+
+    [PersistentState]
+    public DetailsState? State { get; set; }
+
+    private bool _confirmDelete;
+    private bool _deleting;
+
+    private string Normalised => TrackingNumber.Trim().ToUpperInvariant();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (State?.TrackingNumber == Normalised)
+        {
+            return;
+        }
+
+        using var activity = AdminApi.Source.StartActivity("Admin ShipmentDetails");
+        var shipment = await Api.CallAsync("GetShipment", (client, ct) => client.GetShipmentAsync(Normalised, ct));
+        if (!Accept(shipment))
+        {
+            State = null;
+            return;
+        }
+
+        var scans = await Api.CallAsync("ListScans", (client, ct) => client.ListScansAsync(Normalised, ct));
+        if (scans.Problem?.Kind == ApiProblemKind.SessionExpired)
+        {
+            SignInAgain();
+            return;
+        }
+
+        State = new DetailsState(Normalised, shipment.Value, scans.Succeeded ? [.. scans.Value!] : [], scans.Problem);
+    }
+
+    private async Task DeleteAsync()
+    {
+        _deleting = true;
+        var result = await Api.CallAsync("DeleteShipment", (client, ct) => client.DeleteShipmentAsync(Normalised, ct));
+        _deleting = false;
+        _confirmDelete = false;
+        if (Accept(result))
+        {
+            Navigation.NavigateTo($"shipments?deleted={Uri.EscapeDataString(Normalised)}");
+        }
+    }
+
+    public sealed record DetailsState(string TrackingNumber, ShipmentResponse? Shipment, IReadOnlyList<ScanResponse> Scans, ApiProblem? ScansProblem);
+}

@@ -1,0 +1,45 @@
+<div class="table-responsive">
+    <table class="table table-hover align-middle" data-testid="shipment-table">
+        <thead>
+            <tr>
+                <th scope="col">Tracking number</th>
+                <th scope="col">Status</th>
+                <th scope="col">Recipient</th>
+                <th scope="col">City</th>
+                <th scope="col">Origin</th>
+                <th scope="col" class="text-end">Weight</th>
+                <th scope="col">Latest scan</th>
+                <th scope="col">Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var shipment in Items)
+            {
+                <tr>
+                    <td><a href="@($"shipments/{shipment.TrackingNumber}")" class="fw-semibold font-monospace">@shipment.TrackingNumber</a></td>
+                    <td><StatusBadge Status="shipment.Status" /></td>
+                    <td>@shipment.Recipient.Name</td>
+                    <td>@shipment.Recipient.City</td>
+                    <td>@shipment.OriginBranchCode</td>
+                    <td class="text-end">@Display.Weight(shipment.WeightKg)</td>
+                    <td class="small">
+                        @if (shipment.LatestScan is { } scan)
+                        {
+                            <span>@Display.ScanType(scan.ScanType) at @scan.Location</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No scans yet</span>
+                        }
+                    </td>
+                    <td class="small text-nowrap">@Display.Time(shipment.UpdatedAtUtc)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<ShipmentResponse> Items { get; set; } = [];
+}

@@ -1,0 +1,28 @@
+# SEC-11: the .NET runtime on this machine, before and after (14 Dec 2026).
+# Before (12 Dec): Microsoft.NETCore.App and Microsoft.AspNetCore.App 10.0.12 and 10.0.13; SDKs 10.0.401, 10.0.402.
+# Runtime 10.0.16 arrived with a Visual Studio update at 10:25; SDK 10.0.405 was installed with winget (hash verified).
+
+> dotnet --list-runtimes
+Microsoft.AspNetCore.App 10.0.12 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App]
+Microsoft.AspNetCore.App 10.0.16 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App]
+Microsoft.AspNetCore.App 11.0.1 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 10.0.12 [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
+Microsoft.NETCore.App 10.0.16 [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
+Microsoft.NETCore.App 11.0.1 [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
+Microsoft.WindowsDesktop.App 10.0.12 [C:\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App]
+Microsoft.WindowsDesktop.App 10.0.16 [C:\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App]
+Microsoft.WindowsDesktop.App 11.0.1 [C:\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App]
+
+> dotnet --list-sdks
+10.0.401 [C:\Program Files\dotnet\sdk]
+10.0.405 [C:\Program Files\dotnet\sdk]
+11.0.101 [C:\Program Files\dotnet\sdk]
+
+> dotnet --version   (in the repository, chosen by global.json)
+10.0.405
+
+> winget install --id Microsoft.DotNet.SDK.10 --version 10.0.405 --exact --silent
+Found Microsoft .NET SDK 10.0 [Microsoft.DotNet.SDK.10] Version 10.0.405
+Successfully verified installer hash
+Successfully installed
+exit 0

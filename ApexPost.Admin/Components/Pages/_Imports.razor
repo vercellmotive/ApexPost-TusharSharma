@@ -1,0 +1,2 @@
+@* Every page needs a signed-in Admin or Auditor unless it says [AllowAnonymous] (login, errors, access denied). *@
+@attribute [Authorize(Policy = AdminPolicies.SignedIn)]

@@ -33,7 +33,7 @@ public sealed class CourierAppEndToEndTests : IDisposable
     public CourierAppEndToEndTests()
     {
         _api.Store.Seed(Make.Shipment("APX-10000001"));
-        _database = new CourierDatabase(new CourierDatabaseOptions { Directory = _folder });
+        _database = new CourierDatabase(new CourierDatabaseOptions { Directory = _folder, FieldProtector = new AesGcmFieldProtector(AesGcmFieldProtector.NewKey()) });
         _scans = new CouchbaseScanRepository(_database);
 
         // The same registration as MauiProgram, with the in-memory API server as the network.

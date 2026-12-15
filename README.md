@@ -460,6 +460,87 @@ The engineering lead asked for evidence that ApexPost is reliable and safe to ch
 - [`COPILOT-LOG.md`](COPILOT-LOG.md) records two GitHub Copilot drafts (outbox unit tests, the access-control feature), what was kept, changed or rejected, and three deliberate breaks of production code that the reviewed tests caught.
 - The new boundary tests found a real defect: tracking and phone numbers ending in a line break passed validation, because `$` in .NET also matches before a final line break. It is fixed, and the failing output is in [`docs/week5/trailing-newline-before-fix.txt`](docs/week5/trailing-newline-before-fix.txt).
 
+## Week 6: security, quality, observability and the admin panel
+
+Branch `week6-security-admin`. Reports:
+
+| Report | Part |
+|---|---|
+| [`QUALITY-REPORT.md`](QUALITY-REPORT.md) | A1: SonarQube, coverage, the quality gate, complexity and code smell fixes |
+| [`SECURITY-FINDINGS.md`](SECURITY-FINDINGS.md) | A2 and A3: SAST tools, every finding and its fix, the vulnerable demo branch, the Burp tests |
+| [`DEBUGGING-LOG.md`](DEBUGGING-LOG.md) | A4: conditional breakpoint and tracepoint, diagnostic tools, memory dump analysis |
+| [`OBSERVABILITY.md`](OBSERVABILITY.md) | A5: Serilog, what is never logged, OpenTelemetry, one request traced across the panel, the API and SQL |
+| [`MOBILE-SECURITY.md`](MOBILE-SECURITY.md) | The courier app: token storage, encrypted offline fields, backups, transport |
+| [`ADMIN-PANEL.md`](ADMIN-PANEL.md) | Part B: the admin panel's decisions, sign-in and token expiry, CRUD, error handling, tests |
+
+Screenshots and command output are in [`docs/week6/`](docs/week6/): `admin/` (the panel), `observability/` (traces,
+logs, metrics), `evidence/` (tool output for every finding and investigation), `coverage/` and `sonar/`.
+
+Other branches: `week6-vuln-demo` (deliberately vulnerable SQL injection and XSS, then fixed; **never merged**) and
+`week6-debug-repro` (a deliberate memory leak for the dump investigation, then fixed; **never merged**).
+
+### Run the admin panel
+
+The panel needs the API (Week 4 Part D above: database, `Jwt:SigningKey` and the seeded branches and staff). It has no
+secret or connection string of its own; its only setting is where the API is (`ApexPostApi:BaseUrl`, default
+`https://localhost:7180/`).
+
+```bash
+dotnet run --project ApexPost.Api --launch-profile https
+```
+
+```bash
+dotnet run --project ApexPost.Admin --launch-profile https
+```
+
+Open `https://localhost:7190` and sign in with a seeded account from "Demo staff accounts": an **Administrator**
+(`olive@apexpost.com`) can create, edit and delete shipments; an **Auditor** (`frank@apexpost.com`) can only read;
+counter staff are refused. The panel signs in through the API's new `POST /api/v2/auth/token`, and the session ends with
+the API token (30 minutes, `Jwt:AccessTokenMinutes`).
+
+### Logs, traces and metrics
+
+Every app writes structured logs to the console and to `logs/apexpost-<app>-<date>.json` (not committed). To see traces
+and metrics, run the .NET Aspire dashboard on this machine, then start the apps with their `https` profiles, which export
+to it:
+
+```bash
+docker run -d --name apexpost-aspire -p 127.0.0.1:18888:18888 -p 127.0.0.1:4317:18889 -e DASHBOARD__FRONTEND__AUTHMODE=Unsecured -e DASHBOARD__OTLP__AUTHMODE=Unsecured mcr.microsoft.com/dotnet/aspire-dashboard:9.5
+```
+
+Then open `http://localhost:18888`.
+
+### Week 6 tools
+
+| Command | What it does |
+|---|---|
+| `bash tools/week6/burp-tests.sh` | The 34 dynamic security tests against the three running apps; `BURP=1` sends them through Burp's proxy |
+| `bash tools/week6/sonar.sh gate`, `baseline`, `after`, `demo`, `report` | SonarQube analysis with coverage (needs a token, saved with `tools/week6/save-sonar-token.ps1`) |
+| `node tools/week6/load-get-shipment.mjs 3000` | Load for the dump investigation (localhost only) |
+| `node tools/week6/screenshots.mjs <plan.json>` | Headless Edge screenshots, used for `docs/week6/admin` and `docs/week6/observability` |
+| `dotnet dotnet-dump`, `dotnet dotnet-counters`, `dotnet dotnet-trace` | Diagnostics, in the local tool manifest (`dotnet tool restore`) |
+
+Tests after Week 6: **803 passed, 36 skipped** (`dotnet test ApexPost.slnx`; the skipped tests need SQL Server through
+`APEXPOST_TEST_SQLSERVER`), with 80.0% line and 69.8% branch coverage ([`docs/week6/coverage/Summary.txt`](docs/week6/coverage/Summary.txt)).
+
+### SDK and runtime
+
+`global.json` builds the repository with the newest installed **.NET 10 SDK** (any 10.0.x feature band), so a .NET 11 SDK
+on the same machine is not picked up by accident. The machine's .NET runtime must be **10.0.16 or later**: 10.0.0 to
+10.0.15 are affected by CVE-2026-128145 and CVE-2026-136568 (SECURITY-FINDINGS.md, SEC-11). The package pins in the
+repository do not change the installed runtime. The Week 6 test suite was rerun on SDK 10.0.405 and runtime 10.0.16:
+803 passed, 36 skipped.
+
+### AI usage (Week 6)
+
+Week 6 was done with **Claude Code**, Anthropic's coding agent (model Claude Opus 5.5), working in this repository at the
+student's request. It wrote the Week 6 code, tests, scripts and reports, ran the tools (build, tests, coverage, NuGet
+audit, SonarAnalyzer, `dotnet-dump`, `dotnet-counters`, the dynamic security tests, headless Edge for the panel and
+dashboard screenshots) and recorded their output. Every Week 6 commit says so in a `Co-Authored-By` trailer. Steps
+that need the Visual Studio, Burp Suite or SonarQube user interfaces, and the SonarQube token, are the student's and
+were still to be done on 14 December 2026: the SonarQube server analysis, the Burp run and the Visual Studio
+screenshots. The reports mark each of them.
+
 ## Solution layout
 
 - `ApexPost.Domain`: entities, rules, events, enums, value objects. It references nothing.
@@ -473,6 +554,8 @@ The engineering lead asked for evidence that ApexPost is reliable and safe to ch
 - `ApexPost.Api`: the Web API.
 - `ApexPost.Client`: the NSwag-generated v2 client, with its hand-written partial class and extensions.
 - `ApexPost.Client.Consumer`: the console program that uses it.
+- `ApexPost.Admin`: Week 6 Part B, the Blazor admin panel. It references only `ApexPost.Client` and `ApexPost.Observability`.
+- `ApexPost.Observability`: Week 6, the Serilog and OpenTelemetry set-up and the log masking shared by the API, the web app and the admin panel.
 - `ApexPost.Courier.Core`: Week 4 Part D, the courier app's logic: typed API client, handlers, resilience, JSON, sync and view models.
 - `ApexPost.Courier`: the .NET MAUI courier app (in `ApexPost.Mobile.slnx`, because it needs the MAUI workload).
 - `ApexPost.UnitTests`, `ApexPost.IntegrationTests`, `ApexPost.Specs`: the Week 5 test suites, by level (see "Tests" above and `TESTING-STRATEGY.md`).

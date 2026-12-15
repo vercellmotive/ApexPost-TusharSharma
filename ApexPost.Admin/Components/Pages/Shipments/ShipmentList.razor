@@ -1,0 +1,144 @@
+@page "/shipments"
+@inherits ApiPageBase
+
+<PageTitle>Shipments · ApexPost Admin</PageTitle>
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Shipments</h1>
+    <AuthorizeView Policy="@AdminPolicies.CanEdit">
+        <a class="btn btn-primary" href="shipments/new">New shipment</a>
+    </AuthorizeView>
+</div>
+
+@if (!string.IsNullOrEmpty(Deleted))
+{
+    <div class="alert alert-success" role="status">Shipment <span class="font-monospace">@Deleted</span> was deleted.</div>
+}
+
+<form class="row g-2 align-items-end mb-3" @onsubmit="ApplyFilters" @onsubmit:preventDefault="true" aria-label="Filter shipments">
+    <div class="col-sm-4 col-lg-3">
+        <label class="form-label small mb-1" for="status">Status</label>
+        <select id="status" class="form-select" @bind="_status">
+            <option value="">All statuses</option>
+            @foreach (var status in Enum.GetValues<ShipmentStatus>())
+            {
+                <option value="@status">@Display.Status(status)</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-3">
+        <label class="form-label small mb-1" for="city">City</label>
+        <input id="city" class="form-control" @bind="_city" placeholder="Any city" maxlength="100" />
+    </div>
+    <div class="col-sm-2 col-lg-2">
+        <label class="form-label small mb-1" for="size">Per page</label>
+        <select id="size" class="form-select" @bind="_pageSize">
+            @foreach (var size in PageSizes)
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit">Apply</button>
+        <a class="btn btn-link" href="shipments">Clear</a>
+    </div>
+</form>
+
+<ProblemAlert Problem="Problem" />
+
+@if (State?.Page is { } results)
+{
+    @if (results.TotalCount == 0)
+    {
+        <p class="text-muted" data-testid="no-results">No shipments match these filters.</p>
+    }
+    else
+    {
+        <p class="small text-muted mb-2">@results.TotalCount shipments · page @results.Page of @results.TotalPages</p>
+        <ShipmentTable Items="results.Items" />
+        <Pager Page="results.Page" TotalPages="results.TotalPages" HrefFor="HrefFor" />
+    }
+}
+else if (Problem is null)
+{
+    <Loading />
+}
+
+@code {
+    private static readonly int[] PageSizes = [10, 20, 50];
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? PageNumber { get; set; }
+
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? StatusFilter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "city")]
+    public string? CityFilter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "size")]
+    public int? Size { get; set; }
+
+    [SupplyParameterFromQuery(Name = "deleted")]
+    public string? Deleted { get; set; }
+
+    /// <summary>The page shown, with the query it was loaded for, kept from the prerender to the interactive render.</summary>
+    [PersistentState]
+    public ListState? State { get; set; }
+
+    private string _status = string.Empty;
+    private string? _city;
+    private int _pageSize = 20;
+
+    private int CurrentPage => Math.Max(1, PageNumber ?? 1);
+
+    private int CurrentSize => Size is { } size && PageSizes.Contains(size) ? size : 20;
+
+    private ShipmentStatus? CurrentStatus => Enum.TryParse<ShipmentStatus>(StatusFilter, ignoreCase: true, out var status) && Enum.IsDefined(status) ? status : null;
+
+    private string? CurrentCity => string.IsNullOrWhiteSpace(CityFilter) ? null : CityFilter.Trim();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _status = CurrentStatus?.ToString() ?? string.Empty;
+        _city = CurrentCity;
+        _pageSize = CurrentSize;
+
+        var key = $"{CurrentPage}|{CurrentStatus}|{CurrentCity}|{CurrentSize}";
+        if (State?.Key == key)
+        {
+            return;
+        }
+
+        var result = await Api.CallAsync("ListShipments", (client, ct) => client.ListShipmentsAsync(CurrentPage, CurrentSize, CurrentStatus, CurrentCity, ct));
+        State = Accept(result) ? new ListState(key, result.Value) : null;
+    }
+
+    private void ApplyFilters() => Navigation.NavigateTo(Href(1, _status, _city, _pageSize));
+
+    private string HrefFor(int page) => Href(page, CurrentStatus?.ToString(), CurrentCity, CurrentSize);
+
+    private static string Href(int page, string? status, string? city, int size)
+    {
+        var query = new List<string> { $"page={page}" };
+        if (!string.IsNullOrEmpty(status))
+        {
+            query.Add($"status={Uri.EscapeDataString(status)}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(city))
+        {
+            query.Add($"city={Uri.EscapeDataString(city.Trim())}");
+        }
+
+        if (size != 20)
+        {
+            query.Add($"size={size}");
+        }
+
+        return "shipments?" + string.Join("&", query);
+    }
+
+    public sealed record ListState(string Key, PagedResponseOfShipmentResponse? Page);
+}

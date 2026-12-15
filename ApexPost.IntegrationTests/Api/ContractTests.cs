@@ -37,6 +37,26 @@ public sealed class ContractTests : IDisposable
             $"/openapi/{version}.json differs from contracts/{version}.json. If the change is intended, update the contract and VERSIONING.md.");
     }
 
+    /// <summary>
+    /// Week 6 regression test (DEBUGGING-LOG investigation 1): a multi-line XML comment must not carry the source file's
+    /// "\r\n" into the document, or the contract differs between Windows and Linux checkouts.
+    /// </summary>
+    [Theory]
+    [InlineData("v1")]
+    [InlineData("v2")]
+    public async Task ServedDocument_AnyCheckoutLineEndings_HasNoCarriageReturns(string version)
+    {
+        // Arrange
+        var client = _development.CreateAnonymousClient();
+
+        // Act
+        var served = await client.GetStringAsync($"/openapi/{version}.json");
+        var texts = JsonNode.Parse(served)!.ToJsonString();
+
+        // Assert
+        Assert.DoesNotContain("\\r", texts, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task OpenApiDocuments_BothVersions_AreTitledVersionedAndV1Deprecated()
     {
@@ -55,7 +75,8 @@ public sealed class ContractTests : IDisposable
         Assert.All(Operations(v2), operation => Assert.Null(operation["deprecated"]));
         Assert.All(Operations(v2), operation => Assert.False(string.IsNullOrEmpty((string?)operation["operationId"])));
         Assert.Equal(
-            ["CreateShipment", "DeleteShipment", "GetPartnerShipment", "GetShipment", "ListScans", "ListShipments", "UpdateShipment", "UpdateShipmentStatus", "UploadScans"],
+            // Week 6 added SignIn (POST /api/v2/auth/token), for the admin panel.
+            ["CreateShipment", "DeleteShipment", "GetPartnerShipment", "GetShipment", "ListScans", "ListShipments", "SignIn", "UpdateShipment", "UpdateShipmentStatus", "UploadScans"],
             Operations(v2).Select(operation => (string)operation["operationId"]!).Order(StringComparer.Ordinal));
     }
 
@@ -75,7 +96,7 @@ public sealed class ContractTests : IDisposable
             Assert.Contains("500", codes);
             Assert.Contains("401", codes);
             Assert.Contains(codes, code => code is "200" or "201" or "204");
-            Assert.Contains((string)operation["tags"]![0]!, new[] { "Shipments", "Scans", "Partner" });
+            Assert.Contains((string)operation["tags"]![0]!, new[] { "Shipments", "Scans", "Partner", "Authentication" });
             Assert.False(string.IsNullOrEmpty((string?)operation["summary"]));
         }
     }

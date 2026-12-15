@@ -28,6 +28,10 @@ APEXPOST_UPDATE_CONTRACTS=1 dotnet test ApexPost.IntegrationTests --filter Contr
 | v1, v2 | Part D: a Delivered or Failed scan moves a shipment that is `OutForDelivery` to Delivered or Failed | No | The status was already allowed to change to these values. Clients see the status they would have set themselves with `PATCH`, and the response shapes did not change |
 | v1, v2 | Part D: 429 responses when a rate limit is exceeded | No | An added response for abuse only, declared on every operation (and in `contracts/` and the generated client). Well-behaved clients never see it |
 | v2 | Part D: `GET /api/v2/partner/shipments/{trackingNumber}` with an `X-Api-Key` header | No | A new endpoint. Existing clients are unaffected |
+| v2 | Week 6: `POST /api/v2/auth/token`, staff sign-in for the admin panel, and the read-only `Auditor` role | No | A new endpoint and a new role. Existing clients and tokens are unaffected. The generated client gained `SignInAsync` |
+| v1, v2 | Week 6 (SEC-04): in scan history, `notes` and `recipientSignatureName` are `null` unless the caller is Admin or the courier who recorded the scan | **Yes**, on purpose, but only for a courier reading another courier's scans | A privacy fix goes into every supported version. Both fields were already nullable, so the schema did not change, only the description |
+| v1, v2 | Week 6 (SEC-05): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy` and `Cache-Control: no-store` on responses | No | Response headers only |
+| v1, v2 | Week 6: descriptions use `\n` whatever the checkout's line endings (DEBUGGING-LOG investigation 1) | No | Description text only. The documents are now the same on Windows and Linux |
 
 Rule of thumb: adding an optional request field, a response field, an endpoint or a header is non-breaking. Removing or renaming a field, changing its type or meaning, making an optional field required, or changing a status code is breaking and needs a new version.
 

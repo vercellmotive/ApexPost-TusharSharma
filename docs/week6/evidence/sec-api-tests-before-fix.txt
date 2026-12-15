@@ -1,0 +1,5 @@
+ApexPost.IntegrationTests.Api.Week6SecurityTests.SwaggerUi_Development_DoesNotPersistTheTokenInBrowserStorage [FAIL]
+ApexPost.IntegrationTests.Api.Week6SecurityTests.AnyRequest_NoToken_ErrorResponseCarriesSecurityHeaders [FAIL]
+ApexPost.IntegrationTests.Api.Week6SecurityTests.GetShipment_Authorized_ResponseIsNeverCached [FAIL]
+ApexPost.IntegrationTests.Api.Week6SecurityTests.ListScans_AnotherCourier_HidesSignatureNameAndNotes [FAIL]
+Failed!  - Failed:     4, Passed:     2, Skipped:     0, Total:     6, Duration: 1 s - ApexPost.IntegrationTests.dll (net10.0)

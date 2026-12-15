@@ -1,0 +1,11 @@
+== baseline (leaking build)
+dotnet.gc.last_collection.heap.size (By)[gc.heap.generation=gen1] 3414176
+dotnet.process.memory.working_set (By) 146362368
+3000 requests in 5.8 s (521/s), statuses {"200":3000}
+== after 3000 requests
+dotnet.gc.last_collection.heap.size (By)[gc.heap.generation=gen1] 166946912
+dotnet.process.memory.working_set (By) 484356096
+3000 requests in 6.0 s (502/s), statuses {"200":3000}
+== after 6000 requests
+dotnet.gc.last_collection.heap.size (By)[gc.heap.generation=gen1] 96098152
+dotnet.process.memory.working_set (By) 949178368

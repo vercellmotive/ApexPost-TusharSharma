@@ -1,0 +1,26 @@
+@*
+    Shown by AuthorizeRouteView when a page is not allowed. A signed-in user without the role goes to "access denied".
+    Anyone else goes to the login page, with the page to come back to; if the circuit just ended the session because
+    the token expired, the login page says so.
+*@
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider Authentication
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthenticationState is null ? null : (await AuthenticationState).User;
+        if (user?.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo("access-denied");
+            return;
+        }
+
+        var expired = Authentication is TokenExpiryAuthenticationStateProvider { SessionExpired: true };
+        var returnUrl = Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri));
+        Navigation.NavigateTo($"login?ReturnUrl={returnUrl}{(expired ? "&reason=expired" : string.Empty)}", forceLoad: true);
+    }
+}

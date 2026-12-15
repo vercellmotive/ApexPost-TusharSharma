@@ -37,7 +37,10 @@ void Log(string line)
     File.AppendAllText(listenerLog, stamped + Environment.NewLine);
 }
 
-using var database = new CourierDatabase(new CourierDatabaseOptions { Directory = dataDirectory, Log = Log });
+// The field key lives beside the data folder, not in it, and is protected with DPAPI on Windows (SEC-03).
+var keyFile = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(dataDirectory))!, "keys", "courier-field.key");
+using var protector = new AesGcmFieldProtector(HarnessFieldKey.LoadOrCreate(keyFile));
+using var database = new CourierDatabase(new CourierDatabaseOptions { Directory = dataDirectory, Log = Log, FieldProtector = protector });
 
 // Ctrl+C closes the database properly, which also removes the change listener.
 Console.CancelKeyPress += (_, e) =>

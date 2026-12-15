@@ -1,0 +1,53 @@
+@page "/shipments/new"
+@attribute [Authorize(Policy = AdminPolicies.CanEdit)]
+@inherits ApiPageBase
+
+<PageTitle>New shipment · ApexPost Admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="shipments">Shipments</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">New shipment</h1>
+
+<ProblemAlert Problem="Problem" />
+
+<EditForm Model="_form" OnValidSubmit="CreateAsync" FormName="create-shipment" class="card card-body">
+    <DataAnnotationsValidator />
+    <ApiValidationErrors Problem="Problem" />
+    <ValidationSummary class="text-danger small" />
+    <ShipmentFields Model="_form" Disabled="_saving" />
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Creating…" : "Create shipment")</button>
+        <a class="btn btn-link" href="shipments">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    private readonly ShipmentForm _form = new();
+    private bool _saving;
+
+    private async Task CreateAsync()
+    {
+        _saving = true;
+        var result = await Api.CallAsync("CreateShipment", (client, ct) => client.CreateShipmentAsync(_form.ToCreateRequest(), ct));
+        _saving = false;
+        if (Accept(result))
+        {
+            Navigation.NavigateTo($"shipments/{result.Value!.TrackingNumber}?created=true");
+            return;
+        }
+
+        // 409 here means the tracking number is taken: show it on that field as well as in the alert.
+        if (Problem is { Kind: ApiProblemKind.Conflict } conflict)
+        {
+            Problem = conflict with
+            {
+                FieldErrors = new Dictionary<string, string[]> { ["trackingNumber"] = [conflict.Detail ?? "This tracking number is already used."] },
+            };
+        }
+    }
+}

@@ -27,7 +27,9 @@ public class DocumentModelTests
         Assert.Equal("InTransit", document.GetString("scanType"));
         Assert.Equal("C-5", document.GetString("courierId"));
         Assert.Equal("Sydney NSW", document.GetString("location"));
-        Assert.Equal("left with neighbour", document.GetString("notes"));
+        // Week 6, SEC-03: the notes are stored encrypted, and the repository gives them back as typed.
+        Assert.StartsWith(AesGcmFieldProtector.Prefix, document.GetString("notes"), StringComparison.Ordinal);
+        Assert.Equal("left with neighbour", db.Repository.Get(scan.Id)!.Notes);
         Assert.Equal("Pending", document.GetString("syncStatus"));
     }
 
@@ -43,7 +45,8 @@ public class DocumentModelTests
 
         // Assert
         Assert.Equal(8, document!.Keys.Count);
-        Assert.Equal("Mia Fictional", document.GetString("recipientSignatureName"));
+        // Week 6, SEC-03: the signature name is stored encrypted, and every read path decrypts it.
+        Assert.StartsWith(AesGcmFieldProtector.Prefix, document.GetString("recipientSignatureName"), StringComparison.Ordinal);
         Assert.Equal("Mia Fictional", db.Repository.Get(created.Id)!.RecipientSignatureName);
         Assert.Equal("Mia Fictional", Assert.Single(db.Repository.FindPending()).RecipientSignatureName);
     }

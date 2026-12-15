@@ -138,7 +138,7 @@ public sealed class HarnessApp
         }
 
         // Saved on the device first, as Pending. Nothing is sent anywhere.
-        if (!System.Text.RegularExpressions.Regex.IsMatch(trackingNumber!.Trim(), @"^APX-\d{8}$", System.Text.RegularExpressions.RegexOptions.ECMAScript))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(trackingNumber!.Trim(), @"^APX-\d{8}$", System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)))
         {
             _output.WriteLine("Tracking numbers look like APX-12345678, the format the API accepts. Nothing was saved.");
             return;

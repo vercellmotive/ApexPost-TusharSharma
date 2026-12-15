@@ -23,6 +23,7 @@
     <ProjectReference Include="..\ApexPost.Testing\ApexPost.Testing.csproj" />
     <ProjectReference Include="..\ApexPost.Web\ApexPost.Web.csproj" Aliases="global,web" />
     <ProjectReference Include="..\ApexPost.Api\ApexPost.Api.csproj" Aliases="global,api" />
+    <ProjectReference Include="..\ApexPost.Admin\ApexPost.Admin.csproj" Aliases="global,admin" />
     <ProjectReference Include="..\ApexPost.Client.Consumer\ApexPost.Client.Consumer.csproj" />
     <ProjectReference Include="..\ApexPost.Courier.Offline.Harness\ApexPost.Courier.Offline.Harness.csproj" />
     <ProjectReference Include="..\ApexPost.Infrastructure\ApexPost.Infrastructure.csproj" />

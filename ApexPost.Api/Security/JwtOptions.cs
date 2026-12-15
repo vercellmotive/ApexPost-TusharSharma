@@ -31,6 +31,13 @@ public sealed class JwtOptions : IValidatableObject
     [Range(1, 24 * 60)]
     public int DevelopmentTokenMinutes { get; set; } = 60;
 
+    /// <summary>
+    /// How long a token from staff sign-in (POST /api/v2/auth/token) lasts. Short, because a JWT cannot be revoked:
+    /// signing out of the admin panel forgets it, but a copied token works until it expires.
+    /// </summary>
+    [Range(1, 8 * 60)]
+    public int AccessTokenMinutes { get; set; } = 30;
+
     /// <summary>The key that signs and checks tokens.</summary>
     public SymmetricSecurityKey CreateSigningKey() => new(Convert.FromBase64String(SigningKey));
 

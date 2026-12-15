@@ -1,7 +1,4 @@
-using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 
 namespace ApexPost.Api.Security;
 
@@ -70,27 +67,8 @@ internal static class DevelopmentTokens
             return TypedResults.ValidationProblem(errors);
         }
 
-        var jwt = options.Value;
-        // The real clock, because the bearer handler checks the lifetime against the real clock too.
-        var now = DateTimeOffset.UtcNow;
-        var expires = now.AddMinutes(jwt.DevelopmentTokenMinutes);
-        var claims = new List<Claim> { new("sub", request.CourierId ?? "dev-admin") };
-        claims.AddRange(roles.Distinct().Select(role => new Claim(ApexPostRoles.RoleClaim, role)));
-        if (!string.IsNullOrWhiteSpace(request.CourierId))
-        {
-            claims.Add(new Claim(ApexPostRoles.CourierIdClaim, request.CourierId.Trim()));
-        }
-
-        var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = jwt.Issuer,
-            Audience = jwt.Audience,
-            Subject = new ClaimsIdentity(claims),
-            IssuedAt = now.UtcDateTime,
-            NotBefore = now.UtcDateTime,
-            Expires = expires.UtcDateTime,
-            SigningCredentials = new SigningCredentials(jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
-        });
-        return TypedResults.Ok(new DevelopmentTokenResponse(token, "Bearer", expires));
+        var subject = string.IsNullOrWhiteSpace(request.CourierId) ? "dev-admin" : request.CourierId.Trim();
+        var issued = new AccessTokenIssuer(options).Issue(subject, roles, request.CourierId, TimeSpan.FromMinutes(options.Value.DevelopmentTokenMinutes));
+        return TypedResults.Ok(new DevelopmentTokenResponse(issued.AccessToken, "Bearer", issued.ExpiresAtUtc));
     }
 }

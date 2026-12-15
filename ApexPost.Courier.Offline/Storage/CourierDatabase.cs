@@ -18,7 +18,7 @@ public sealed class CourierDatabase : IDisposable
     private readonly Database _database;
     private readonly Collection _collection;
     private readonly Action<string>? _log;
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private ListenerToken? _changeToken;
     private int _listening;
     private int _pendingCount;
@@ -28,6 +28,9 @@ public sealed class CourierDatabase : IDisposable
     {
         options ??= new CourierDatabaseOptions();
         _log = options.Log;
+        FieldProtector = options.FieldProtector ?? throw new ArgumentException(
+            "CourierDatabaseOptions.FieldProtector is required. Scans hold personal data, which is never stored in plain text. See MOBILE-SECURITY.md.",
+            nameof(options));
 
         DatabaseConfiguration configuration;
         if (options.Directory is null)
@@ -84,6 +87,9 @@ public sealed class CourierDatabase : IDisposable
         ThrowIfDisposed();
         return [.. _collection.GetIndexes()];
     }
+
+    /// <summary>Encrypts and decrypts the personal fields of the scans in this database.</summary>
+    internal IFieldProtector FieldProtector { get; }
 
     internal Collection DefaultCollection
     {

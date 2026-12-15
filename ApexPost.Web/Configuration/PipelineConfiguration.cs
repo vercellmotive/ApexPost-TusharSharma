@@ -1,4 +1,5 @@
 using System.Net;
+using ApexPost.Observability;
 using ApexPost.Web.Middleware;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -17,7 +18,9 @@ public static class PipelineConfiguration
         }
 
         app.UseMiddleware<RequestCorrelationMiddleware>();
-        app.UseMiddleware<RequestLoggingMiddleware>();
+        // Week 6 (A5): Serilog request logging replaces the Week 2 RequestLoggingMiddleware. It reads the correlation id
+        // the middleware above stores, and adds the user id, role, endpoint and trace id.
+        app.UseApexPostRequestLogging();
         app.UseMiddleware<RequestTimingMiddleware>();
         app.UseMiddleware<GlobalExceptionMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -41,6 +44,7 @@ public static class PipelineConfiguration
         app.UseRateLimiter();
         app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
         app.UseAuthentication();
+        app.UseApexPostUserLogContext();
         app.UseAuthorization();
         app.UseAntiforgery();
         return app;

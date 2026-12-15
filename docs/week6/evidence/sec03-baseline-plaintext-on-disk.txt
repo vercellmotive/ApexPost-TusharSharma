@@ -1,0 +1,2 @@
+ApexPost.IntegrationTests.Offline.FieldEncryptionTests.Create_ScanWithSignatureAndNotes_DatabaseFilesDoNotContainThePlainText [FAIL]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 552 ms - ApexPost.IntegrationTests.dll (net10.0)

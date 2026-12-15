@@ -1,0 +1,122 @@
+@page "/login"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject AdminSignIn SignIn
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+@*
+    A static server-rendered form (not interactive): the browser posts it with an antiforgery token, and the response
+    sets the panel's HttpOnly cookie. The password is sent once to the API and never stored, logged or rendered back.
+*@
+<PageTitle>Sign in · ApexPost Admin</PageTitle>
+
+<div class="card shadow-sm login-card">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">ApexPost Admin</h1>
+        <p class="text-muted mb-4">Sign in with your staff account. Administrators can change shipments; auditors can read them.</p>
+
+        @if (Reason == "expired")
+        {
+            <div class="alert alert-warning" role="status" data-testid="session-expired">Your session has expired. Sign in again to continue.</div>
+        }
+        else if (Reason == "signed-out")
+        {
+            <div class="alert alert-info" role="status">You have signed out.</div>
+        }
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-danger" role="alert" data-testid="sign-in-error">@_error</div>
+        }
+
+        <EditForm Model="Input" FormName="login" OnValidSubmit="SignInAsync" method="post" Enhance="false">
+            <DataAnnotationsValidator />
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <InputText id="email" type="email" class="form-control" @bind-Value="Input.Email" autocomplete="username" />
+                <ValidationMessage For="() => Input.Email" />
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="password">Password</label>
+                <InputText id="password" type="password" class="form-control" @bind-Value="Input.Password" autocomplete="current-password" />
+                <ValidationMessage For="() => Input.Password" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // Filled from the posted form; created in OnInitializedAsync for a GET. The input names ("Input.Email") must
+    // match this property's name, or the post binds nothing.
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "ReturnUrl")]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "reason")]
+    private string? Reason { get; set; }
+
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new LoginInput();
+        if (!HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            return;
+        }
+
+        if (Reason == "expired" && HttpContext.User.Identity?.IsAuthenticated == true)
+        {
+            // The API refused the token: forget it, so the next sign-in starts clean.
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        }
+        else if (AdminSession.IsActive(HttpContext.User, Clock.GetUtcNow()))
+        {
+            Navigation.NavigateTo(ReturnUrls.Safe(ReturnUrl));
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        var result = await SignIn.SignInAsync(Input.Email!, Input.Password!, HttpContext.RequestAborted);
+
+        // The password is never written back into the page.
+        Input.Password = null;
+        if (!result.Succeeded)
+        {
+            _error = result.Problem.Kind switch
+            {
+                // 401: wrong email or password. 403: a staff account without admin panel access. The API's text says which.
+                ApiProblemKind.SessionExpired or ApiProblemKind.Forbidden => result.Problem.Detail ?? result.Problem.Headline,
+                ApiProblemKind.Validation => "Enter a valid email address and your password.",
+                ApiProblemKind.TooManyRequests => "Too many sign-in attempts. Wait a minute and try again.",
+                _ => result.Problem.Headline,
+            };
+            return;
+        }
+
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, result.Value!, AdminSignIn.CookieProperties(result.Value!));
+        Navigation.NavigateTo(ReturnUrls.Safe(ReturnUrl));
+    }
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Enter your email address.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Enter your password.")]
+        public string? Password { get; set; }
+    }
+}

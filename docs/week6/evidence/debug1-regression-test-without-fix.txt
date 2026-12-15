@@ -1,0 +1,3 @@
+[xUnit.net 00:00:02.76]     ApexPost.IntegrationTests.Api.ContractTests.ServedDocument_AnyCheckoutLineEndings_HasNoCarriageReturns(version: "v2") [FAIL]
+[xUnit.net 00:00:04.38]     ApexPost.IntegrationTests.Api.ContractTests.ServedDocument_ComparedWithContractsFolder_MatchesCommittedContract(version: "v2") [FAIL]
+Failed!  - Failed:     2, Passed:     8, Skipped:     0, Total:    10, Duration: 3 s - ApexPost.IntegrationTests.dll (net10.0)

@@ -14,11 +14,15 @@ public sealed class RateLimitOptions
 
     /// <summary>Requests per minute to the partner route. Tracking numbers are sequential, so a key must not be able to walk through them.</summary>
     public int PartnerPerMinute { get; set; } = 30;
+
+    /// <summary>Staff sign-in attempts per minute (Week 6). Low, so a password cannot be guessed quickly.</summary>
+    public int SignInPerMinute { get; set; } = 10;
 }
 
 internal static class RateLimiting
 {
     public const string PartnerPolicy = "partner";
+    public const string SignInPolicy = "sign-in";
 
     public static IServiceCollection AddApexPostRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
@@ -32,6 +36,10 @@ internal static class RateLimiting
             // are throttled too.
             options.AddPolicy(PartnerPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("partner:" + Caller(context), _ => Window(limits.PartnerPerMinute)));
+
+            // Sign-in has its own, much lower limit, checked before the password is, so guessing is slow.
+            options.AddPolicy(SignInPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("sign-in:" + Caller(context), _ => Window(limits.SignInPerMinute)));
 
             options.OnRejected = async (context, cancellationToken) =>
             {

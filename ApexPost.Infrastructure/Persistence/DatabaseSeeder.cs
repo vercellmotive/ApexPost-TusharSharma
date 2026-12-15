@@ -70,75 +70,119 @@ public sealed class DatabaseSeeder(ApexPostDbContext db)
         var paymentMethods = new[] { "Cash", "Card", "EFTPOS" };
         var levels = Enum.GetValues<ServiceLevel>();
 
+        // Week 6 (A1): the loop body was one method with a cognitive complexity of 30 (S3776). Each kind of line is now
+        // its own method. The random calls happen in exactly the same order, so the history is unchanged:
+        // BuildHistory_FixedInputs_GivesTheSameHistoryAsBeforeTheRefactor pins it.
         while (history.Count < MinimumHistoricalTransactions + 20)
         {
             var branch = branches[random.Next(branches.Count)];
             var clerks = staff.Where(person => person.HomeBranchCode == branch.Id && person.Role == StaffRole.CounterClerk).ToList();
             var occurredAt = now.AddDays(-random.Next(1, 90)).AddMinutes(-random.Next(0, 480));
-            var lines = new List<TransactionLineItem>();
-            foreach (var _ in Enumerable.Range(0, random.Next(1, 4)))
-            {
-                var product = products[random.Next(products.Count)];
-                var existing = lines.FindIndex(line => line.ProductSku == product.Id);
-                if (existing < 0)
-                {
-                    lines.Add(new TransactionLineItem(Guid.NewGuid(), product.Name, LineItemType.RetailProduct, random.Next(1, 4), product.UnitPrice, product.TaxCategory, product.Id));
-                }
-            }
-
+            var lines = RetailLines(random, products);
             if (random.Next(3) == 0)
             {
-                var level = levels[random.Next(levels.Length)];
-                lines.Add(new TransactionLineItem(
-                    Guid.NewGuid(),
-                    $"Shipping: {level}",
-                    LineItemType.ParcelShipping,
-                    1,
-                    new Money(12.50m + random.Next(0, 15)),
-                    TaxCategory.Exempt,
-                    Shipping: new ShippingDetails(true, Weight.FromKilograms(1m + random.Next(0, 1)), new Dimensions(30, 20, 10), $"Zone {random.Next(1, 11)}", level)));
+                lines.Add(ShippingLine(random, levels));
             }
 
             if (random.Next(5) == 0)
             {
-                var amount = new Money(random.Next(0, 4) == 0 ? 1500m : 50m + random.Next(0, 400));
-                var fee = new Money(10m);
-                lines.Add(new TransactionLineItem(Guid.NewGuid(), "Money order", LineItemType.MoneyOrder, 1, amount + fee, TaxCategory.Exempt, MoneyOrder: new MoneyOrderDetails(amount, "Demo Sender", "Demo Recipient", fee)));
-                if (amount.Amount > 1000m)
-                {
-                    lines.Add(new TransactionLineItem(
-                        Guid.NewGuid(),
-                        "Identity verification",
-                        LineItemType.IdentityVerification,
-                        1,
-                        Money.Zero,
-                        TaxCategory.Exempt,
-                        IdVerification: IdVerificationDetails.FromDocumentNumber(DocumentType.Passport, $"DEMO{random.Next(100000, 999999)}", true)));
-                }
+                lines.AddRange(MoneyOrderLines(random));
             }
 
             var isReversed = random.Next(20) == 0;
             var managers = staff.Where(person => person.HomeBranchCode == branch.Id && person.Role == StaffRole.BranchManager).ToList();
-            var status = isReversed && managers.Count > 0
-                ? (random.Next(2) == 0 ? TransactionStatus.Voided : TransactionStatus.Refunded)
-                : TransactionStatus.Paid;
-            history.Add(Transaction.Rehydrate(
-                Guid.NewGuid(),
-                branch.Id,
-                branch.CounterTerminals[random.Next(branch.CounterTerminals.Count)],
-                clerks.Count > 0 ? clerks[random.Next(clerks.Count)].Id : staff.First(person => person.HomeBranchCode == branch.Id).Id,
-                status,
-                lines,
-                paymentMethods[random.Next(paymentMethods.Length)],
-                occurredAt,
-                branch.LocalDate(occurredAt),
-                status == TransactionStatus.Paid ? null : "Demo reversal",
-                status == TransactionStatus.Paid ? null : managers[0].Id,
-                status != TransactionStatus.Paid));
+            var status = isReversed && managers.Count > 0 ? ReversalStatus(random) : TransactionStatus.Paid;
+            var counter = branch.CounterTerminals[random.Next(branch.CounterTerminals.Count)];
+            var clerk = clerks.Count > 0 ? clerks[random.Next(clerks.Count)].Id : staff.First(person => person.HomeBranchCode == branch.Id).Id;
+            var paymentMethod = paymentMethods[random.Next(paymentMethods.Length)];
+            history.Add(HistoricalSale(branch, counter, clerk, status, lines, paymentMethod, occurredAt, managers));
         }
 
         return history;
     }
+
+    private static Transaction HistoricalSale(
+        Branch branch,
+        string counter,
+        string clerk,
+        TransactionStatus status,
+        List<TransactionLineItem> lines,
+        string paymentMethod,
+        DateTimeOffset occurredAt,
+        List<Staff> managers)
+    {
+        var reversed = status != TransactionStatus.Paid;
+        return Transaction.Rehydrate(
+            Guid.NewGuid(),
+            branch.Id,
+            counter,
+            clerk,
+            status,
+            lines,
+            paymentMethod,
+            occurredAt,
+            branch.LocalDate(occurredAt),
+            reversed ? "Demo reversal" : null,
+            reversed ? managers[0].Id : null,
+            reversed);
+    }
+
+    // One to three retail products, without repeating a product.
+    private static List<TransactionLineItem> RetailLines(Random random, IReadOnlyList<Product> products)
+    {
+        var lines = new List<TransactionLineItem>();
+        foreach (var _ in Enumerable.Range(0, random.Next(1, 4)))
+        {
+            var product = products[random.Next(products.Count)];
+            if (lines.TrueForAll(line => line.ProductSku != product.Id))
+            {
+                lines.Add(new TransactionLineItem(Guid.NewGuid(), product.Name, LineItemType.RetailProduct, random.Next(1, 4), product.UnitPrice, product.TaxCategory, product.Id));
+            }
+        }
+
+        return lines;
+    }
+
+    private static TransactionLineItem ShippingLine(Random random, ServiceLevel[] levels)
+    {
+        var level = levels[random.Next(levels.Length)];
+        return new TransactionLineItem(
+            Guid.NewGuid(),
+            $"Shipping: {level}",
+            LineItemType.ParcelShipping,
+            1,
+            new Money(12.50m + random.Next(0, 15)),
+            TaxCategory.Exempt,
+            Shipping: new ShippingDetails(true, Weight.FromKilograms(1m + random.Next(0, 1)), new Dimensions(30, 20, 10), $"Zone {random.Next(1, 11)}", level));
+    }
+
+    // A money order, and the identity check a high-value one needs.
+    private static IEnumerable<TransactionLineItem> MoneyOrderLines(Random random)
+    {
+        var amount = new Money(random.Next(0, 4) == 0 ? 1500m : 50m + random.Next(0, 400));
+        var fee = new Money(10m);
+        var lines = new List<TransactionLineItem>
+        {
+            new(Guid.NewGuid(), "Money order", LineItemType.MoneyOrder, 1, amount + fee, TaxCategory.Exempt, MoneyOrder: new MoneyOrderDetails(amount, "Demo Sender", "Demo Recipient", fee)),
+        };
+        if (amount.Amount > 1000m)
+        {
+            lines.Add(new TransactionLineItem(
+                Guid.NewGuid(),
+                "Identity verification",
+                LineItemType.IdentityVerification,
+                1,
+                Money.Zero,
+                TaxCategory.Exempt,
+                IdVerification: IdVerificationDetails.FromDocumentNumber(DocumentType.Passport, $"DEMO{random.Next(100000, 999999)}", true)));
+        }
+
+        return lines;
+    }
+
+    // Was a nested ternary (S3358). Called only for a reversed sale at a branch with a manager, as before.
+    private static TransactionStatus ReversalStatus(Random random) =>
+        random.Next(2) == 0 ? TransactionStatus.Voided : TransactionStatus.Refunded;
 
     private static async Task<List<T>> ReadAsync<T>(string fileName, CancellationToken ct)
     {

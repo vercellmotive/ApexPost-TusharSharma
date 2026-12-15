@@ -1,0 +1,84 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Policy = AdminPolicies.CanEdit)]
+@inherits ApiPageBase
+
+<PageTitle>Edit @Normalised · ApexPost Admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="shipments">Shipments</a></li>
+        <li class="breadcrumb-item"><a href="@($"shipments/{Normalised}")" class="font-monospace">@Normalised</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Edit <span class="font-monospace">@Normalised</span></h1>
+
+<ProblemAlert Problem="Problem" />
+
+@if (_form is not null)
+{
+    @if (_status is ShipmentStatus.Delivered or ShipmentStatus.Failed)
+    {
+        <div class="alert alert-secondary">This shipment is @Display.Status(_status.Value). Its details can no longer change, and the API will answer 409 Conflict.</div>
+    }
+
+    <EditForm Model="_form" OnValidSubmit="SaveAsync" FormName="edit-shipment" class="card card-body">
+        <DataAnnotationsValidator />
+        <ApiValidationErrors Problem="Problem" />
+        <ValidationSummary class="text-danger small" />
+        <ShipmentFields Model="_form" IdentityReadOnly="true" Disabled="_saving" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Saving…" : "Save changes")</button>
+            <a class="btn btn-link" href="@($"shipments/{Normalised}")">Cancel</a>
+        </div>
+    </EditForm>
+}
+else if (Problem is null)
+{
+    <Loading />
+}
+
+@code {
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The shipment as loaded, kept from the prerender to the interactive render. DEBUGGING-LOG investigation 2: without
+    /// it, every visit read the shipment twice, once for the prerender and once when the circuit started.
+    /// </summary>
+    [PersistentState]
+    public ShipmentResponse? Loaded { get; set; }
+
+    private ShipmentForm? _form;
+    private ShipmentStatus? _status;
+    private bool _saving;
+
+    private string Normalised => TrackingNumber.Trim().ToUpperInvariant();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Loaded?.TrackingNumber != Normalised)
+        {
+            var result = await Api.CallAsync("GetShipment", (client, ct) => client.GetShipmentAsync(Normalised, ct));
+            Loaded = Accept(result) ? result.Value : null;
+        }
+
+        if (Loaded is not null && _form is null)
+        {
+            _form = ShipmentForm.From(Loaded);
+            _status = Loaded.Status;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        var result = await Api.CallAsync("UpdateShipment", (client, ct) => client.UpdateShipmentAsync(Normalised, _form!.ToUpdateRequest(), ct));
+        _saving = false;
+        if (Accept(result))
+        {
+            Navigation.NavigateTo($"shipments/{Normalised}?updated=true");
+        }
+    }
+}

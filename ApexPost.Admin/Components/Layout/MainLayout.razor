@@ -1,0 +1,42 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4 gap-3">
+            <AuthorizeView>
+                <Authorized>
+                    <span class="small text-body-secondary" data-testid="signed-in-as">
+                        Signed in as <strong>@context.User.Identity?.Name</strong>
+                        @foreach (var role in context.User.FindAll(System.Security.Claims.ClaimTypes.Role))
+                        {
+                            <span class="badge text-bg-dark ms-1">@role.Value</span>
+                        }
+                    </span>
+                    @if (AdminSession.ExpiresAt(context.User) is { } expires)
+                    {
+                        <span class="small text-body-secondary d-none d-md-inline" title="Your access token expires then. Sign in again after it.">Session ends @Display.Time(expires)</span>
+                    }
+                    <form method="post" action="logout" data-enhance="false">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="reason" value="signed-out" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Sign out</button>
+                    </form>
+                </Authorized>
+            </AuthorizeView>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

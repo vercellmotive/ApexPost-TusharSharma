@@ -46,7 +46,10 @@ public sealed class ShipmentScansController(IShipmentService shipments) : Contro
     }
 
     /// <summary>Get scan history.</summary>
-    /// <remarks>Gets the scan history of a shipment, oldest first.</remarks>
+    /// <remarks>
+    /// Gets the scan history of a shipment, oldest first. The notes and the signature name of a scan are returned only
+    /// to Admin staff and to the courier who recorded the scan; for everyone else they are null.
+    /// </remarks>
     /// <param name="trackingNumber">The tracking number, such as APX-10000001.</param>
     [EndpointSummary("Get scan history")]
     [HttpGet(Name = "ListScans")]
@@ -55,6 +58,8 @@ public sealed class ShipmentScansController(IShipmentService shipments) : Contro
     public async Task<ActionResult<IReadOnlyList<ScanResponse>>> List(string trackingNumber, CancellationToken ct)
     {
         var result = await shipments.GetScansAsync(trackingNumber, ct);
-        return result.Succeeded ? Ok(result.Value.Select(scan => scan.ToResponse()).ToList()) : this.ToProblem(result.Error);
+        return result.Succeeded
+            ? Ok(result.Value.Select(scan => ScanPrivacy.ForCaller(scan.ToResponse(), User)).ToList())
+            : this.ToProblem(result.Error);
     }
 }

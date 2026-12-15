@@ -1,6 +1,7 @@
 using ApexPost.Courier.Core.Auth;
 using ApexPost.Courier.Core.Sync;
 using ApexPost.Courier.Core.ViewModels;
+using ApexPost.Courier.Offline.Storage;
 
 namespace ApexPost.Courier.Services;
 
@@ -33,6 +34,29 @@ public sealed class SecureStorageTokenStore : ITokenStore
     {
         SecureStorage.Default.Remove(Key);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// SEC-03 (Week 6): the key that encrypts the signature name and notes of each offline scan. It is generated on the
+/// device the first time and kept in SecureStorage, next to the access token and never in the database folder,
+/// Preferences or a log. Android backup is off (SECURITY.md), so the key and the database never leave the device.
+/// </summary>
+public static class SecureStorageFieldKey
+{
+    private const string Key = "apexpost.offline_field_key";
+
+    public static async Task<byte[]> LoadOrCreateAsync()
+    {
+        var stored = await SecureStorage.Default.GetAsync(Key);
+        if (stored is not null)
+        {
+            return Convert.FromBase64String(stored);
+        }
+
+        var key = AesGcmFieldProtector.NewKey();
+        await SecureStorage.Default.SetAsync(Key, Convert.ToBase64String(key));
+        return key;
     }
 }
 

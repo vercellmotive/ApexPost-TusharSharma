@@ -373,3 +373,16 @@ listener.log
 
 # Reqnroll generates the code-behind of each feature file at build time.
 *.feature.cs
+
+# Week 6: never commit logs, memory dumps, traces or environment files. Dumps hold memory contents, secrets included;
+# commit command output and screenshots only (DEBUGGING-LOG.md, OBSERVABILITY.md).
+logs/
+*.dmp
+*.dump
+dump_*
+*.gcdump
+*.nettrace
+*.etl
+*.diagsession
+.env
+.env.*
