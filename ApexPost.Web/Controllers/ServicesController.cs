@@ -49,7 +49,7 @@ public sealed class ServicesController : Controller, IRepopulatesForm
             [],
             [new MoneyOrderRequest(model.Amount, model.Sender, model.Recipient)],
             model.IncludeIdentityVerification,
-            model.DocumentType,
+            model.DocumentType.GetValueOrDefault(),
             model.DocumentNumber,
             model.PaymentMethod);
         var outcome = await CheckoutOrRedisplayAsync(request, model, ct);
@@ -76,8 +76,14 @@ public sealed class ServicesController : Controller, IRepopulatesForm
     [AuditedAction("IdentityVerification")]
     public async Task<IActionResult> IdentityVerification(IdentityVerificationFormViewModel model, CancellationToken ct)
     {
+        // ValidationActionFilter has already refused a form without a document type; the pattern keeps the compiler sure of it.
+        if (model.DocumentType is not { } documentType)
+        {
+            return BadRequest();
+        }
+
         HttpContext.AddAuditDetail("counterId", model.CounterId);
-        HttpContext.AddAuditDetail("documentType", model.DocumentType.ToString());
+        HttpContext.AddAuditDetail("documentType", documentType.ToString());
 
         // A standalone check has no charge, so the basket is settled as a zero-value cash transaction.
         var request = new CounterCheckoutRequest(
@@ -86,7 +92,7 @@ public sealed class ServicesController : Controller, IRepopulatesForm
             [],
             [],
             IncludeIdentityVerification: true,
-            model.DocumentType,
+            documentType,
             model.DocumentNumber,
             "Cash");
         var outcome = await CheckoutOrRedisplayAsync(request, model, ct);
