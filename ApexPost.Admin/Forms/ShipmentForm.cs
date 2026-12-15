@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using ApexPost.Client;
 
 namespace ApexPost.Admin.Forms;
@@ -77,8 +78,33 @@ public sealed class ShipmentForm
 }
 
 /// <summary>How dates, statuses and scan types look in the panel.</summary>
-public static class Display
+public static partial class Display
 {
+    /// <summary>
+    /// The API's rule (ApexPost.Tracking, <c>Shipment.CanBeDeleted</c>): only a shipment still in Created status can be
+    /// deleted. The panel offers Delete only then. The API stays the authority: if a courier moves the shipment while the
+    /// page is open, the API answers 409 and the page shows why.
+    /// </summary>
+    public static bool CanDelete(ShipmentStatus status) => status == ShipmentStatus.Created;
+
+    /// <summary>Delivered and Failed are final: the API refuses any change to the details with 409.</summary>
+    public static bool IsClosed(ShipmentStatus status) => status is ShipmentStatus.Delivered or ShipmentStatus.Failed;
+
+    /// <summary>
+    /// API messages name statuses by their enum values ("is InTransit"), which suits API clients. In the panel the
+    /// multi-word ones read as words ("is in transit"). The text stays plain text: Blazor still encodes it.
+    /// </summary>
+    public static string? InWords(string? apiText) =>
+        string.IsNullOrEmpty(apiText) ? apiText : StatusNames().Replace(apiText, match => match.Value switch
+        {
+            nameof(ShipmentStatus.PickedUp) => "picked up",
+            nameof(ShipmentStatus.InTransit) => "in transit",
+            _ => "out for delivery",
+        });
+
+    [GeneratedRegex(@"\b(PickedUp|InTransit|OutForDelivery)\b", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
+    private static partial Regex StatusNames();
+
     public static string Time(DateTimeOffset value) => value.ToUniversalTime().ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.InvariantCulture);
 
     public static string Status(ShipmentStatus status) => status switch

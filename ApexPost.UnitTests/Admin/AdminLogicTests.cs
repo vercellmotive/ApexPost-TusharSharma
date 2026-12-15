@@ -332,6 +332,58 @@ public sealed class AdminLogicTests
         Assert.Equal(css, style);
     }
 
+    [Theory]
+    [InlineData("Shipment APX-10000011 is InTransit. Only a shipment in Created status can be deleted.", "Shipment APX-10000011 is in transit. Only a shipment in Created status can be deleted.")]
+    [InlineData("Shipment APX-10000012 is PickedUp and cannot move to OutForDelivery.", "Shipment APX-10000012 is picked up and cannot move to out for delivery.")]
+    [InlineData("Shipment APX-10000005 is Delivered, so its details can no longer change.", "Shipment APX-10000005 is Delivered, so its details can no longer change.")]
+    [InlineData("InTransitX and XInTransit are not status names.", "InTransitX and XInTransit are not status names.")]
+    [InlineData("", "")]
+    [InlineData(null, null)]
+    public void InWords_ApiMessage_SpellsOutMultiWordStatuses(string? apiText, string? expected)
+    {
+        // Act
+        var text = Display.InWords(apiText);
+
+        // Assert
+        Assert.Equal(expected, text);
+    }
+
+    [Theory]
+    [InlineData(ShipmentStatus.Created, true, false)]
+    [InlineData(ShipmentStatus.PickedUp, false, false)]
+    [InlineData(ShipmentStatus.OutForDelivery, false, false)]
+    [InlineData(ShipmentStatus.Delivered, false, true)]
+    [InlineData(ShipmentStatus.Failed, false, true)]
+    public void CanDeleteAndIsClosed_Status_MatchTheApisRules(ShipmentStatus status, bool canDelete, bool closed)
+    {
+        // Act
+        var deletable = Display.CanDelete(status);
+        var isClosed = Display.IsClosed(status);
+
+        // Assert
+        Assert.Equal(canDelete, deletable);
+        Assert.Equal(closed, isClosed);
+    }
+
+    /// <summary>The panel's copy of the rules must not drift from the API's domain: checked for every status.</summary>
+    [Fact]
+    public void IsClosedAndCanDelete_EveryStatus_AgreeWithTheTrackingDomain()
+    {
+        // Arrange
+        var statuses = Enum.GetValues<ApexPost.Tracking.Domain.ShipmentStatus>();
+
+        // Act
+        var mismatches = statuses.Where(status =>
+        {
+            var panel = Enum.Parse<ShipmentStatus>(status.ToString());
+            var shipment = ApexPost.Testing.Tracking.Make.ShipmentIn(status);
+            return Display.IsClosed(panel) != shipment.IsClosed || Display.CanDelete(panel) != shipment.CanBeDeleted;
+        }).ToList();
+
+        // Assert
+        Assert.Empty(mismatches);
+    }
+
     /// <summary>
     /// DEBUGGING-LOG investigation 2: a prerendered page that loads API data must keep it for the interactive render,
     /// or every visit reads the API twice (the edit page did). The API log count is the evidence; this guards the pattern.

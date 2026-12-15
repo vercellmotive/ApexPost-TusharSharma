@@ -146,25 +146,55 @@ public sealed class AdminComponentTests : BunitContext
         Assert.Empty(api.Requests);
     }
 
+    /// <summary>
+    /// The page offers Delete only for a Created shipment, so a 409 comes from a race: a courier picked the shipment up
+    /// while the page was open. The page shows the API's reason in words and reads the shipment again.
+    /// </summary>
     [Fact]
-    public void ShipmentDetails_DeleteRefusedWith409_ShowsTheApisReasonAndStays()
+    public void ShipmentDetails_PickedUpWhileThePageWasOpen_ShowsTheReasonAndStopsOfferingDelete()
     {
         // Arrange
         var api = this.UseAdminServices();
-        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000011", HttpStatusCode.OK, StubApi.Shipment("APX-10000011", "InTransit"));
+        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000011", HttpStatusCode.OK, StubApi.Shipment("APX-10000011", "Created"));
         api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000011/scans", HttpStatusCode.OK, Array.Empty<object>());
         api.Respond(HttpMethod.Delete, $"{Shipments}/APX-10000011", HttpStatusCode.Conflict,
             StubApi.Problem(409, "Shipment cannot be deleted", "Shipment APX-10000011 is InTransit. Only a shipment in Created status can be deleted."));
         var page = Render<ShipmentDetails>(parameters => parameters.Add(component => component.TrackingNumber, "APX-10000011"));
         page.WaitForElement("h1");
         page.FindAll("button").Single(button => button.TextContent == "Delete").Click();
+        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000011", HttpStatusCode.OK, StubApi.Shipment("APX-10000011", "InTransit"));
 
         // Act
         page.Find("[data-testid=confirm]").Click();
 
         // Assert
-        page.WaitForAssertion(() => Assert.Contains("Only a shipment in Created status can be deleted.", page.Find("[data-testid=problem]").TextContent, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.Contains("Shipment APX-10000011 is in transit. Only a shipment in Created status can be deleted.",
+            page.Find("[data-testid=problem]").TextContent, StringComparison.Ordinal));
+        Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent == "Delete");
+        Assert.Equal(2, api.Requests.Count(request => request.Method == HttpMethod.Get && request.Path.EndsWith("/APX-10000011", StringComparison.Ordinal)));
         Assert.EndsWith("/", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("PickedUp", true)]
+    [InlineData("InTransit", true)]
+    [InlineData("Delivered", false)]
+    [InlineData("Failed", false)]
+    public void ShipmentDetails_ShipmentPastCreated_OffersNoDeleteAndSaysWhy(string status, bool canEdit)
+    {
+        // Arrange
+        var api = this.UseAdminServices();
+        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000012", HttpStatusCode.OK, StubApi.Shipment("APX-10000012", status));
+        api.Respond(HttpMethod.Get, $"{Shipments}/APX-10000012/scans", HttpStatusCode.OK, Array.Empty<object>());
+
+        // Act
+        var page = Render<ShipmentDetails>(parameters => parameters.Add(component => component.TrackingNumber, "APX-10000012"));
+
+        // Assert
+        page.WaitForElement("h1");
+        Assert.DoesNotContain(page.FindAll("button"), button => button.TextContent == "Delete");
+        Assert.Contains("only a shipment in Created status can be deleted", page.Find("[data-testid=delete-unavailable]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(canEdit, page.FindAll("a[href$='/edit']").Count == 1);
     }
 
     [Fact]

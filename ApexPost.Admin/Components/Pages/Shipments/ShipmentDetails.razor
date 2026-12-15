@@ -15,9 +15,21 @@
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0"><span class="font-monospace">@shipment.TrackingNumber</span> <StatusBadge Status="shipment.Status" /></h1>
         <AuthorizeView Policy="@AdminPolicies.CanEdit">
-            <div class="d-flex gap-2">
-                <a class="btn btn-outline-primary" href="@($"shipments/{shipment.TrackingNumber}/edit")">Edit details</a>
-                <button type="button" class="btn btn-outline-danger" @onclick="() => _confirmDelete = true">Delete</button>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                @if (!Display.IsClosed(shipment.Status))
+                {
+                    <a class="btn btn-outline-primary" href="@($"shipments/{shipment.TrackingNumber}/edit")">Edit details</a>
+                }
+                @if (Display.CanDelete(shipment.Status))
+                {
+                    <button type="button" class="btn btn-outline-danger" @onclick="() => _confirmDelete = true">Delete</button>
+                }
+                else
+                {
+                    <span class="small text-muted" data-testid="delete-unavailable">
+                        @(Display.IsClosed(shipment.Status) ? "Closed: details can no longer change, and" : "Picked up:") only a shipment in Created status can be deleted.
+                    </span>
+                }
             </div>
         </AuthorizeView>
     </div>
@@ -173,6 +185,11 @@ else
             return;
         }
 
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
         using var activity = AdminApi.Source.StartActivity("Admin ShipmentDetails");
         var shipment = await Api.CallAsync("GetShipment", (client, ct) => client.GetShipmentAsync(Normalised, ct));
         if (!Accept(shipment))
@@ -200,6 +217,15 @@ else
         if (Accept(result))
         {
             Navigation.NavigateTo($"shipments?deleted={Uri.EscapeDataString(Normalised)}");
+            return;
+        }
+
+        // 409: the shipment changed since the page was loaded (a courier picked it up). Read it again so the page shows
+        // its real status and no longer offers Delete, and keep the API's reason on screen.
+        if (Problem is { Kind: ApiProblemKind.Conflict } conflict)
+        {
+            await LoadAsync();
+            Problem ??= conflict;
         }
     }
 
