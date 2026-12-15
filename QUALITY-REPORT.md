@@ -7,12 +7,13 @@
 | SonarQube Community 26.11 in Docker (`week6-sonarqube`, `http://localhost:9000`) | Running |
 | Analysis scripts (`tools/week6/sonar.sh`: quality gate, Week 5 baseline, Week 6 after, vulnerable demo, report) | Written |
 | Coverage from the Week 5 suite in OpenCover format | Done: section 4 |
-| SonarQube's C# rules run on the code (SonarAnalyzer.CSharp 10.38, the analyzer SonarQube uses) | Done: sections 5 and 6 |
+| SonarQube's C# rules run on the code (SonarAnalyzer.CSharp 10.38, the analyzer SonarQube uses), on the Week 5 baseline, before the fixes and after, with the same scope each time | Done: `tools/week6/sonar-local.sh`, sections 2, 5 and 7 |
 | Fixes: three cognitive complexity refactors, code smells, hotspots | Done: section 6 |
-| **Server analysis: baseline and after dashboards, gate result, debt ratio, screenshots** | **Pending.** The analysis needs a SonarQube user token, which only the server's admin can create. The token is saved with `tools/week6/save-sonar-token.ps1`; then the five commands in section 7 fill in the tables marked "pending" below |
+| **Server analysis: dashboards, gate result, duplications, debt ratio, screenshots** | **Not run for this submission.** The owner decided on 15 Dec 2026 not to create a SonarQube user token, which the server needs for an analysis. The server and the scripts are ready (section 7); the numbers below come from the same C# rules run locally |
 
-Nothing in this report is estimated: every number comes from a tool's output committed under `docs/week6/`. The
-SonarQube server numbers are left blank until that analysis has run.
+Nothing in this report is estimated: every number comes from a tool's output committed under `docs/week6/`. Measures that
+only the SonarQube server computes (quality gate status, duplications, technical debt and debt ratio) are marked "not
+measured" instead of being guessed.
 
 ## 1. Set-up
 
@@ -38,12 +39,12 @@ as a warning.
 
 | Measure | Week 5 baseline |
 |---|---|
-| Quality gate | pending server analysis |
-| Bugs / vulnerabilities / security hotspots / code smells | pending server analysis |
+| Issues found by SonarQube's C# rules (`sonar-local.sh`, `docs/week6/sonar/sonaranalyzer-week5-baseline.txt`) | **100 in application code, 27 in test code** |
+| Of which: cognitive complexity above 15 (S3776, Critical in "Sonar way") | **3** in application code (`DatabaseSeeder.BuildHistory` 30, `ScanSyncService.RunAsync` 24, `TransactionService.CheckoutAsync` 19) |
+| Of which: security hotspot rules | S2245 (pseudo-random numbers) 1, S6444 (regular expression without a timeout) 1 |
 | Line coverage | **78.1%** (`docs/week5/coverage/Summary.txt`, the same coverlet collector) |
 | Branch coverage | **67.6%** |
-| Duplications | pending server analysis |
-| Technical debt and debt ratio | pending server analysis |
+| Quality gate status, duplications, technical debt and debt ratio | not measured: these come only from the SonarQube server (Status) |
 | Tests | 655 passed, 36 skipped (SQL Server tests need `APEXPOST_TEST_SQLSERVER`); but see SEC-01: `master` no longer restores |
 
 ## 3. Quality gate: "ApexPost Week 6"
@@ -71,7 +72,7 @@ From `docs/week6/coverage/Summary.txt` (coverlet OpenCover, ReportGenerator, the
 |---|---|---|
 | Line coverage | 78.1% | **80.0%** (8 505 of 10 623 lines) |
 | Branch coverage | 67.6% | **69.8%** (2 532 of 3 625) |
-| Tests | 655 passed, 36 skipped | **803 passed, 36 skipped**, three full runs in a row |
+| Tests | 655 passed, 36 skipped | **820 passed, 36 skipped** on 15 Dec 2026 (`docs/week6/evidence/test-run-week6.txt`); 803 passed in three full runs in a row on 14 Dec, before the B3 follow-up tests |
 
 New code, which the gate's 70% condition applies to:
 
@@ -84,9 +85,21 @@ New code, which the gate's 70% condition applies to:
 
 ## 5. What SonarQube's rules found
 
-SonarAnalyzer.CSharp is the package of rules SonarQube runs for C#. It was run on the Week 6 branch before the A1 fixes,
-with S3776 (cognitive complexity) and S1541 (cyclomatic complexity) switched on, because the package leaves them off by
-default while SonarQube's "Sonar way" profile has S3776 on. Results: `docs/week6/sonar/sonaranalyzer-before-a1-fixes.txt`.
+SonarAnalyzer.CSharp is the package of rules SonarQube runs for C#. `tools/week6/sonar-local.sh <commit> <name>` checks a
+commit out in a temporary worktree, adds the analyzer there only, and builds every project in `ApexPost.slnx` with S3776
+(cognitive complexity) and S1541 (cyclomatic complexity) switched on, because the package leaves them off by default while
+SonarQube's "Sonar way" profile has S3776 on. The scope, rules, SDK and analyzer version are the same for every commit, and
+application code and test code (`ApexPost.*Tests`, `ApexPost.Testing`, `ApexPost.Specs`) are counted separately, so the
+numbers can be compared. An earlier version of this report compared a run without test code to a run with it; those two
+files were replaced by these runs:
+
+```bash
+bash tools/week6/sonar-local.sh master week5-baseline
+bash tools/week6/sonar-local.sh 946b8d8~1 before-a1-fixes
+bash tools/week6/sonar-local.sh HEAD after-a1-fixes
+```
+
+Results: `docs/week6/sonar/sonaranalyzer-{week5-baseline,before-a1-fixes,after-a1-fixes}.txt`.
 
 Most frequent rules in application code: S6966 (await the async version; mostly `Console.WriteLine` in the demo console
 apps), S6967 (ModelState.IsValid in MVC actions), S6964 (value-type properties in posted models), S3928 (parameter name
@@ -104,7 +117,7 @@ in an argument exception), S3358 (nested ternary), S6667 (log the exception in a
 | `DatabaseSeeder.BuildHistory` (`ApexPost.Infrastructure/Persistence`) | 30 | below 15 | One method per kind of line (`RetailLines`, `ShippingLine`, `MoneyOrderLines`), `ReversalStatus` (was a nested ternary, S3358) and `HistoricalSale` | The history comes from a fixed random seed, so the order of random calls matters. `BuildHistory_FixedInputs_GivesTheSameHistoryAsBeforeTheRefactor` was written **first** and pins a SHA-256 of the generated history; it passes before and after |
 
 The rerun (`docs/week6/sonar/sonaranalyzer-after-a1-fixes.txt`) reports no S3776 in application code. The one left is in a
-test (`DocumentModelTests`), which SonarQube's test rules do not include.
+test (`DocumentModelTests`), which SonarQube's test rules do not include. It was there in the Week 5 baseline too.
 
 ### Code smells
 
@@ -125,14 +138,13 @@ test (`DocumentModelTests`), which SonarQube's test rules do not include.
 
 ### Critical and Blocker issues
 
-S3776 is the only Critical rule the analyzer reported in application code, and all three are fixed. Anything else the
-server reports as Critical or Blocker will be fixed or justified here after the server analysis.
+S3776 is the only Critical rule the analyzer reported in application code, and all three are fixed. The server was not run
+(Status), so this rests on the analyzer's rules, which are the rules the server applies to C#.
 
 ### Rules not fixed, and why
 
-No rule was switched off and no suppression attribute or `NOSONAR` comment was added. After the server analysis, the
-false positives below are marked "False positive" or "Accepted" in SonarQube with the same reasons, so the record is in
-both places.
+No rule was switched off and no suppression attribute or `NOSONAR` comment was added. If the server analysis is run later,
+the false positives below should be marked "False positive" or "Accepted" in SonarQube with the same reasons.
 
 | Rule | Where | Reason |
 |---|---|---|
@@ -146,7 +158,37 @@ both places.
 
 ## 7. After (Week 6)
 
-To finish this report:
+### Before and after, measured
+
+SonarQube's C# rules (SonarAnalyzer.CSharp 10.38) with the same scope, rules and SDK on each commit (section 5). "Before
+the fixes" is the Week 6 branch just before the A1 commit `946b8d8`: it already holds the new Week 6 code (admin panel,
+observability), so the issues those added are counted before they are fixed.
+
+| Measure | Week 5 baseline `0e8ef31` | Week 6 before the A1 fixes `b1d6594` | Week 6 after `34ef238` |
+|---|---|---|---|
+| Issues in application code | 100 | 111 | **94** |
+| Issues in test code | 27 | 29 | 29 |
+| S3776 cognitive complexity above 15 (Critical) | 3 | 3 | **0** |
+| S1541 cyclomatic complexity above 10 | 15 | 16 | 14 |
+| S3358 nested ternary | 2 | 4 | **1** |
+| S1118 static-only class without a protected constructor | 2 | 3 | **0** |
+| S1994 loop condition never tested | 1 | 1 | **0** |
+| S9422 use `System.Threading.Lock` | 1 | 1 | **0** |
+| S6966 synchronous call where an async one exists | 21 | 22 | 19 |
+| Security hotspots: S6444 regex without a timeout | 1 | 1 | **0** |
+| Security hotspots: S2245 pseudo-random numbers (reviewed safe, SEC-12) | 1 | 1 | 1 |
+| Security hotspots: S2068 password in code (test fake, false positive SEC-13) | 0 | 1 (test code) | 1 (test code) |
+| Line coverage (coverlet) | 78.1% | n/a | **80.0%** |
+| Branch coverage (coverlet) | 67.6% | n/a | **69.8%** |
+| Quality gate status, duplications, technical debt and debt ratio | not measured | not measured | not measured (server not run) |
+
+The 29 test-code issues are the same 27 as in Week 5 plus S2068 in the Week 6 test fake and S1118 on a test `Program`.
+S6667 rose from 2 to 4 with the admin panel's two deliberate catches (section 6, "Rules not fixed").
+
+### Running the server analysis later
+
+The server (`week6-sonarqube`, SonarQube Community 26.11) and the scripts are ready. With a user token from
+My Account > Security:
 
 ```bash
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\week6\save-sonar-token.ps1
@@ -168,17 +210,7 @@ bash tools/week6/sonar.sh after
 bash tools/week6/sonar.sh report
 ```
 
-| Measure | Week 5 baseline | Week 6 |
-|---|---|---|
-| Quality gate | pending | pending |
-| Bugs | pending | pending |
-| Vulnerabilities | pending | pending |
-| Security hotspots (reviewed) | pending | pending |
-| Code smells | pending | pending |
-| Coverage | 78.1% | 80.0% (coverlet); SonarQube's figure pending |
-| Duplications | pending | pending |
-| Technical debt / debt ratio | pending | pending |
-
-Screenshots to add in `docs/week6/sonar/`: `01-baseline-overview.png`, `02-quality-gate-definition.png`,
-`03-after-overview.png`, `04-after-new-code.png`, `05-hotspots-reviewed.png`, and `06-vuln-demo-hotspot.png` from
-`bash tools/week6/sonar.sh demo` (the S2077 hotspot on the deliberately vulnerable commit, SECURITY-FINDINGS.md section 4).
+`gate` creates the quality gate in section 3; `baseline` and `after` analyse `0e8ef31` and the current commit with coverage;
+`report` prints the gate status, bugs, vulnerabilities, hotspots, code smells, coverage, duplications and debt ratio of
+both. The dashboard screenshots (`docs/week6/sonar/01-baseline-overview.png` to `06-vuln-demo-hotspot.png`) can only be
+taken after that, so `docs/week6/sonar/` holds the analyzer output files instead.
