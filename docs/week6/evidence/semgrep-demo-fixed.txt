@@ -1,0 +1,3 @@
+# bash tools/week6/semgrep.sh f789ed5   (project rule apexpost-razor-raw-html)
+semgrep 1.188.0 on f789ed5
+exit code: 0
