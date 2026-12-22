@@ -601,16 +601,19 @@ Settings in the app shows the one in use. If Windows does not trust the developm
 
 ### 2. Run the app
 
-It needs the .NET MAUI workload for the .NET 10 SDK (see "Tools used" below for how it was built on the author's machine):
+It needs the .NET MAUI workload for the .NET 10 SDK, installed as an administrator:
 
 ```powershell
 dotnet workload install maui-android maui-windows
 ```
 
+If the computer also has MAUI projects for .NET 11, check them afterwards: on the author's machine the installation
+removed the MAUI packs that Visual Studio had installed for SDK 11.
+
 On Windows:
 
 ```powershell
-dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0 -t:Run
+dotnet run --project ApexPost.Branch -f net10.0-windows10.0.19041.0
 ```
 
 On a running Android emulator:
@@ -625,6 +628,8 @@ match the SDK: run the install command above again, as an administrator.
 
 Sign in with the **Administrator** account from "Demo staff accounts" to change shipments, or the **Auditor** account to
 see the API refuse a change (403). The API gives no token to the clerk and manager accounts, and the app shows its reason.
+The first sign-in after starting the API also wakes the database. If the app says it cannot reach the server, press
+**Retry**.
 
 **Without the API:** `App.xaml.cs` creates the data service in one line. Change it to
 `new InMemoryShipmentDataService()` for sample data; no page or ViewModel changes.
@@ -642,8 +647,8 @@ The assignment names .NET MAUI, the Android emulator and Windows. Everything els
 | Tool | Used for | In the repository? |
 |---|---|---|
 | Claude Code (model Claude Opus 5.6) | See "AI usage" below | Commits carry a `Co-Authored-By` trailer |
-| .NET SDK 11.0.101 | Building the app's `net10.0-android` and `net10.0-windows` targets. On this machine Visual Studio 18.12 had installed the MAUI packs for SDK 11 only. SDK 10.0.405, which `global.json` selects, knows the workload but does not have its packs, so it stops with `NETSDK1147` until `dotnet workload install` has been run. The app still targets .NET 10; the build was started from a folder outside the repository, so `global.json` did not apply | No |
-| .NET SDK 10.0.405 | The API and the test suite | `global.json` |
+| .NET SDK 11.0.101 | Building the app while it was written and for the screenshots, because Visual Studio 18.12 had installed the MAUI packs for this SDK only and SDK 10 stopped with `NETSDK1147`. The build was started from a folder outside the repository, so `global.json` did not apply. The app targets .NET 10 | No |
+| .NET SDK 10.0.405, with the `maui-android` and `maui-windows` workloads installed after the review (with `--skip-manifest-update`, which keeps the workload versions already there) | The API, the test suite and, since that install, the app: both platforms were built from a fresh clone with the commands above | `global.json` |
 | Android SDK: emulator 35.5.10 with a Pixel 7, Android 16 image; `adb`; `uiautomator` | Running the app, tapping through the flows and taking the Android screenshots | Screenshots only |
 | Windows PowerShell 5.1 with UI Automation and `PrintWindow` | Clicking through the flows on Windows and taking the screenshots of the app's own window | Screenshots only |
 | Node.js 24, Git Bash, curl | Small scripts: test data through the API, driving the emulator, reaching the sign-in limit | No |
@@ -674,6 +679,9 @@ at the student's request.
   Claude. Claude Code then fixed its findings on the branch `week7-8-review-fixes`: a dashboard card no longer keeps an old
   search, paging keeps the submitted search, a branch code can be typed, an error in any command becomes a message, the
   Android status bar follows the theme, columns follow the window's width, and the documents say what was missing or wrong.
+  With the student's approval it also installed the MAUI workload for the .NET 10 SDK and ran the commands above on a fresh
+  clone. That showed two more mistakes, now corrected: the command for Windows did not build the app, and the project did not
+  fix its MAUI version.
 - **What the student did:** gave the tool the brief, with the rule that every tool used must be declared; decided when the
   work was pushed; opened and merged pull request #34; had the merged work evaluated, and decided that its findings were
   to be fixed.

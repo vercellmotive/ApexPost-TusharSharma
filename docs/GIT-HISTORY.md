@@ -288,7 +288,7 @@ December 2026 (parents `7afe9a8` and `eecc5ac`).
 ## Weeks 7 and 8: fixes after the review (`week7-8-review-fixes`)
 
 The branch starts from `master` at `2df9479`, the merge of PR #34, and fixes the findings of a review of the merged work, one
-topic per commit. The commit that adds this section is not in the table.
+topic per commit. The last commit, which completes this section, is not in the table.
 
 | Commit | Date | Message |
 |---|---|---|
@@ -301,6 +301,8 @@ topic per commit. The commit that adds this section is not in the table.
 | `c7fee04` | 2026-12-22 | fix(branch): the Android status bar follows the theme, also above the open flyout |
 | `e4bea23` | 2026-12-22 | docs(week7-8): Android pictures with the themed status bar; narrow and wide windows and an unknown branch code |
 | `38ba93c` | 2026-12-22 | docs(branch): design document: the changes after the review, two corrections and the parts it did not mention |
+| `1dc918b` | 2026-12-22 | docs: AI usage note says what the student did; the merge of PR #34; how to run both apps at once; the SDK 10 cause |
+| `80c15cc` | 2026-12-22 | fix(branch): one MAUI version for every SDK; with the older one of SDK 10 the Sign in button could stay disabled |
 
 ## Early commit messages
 
