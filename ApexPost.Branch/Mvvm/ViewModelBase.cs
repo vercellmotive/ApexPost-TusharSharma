@@ -5,7 +5,8 @@ namespace ApexPost.Branch.Mvvm;
 
 /// <summary>
 /// What every screen's ViewModel shares: the busy flag, the message shown when a call fails, and a retry. A call to the
-/// data service always goes through <see cref="RunAsync"/>, so no screen can forget one of the three.
+/// data service always goes through <see cref="RunAsync"/>, so no screen can forget one of the three. Every command is
+/// made here too, so an error in any of them, also in one that only opens a page, becomes a message on the screen.
 /// </summary>
 public abstract class ViewModelBase : ObservableObject
 {
@@ -49,10 +50,15 @@ public abstract class ViewModelBase : ObservableObject
 
     protected AsyncRelayCommand BusyCommand(Func<object?, Task> execute, Func<object?, bool>? canExecute = null)
     {
-        var command = new AsyncRelayCommand(execute, parameter => !IsBusy && (canExecute?.Invoke(parameter) ?? true));
+        var command = new AsyncRelayCommand(execute, ShowFault, parameter => !IsBusy && (canExecute?.Invoke(parameter) ?? true));
         _commands.Add(command);
         return command;
     }
+
+    /// <summary>A command that opens another page. It works while the screen is loading, because it needs no answer.</summary>
+    protected AsyncRelayCommand NavigationCommand(Func<object?, Task> execute) => new(execute, ShowFault);
+
+    protected AsyncRelayCommand NavigationCommand(Func<Task> execute) => NavigationCommand(_ => execute());
 
     /// <summary>Asks every button of the screen to check again whether it may be pressed.</summary>
     protected void RefreshCommands()
@@ -92,9 +98,8 @@ public abstract class ViewModelBase : ObservableObject
         }
         catch (Exception exception)
         {
-            // A fault in the app itself. The person can carry on; the developer sees it in the debug output.
             Debug.WriteLine(exception);
-            ShowMessage("Something went wrong in the app. Try again.");
+            ShowFault(exception);
         }
         finally
         {
@@ -112,6 +117,9 @@ public abstract class ViewModelBase : ObservableObject
         Message = message;
         CanRetry = canRetry;
     }
+
+    /// <summary>A fault in the app itself. The person can carry on; the developer sees it in the debug output.</summary>
+    private void ShowFault(Exception exception) => ShowMessage("Something went wrong in the app. Try again.");
 
     private Task RetryAsync() => _lastWork is null ? Task.CompletedTask : RunAsync(_lastWork);
 }

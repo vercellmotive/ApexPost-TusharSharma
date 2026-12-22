@@ -115,10 +115,21 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
         RequireAdmin();
         RequireWeight(request.WeightKg);
         var shipment = Find(trackingNumber);
-        shipment.Recipient = Recipient(request.RecipientName, request.RecipientPhone, request.RecipientAddress, request.City);
-        shipment.WeightKg = request.WeightKg;
-        shipment.UpdatedAtUtc = DateTimeOffset.UtcNow;
-        return shipment;
+
+        // A new object, as the API gives. A page that still holds the old one would otherwise not see a change.
+        var updated = new ShipmentResponse
+        {
+            TrackingNumber = shipment.TrackingNumber,
+            OriginBranchCode = shipment.OriginBranchCode,
+            Recipient = Recipient(request.RecipientName, request.RecipientPhone, request.RecipientAddress, request.City),
+            WeightKg = request.WeightKg,
+            Status = shipment.Status,
+            LatestScan = shipment.LatestScan,
+            CreatedAtUtc = shipment.CreatedAtUtc,
+            UpdatedAtUtc = DateTimeOffset.UtcNow,
+        };
+        _shipments[_shipments.IndexOf(shipment)] = updated;
+        return updated;
     });
 
     /// <summary>Only couriers change a status in the API, and couriers do not use this app.</summary>

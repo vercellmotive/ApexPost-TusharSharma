@@ -35,8 +35,8 @@ ApexPost.Branch/
   Mvvm/                  ObservableObject, RelayCommand, AsyncRelayCommand, ViewModelBase, FormField
   ViewModels/            one per screen, plus the flyout header's
   Views/                 one page per screen, and the content views they are made of
-  Controls/              StatusBadge, StatCard, ShipmentCard, FormFieldView, MessageBanner, BottomBar, ContentSwitcher, PageEvents
-  Converters/            status to colour, status to words, UTC to local time, has-a-value
+  Controls/              StatusBadge, StatCard, ShipmentCard, FormFieldView, MessageBanner, BottomBar, ContentSwitcher, AdaptiveGrid, PageEvents
+  Converters/            status to colour, status to words, UTC to local time, has-a-value, width to columns
   MarkupExtensions/      {ext:StatusText}
   Handlers/              the platform-free half of the handler customisations
   Platforms/Android/     activity, manifest, network rules, Android half of the handler customisations
@@ -51,10 +51,19 @@ Code in `Platforms/<name>` is compiled for that platform only. Three mechanisms 
 |---|---|---|
 | `#if ANDROID` / `#elif WINDOWS` | [`ApiEnvironment.cs`](ApexPost.Branch/Services/ApiEnvironment.cs) | One value differs: the API's address. It is needed before any page exists, so not in XAML |
 | `partial` methods, one half per `Platforms` folder | [`HandlerCustomisations.cs`](ApexPost.Branch/Handlers/HandlerCustomisations.cs) | Whole methods differ and use native types |
-| `OnPlatform` / `OnIdiom` in XAML | [`Styles.xaml`](ApexPost.Branch/Resources/Styles/Styles.xaml), pages | Sizes, corners and columns differ |
+| `OnPlatform` / `OnIdiom` in XAML | [`Styles.xaml`](ApexPost.Branch/Resources/Styles/Styles.xaml), pages | Sizes and corners differ |
 
-`OnPlatform` answers "Android or Windows?" and is used for looks. `OnIdiom` answers "phone or desktop?" and is used for
-how much fits on the screen.
+`OnPlatform` answers "Android or Windows?" and is used for looks. `OnIdiom` answers "phone, tablet or desktop?" and is used
+for sizes; each has a `Default` or a tablet value. How many columns fit is a question of width, not of device, so section 4
+answers it with the width.
+
+**On Windows** the app is built without an installer (`WindowsPackageType` is `None`): `dotnet run` starts a plain
+`.exe`, and nobody needs a certificate to install a package. `App` opens the window at 1180 × 860 and stops it at 760 × 600,
+because below that the open flyout leaves too little room for a form.
+
+**One MAUI version for every build.** The project file sets `MauiVersion` to 10.0.110. Without it the app gets the version of
+the installed workload, which differs between SDKs: with 10.0.20 the *Sign in* button on Windows stayed disabled after a script
+had filled in both fields, and with 10.0.110 it does not.
 
 ## 2. From control to native view
 
@@ -93,7 +102,8 @@ look on Windows: the controls are the platform's own.
 - **Compiled bindings (`x:DataType`) are not used**; the assignment puts them out of scope. The compiler's hints about them
   (XC0022, XC0023, XC0025) are switched off in the project file, with the reason beside them.
 - **`x:Class`** joins each file to its C# half. **`x:Name`** is used only where XAML or purely visual code needs the element:
-  the root of a control that binds to its own properties, the items of the bottom bar, the Shell's four contents.
+  the root of a control that binds to its own properties, the items of the bottom bar, the shipments list (its column count
+  follows its own width), the Shell's four contents.
 - **`clr-namespace`** prefixes: `local` (routes), `controls`, `views`, `viewmodels`, `converters`, `ext` (markup extensions)
   and `api` (the typed client's assembly, for its `ShipmentStatus`).
 - **Property elements** where a value is not text: `Border.StrokeShape`, `CollectionView.ItemTemplate`, `Label.Text` with a
@@ -105,10 +115,10 @@ look on Windows: the controls are the platform's own.
 |---|---|---|
 | `StaticResource` | `Style="{StaticResource Card}"` | What never changes while the app runs |
 | `DynamicResource` | `{DynamicResource Surface}` | Every themed colour, so a theme switch repaints open pages |
-| `Binding` + converter | `{Binding Status, Converter={StaticResource StatusColor}}` | The badge's colour and words, local times |
+| `Binding` + converter | `{Binding Status, Converter={StaticResource StatusColor}}` | The badge's colour and words, local times, the list's columns |
 | `Binding` + `StringFormat` | `StringFormat='{0:F2} kg'` | `2.50 kg`, dates |
 | `x:Static` | `{x:Static local:Routes.Shipments}`, `{x:Static api:ShipmentStatus.Failed}` | Routes and statuses, never typed twice |
-| `OnPlatform`, `OnIdiom` | `{OnIdiom Phone='*,*', Desktop='*,*,*'}` | Sections 1 and 4 |
+| `OnPlatform`, `OnIdiom` | `{OnIdiom Phone=28, Default=30}` | Sizes and corners, section 1 |
 | `RelativeSource`, `x:Reference` | `{RelativeSource AncestorType={x:Type viewmodels:ShipmentsViewModel}}` | From an item to its screen's command |
 | **Our own**: `{ext:StatusText InTransit}` | `Title="{ext:StatusText OutForDelivery}"` | A status in the same words as the badges. A status the API does not have does not compile |
 
@@ -117,37 +127,67 @@ look on Windows: the controls are the platform's own.
 implicit (`Label`, `Button`, `Entry`, `Picker`, every page); named ones build on each other with `BasedOn`, for example
 `BaseButton` → `SecondaryButton` → `ChipButton`.
 
+**Visual states.** `VisualStateManager` changes a look with a control's state, without code. The base button style has a
+`Disabled` state (45% opacity), so every button shows when its command cannot run. The flyout's item template in
+`AppShell.xaml` has a `Selected` state that marks the open page.
+
 **Themes.** [`ThemeService`](ApexPost.Branch/Services/ThemeService.cs) swaps the theme dictionary while the app runs. It
 starts with the device's theme, and remembers the choice made in Settings. It also sets `UserAppTheme`, so the dialogs and
 pickers that the platform draws match.
+
+The choice is **stored on the device** with MAUI's `Preferences`, as one true or false under the key `theme`. It is the only
+thing the app stores: the token, the session and the shipments are in memory only.
 
 ## 4. Layouts, screen by screen
 
 | Screen | Layout | Why |
 |---|---|---|
 | Sign-in | `VerticalStackLayout` in a `ScrollView`, at most 420 wide | A short column in one order; it scrolls when the keyboard covers half a phone |
-| Dashboard | `Grid` for the cards: 2 columns on a phone, 3 on a desktop | The cards must line up in rows and columns and share the width equally |
+| Dashboard | `Grid` for the cards (`AdaptiveGrid`, below): 2 columns on a phone or in a narrow window, 3 where there is room | The cards must line up in rows and columns and share the width equally |
 | Dashboard | `FlexLayout` for the quick actions | Buttons of different widths that wrap when the row is full |
 | Dashboard | `BindableLayout` on a `VerticalStackLayout` for the latest five | A few rows inside a page that scrolls; a `CollectionView` must not be in a `ScrollView` |
 | Shipments | `AbsoluteLayout` around the page | The "+ New" button and the bottom bar float over the list, at a corner and at the centre |
 | Shipments | `Grid` rows `Auto,Auto,Auto,*,Auto` | The list gets all the height that the search, chips and pager leave |
 | Shipments | `FlexLayout` for the status chips | Seven chips: several lines on a phone, one on a desktop |
-| Shipments | `CollectionView` with a `GridItemsLayout`: 1 column, or 2 on a desktop | Only the visible rows exist; it scrolls by itself, so there is no `ScrollView` around it |
-| Details, overview | `Grid` of label and value; the two cards are stacked on a phone, side by side on a desktop | Values line up whatever the length of their labels |
+| Shipments | `CollectionView` with a `GridItemsLayout`: 1, 2 or 3 columns, by the list's width | Only the visible rows exist; it scrolls by itself, so there is no `ScrollView` around it |
+| Details, overview | `Grid` of label and value; the two cards are side by side where both fit, otherwise stacked (`AdaptiveGrid`) | Values line up whatever the length of their labels |
 | Details, scan history | `CollectionView` | A list of any length |
-| New and edit | `ScrollView` > `VerticalStackLayout` > `Grid` rows of fields: name and phone are stacked on a phone, side by side on a desktop | A form longer than a phone; short fields share a row where there is room |
+| New and edit | `ScrollView` > `VerticalStackLayout` > `Grid` rows of fields: name and phone are side by side where both fit, otherwise stacked (`AdaptiveGrid`) | A form longer than a phone; short fields share a row where there is room |
 | New | `HorizontalStackLayout` for Save and Cancel | Two buttons side by side |
 | Edit | `FlexLayout` for Save, Cancel and Delete | Three buttons may not fit one row with large text |
 | Settings | `Grid` in cards | A label and its value, a label and its switch |
 | Bottom bar | `HorizontalStackLayout` of three equal items | One row, sized by its content |
 
-The Shell adapts too: the flyout slides in on a phone (`Flyout`) and stays open on a desktop (`Locked`).
+**Columns follow the width, not the device.** [`AdaptiveGrid`](ApexPost.Branch/Controls/AdaptiveGrid.cs) is a `Grid` with a
+`MinimumColumnWidth` and a `MaximumColumns`. When its size changes it works out how many columns fit and puts its children in
+the cells in reading order. The columns of a `CollectionView` are a number, so the shipments list binds its `Span` to its own
+width through `WidthToColumnsConverter`. Both also react when a desktop window is resized:
+
+| Window on Windows | Dashboard cards | Shipments list | Details, name and phone |
+|---|---|---|---|
+| 760 wide (the narrowest) | 2 columns | 1 | stacked |
+| 1180 (at the start) | 3 | 2 | side by side |
+| 1600 | 3 | 3 | side by side |
+
+The Shell adapts by device: the flyout slides in on a phone (`Flyout`) and stays open on a desktop (`Locked`).
 
 ## 5. Controls and customisation
 
 **Reusable controls** with `BindableProperty`: `StatusBadge` (`Status`), `StatCard` (`Title`, `Value`, `AccentColor`,
 `Command`, `CommandParameter`), `FormFieldView` (`Title`, `Error`, and any input inside it, through a `ControlTemplate`),
-`MessageBanner` (`Message`, `CanRetry`, `RetryCommand`), `BottomBar` (`ActiveRoute`) and `ContentSwitcher` (`SelectedIndex`).
+`MessageBanner` (`Message`, `CanRetry`, `RetryCommand`), `BottomBar` (`ActiveRoute`), `ContentSwitcher` (`SelectedIndex`) and
+`AdaptiveGrid` (`MinimumColumnWidth`, `MaximumColumns`).
+
+**Two more dashboard cards than asked for.** The brief names four: shipments today, in transit, delivered and failed. *Out for
+delivery* and *Awaiting pickup* were added, because those are the parcels the counter still has to act on or answer for. They
+cost no extra kind of call: like the others, each is the `totalCount` of one status.
+
+**The branch field** is a `Picker` with the known codes, and *Type a code…* as its first choice, which opens an `Entry` in the
+same field. Where no shipment exists yet no code is known, and the `Entry` opens by itself. The API checks the code either way,
+and its message, such as "Branch B999 does not exist.", appears at the field.
+
+**The icons of the bottom bar** are vector paths (`Path` with a `Geometry` in `BottomBar.xaml`), not image files. An item
+changes the icon's colour with its state, and a path takes a `Fill`; an image would need one file for each colour.
 
 **Handler customisations**, all made once in `MauiProgram` through the mappers:
 
@@ -155,7 +195,7 @@ The Shell adapts too: the flyout slides in on a phone (`Flyout`) and stays open 
 |---|---|---|---|
 | `EntryHandler`, `PickerHandler` | `AppendToMapping` | Hides the underline (a transparent background tint) | Removes the border and fill, also while the field has the focus |
 | `ButtonHandler` | `AppendToMapping` | No capitals, letter spacing or shadow | An amber ring around the button that has the keyboard focus, instead of WinUI's black and white one |
-| `PageHandler` | `AppendToMapping` | Dark clock and battery icons on the light sign-in page, which has no navy bar behind them | Not needed |
+| `PageHandler` | `AppendToMapping` | The bar behind the clock takes the theme's colour, on every page and above the flyout. Dark clock and battery icons on the light sign-in page, which has no such bar | Not needed |
 
 The first one has a reason: `FormFieldView` draws the field's border and turns it red when the API refuses the value. With
 the native line still there, each field would have two borders.
@@ -179,6 +219,9 @@ itself.
 
 - On Android the keyboard covered the lower half of a form. The three pages with a form now have `SafeAreaEdges="All"`, and
   the activity resizes (`SoftInput.AdjustResize`), so the field being filled in stays above the keyboard.
+- On Android the area behind the clock kept the light theme's blue in the dark theme, and was white above the flyout in the
+  light one, which hid the clock. Android draws it with the app bar under it, whose colour the Shell leaves as it was. The
+  `PageHandler` customisation paints both app bars and the top of the flyout, and again on each theme switch.
 - On Windows the window's title was black on the dark theme, because Windows colours it for its own theme. `App` sets a
   `TitleBar` whose colours are `DynamicResource`s, so it follows the app's theme.
 
@@ -225,12 +268,20 @@ flowchart TB
 - **`ObservableObject`, `RelayCommand` and `AsyncRelayCommand` are our own**; there is no MVVM package.
 - **An API command cannot run twice.** `AsyncRelayCommand` refuses to start while it runs, and `ViewModelBase.BusyCommand`
   also refuses while any other command of the screen does. Both raise `CanExecuteChanged`, so the buttons go grey.
+- **No command can close the app.** `ICommand.Execute` is an `async void`, where an error that nobody catches ends the
+  process. `AsyncRelayCommand` catches it and hands it to its `onError` method, which every command must be given.
+  `ViewModelBase` makes the commands, also those that only open a page (`NavigationCommand`), and shows the error in the
+  screen's message banner. The bottom bar has no ViewModel, so it shows an alert.
 - **`RunAsync`** is the only way a ViewModel calls the service. It sets `IsBusy`, clears the old message, and turns a
   failure into a message, so a failed call cannot crash the app or leave the spinner turning.
 - **`CanExecute` and required fields.** Sign in needs both fields and Save needs all of them. That is all the app checks,
   apart from turning the typed weight into a number, because the API's JSON has no place for text there.
 - **`FormField`** is the text of one field, bound two-way, and its message, bound one-way. Typing clears the message.
-- **Collections** that change on screen are `ObservableCollection`: shipments, filter chips, scans and branch codes.
+- **Collections** that change on screen are `ObservableCollection`: shipments, filter chips, the dashboard's latest shipments,
+  scans and branch codes.
+- **The list keeps the search it shows.** The text in the box counts once *Search* is pressed. Next, Previous, a status chip and
+  Refresh use that search, not text that is still being typed. A dashboard card clears it, so the list has as many shipments
+  as the card says.
 
 ViewModels do call `Shell.Current` to change pages and to ask for confirmation. A navigation service would hide that, but
 the assignment puts one out of scope, and there is one way to do each.
@@ -254,7 +305,7 @@ flowchart TB
         D -->|"PushAsync(shipment)"| X
         X -->|"PushAsync(shipment)"| E
         E -->|"saved or cancelled: PopAsync"| X
-        E -->|"deleted: PopToRootAsync"| L
+        E -->|"deleted: PopToRootAsync"| R["The page it was opened from:<br/>shipments or dashboard"]
         N -->|"saved or cancelled: GoToAsync"| L
     end
     G -->|"Sign out"| S
@@ -269,6 +320,8 @@ flowchart TB
   `NavigationPage`). The shipment goes from one ViewModel to the next through its constructor.
 - **After a change** the page returned to loads again from the API, because loading is tied to the page appearing. Nothing
   is patched in memory, so what is shown is what the API has.
+- **After a delete** the details page is about a shipment that is gone, so `PopToRootAsync` skips it. Each flyout page has its
+  own stack: that is the list for a shipment opened from the list, and the dashboard for one opened from the dashboard.
 - **Details** has a small header, *Overview* and *Scan history*, that swaps one `ContentView` for the other in a
   `ContentSwitcher`. The page, its ViewModel and the loaded shipment stay.
 - **The bottom bar** is our own `ContentView`. Each page sets `ActiveRoute` to its own route: that item is highlighted, and
@@ -328,7 +381,7 @@ The assignment allows no back-end change, so these are recorded here and not wor
 | Counter clerks and branch managers use the app | `POST /auth/token` gives a token to the **Administrator** and **Auditor** accounts only; the others get a 403 | Shows the API's reason on the sign-in page |
 | Numbers for the dashboard | No summary endpoint | Asks for one shipment per status and uses `totalCount`: six small calls |
 | "Delivered today", "failed today" | Shipments can be filtered by status and city, not by date, and carry no delivery date | *Created today* is counted from the newest-first list; the other cards are totals, and are named without "today" |
-| A list of branches for the picker | No branch endpoint in v2 | Offers the branch codes found on the latest 50 shipments. The API still checks the code |
+| A list of branches for the picker | No branch endpoint in v2 | Offers the branch codes found on the latest 50 shipments, and *Type a code…* for any other. The API checks the code |
 | Search by recipient or part of a word | `city` matches a whole city name; nothing searches text | The search box takes a whole city name or a full tracking number, and says so |
 | Sign out | No endpoint; a token is valid until it expires (30 minutes) | Forgets the token, which was only in memory |
 | Android over HTTPS | The development certificate is for `localhost` | A second, HTTP-only instance of the API for the emulator, in Development (README) |

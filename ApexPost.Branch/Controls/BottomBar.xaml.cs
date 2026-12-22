@@ -16,6 +16,7 @@ public partial class BottomBar : ContentView
         // Set before the XAML is loaded, because the items bind to it.
         GoCommand = new AsyncRelayCommand(
             route => Routes.GoToAsync((string)route!),
+            _ => Shell.Current.DisplayAlertAsync("Page not opened", "Something went wrong in the app. Try again.", "OK"),
             route => route is string target && target != ActiveRoute);
         InitializeComponent();
         Highlight();

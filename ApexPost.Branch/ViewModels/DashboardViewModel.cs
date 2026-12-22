@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
@@ -18,17 +19,24 @@ public sealed class DashboardViewModel : ViewModelBase
         LoadCommand = BusyCommand(() => RunAsync(async () =>
         {
             Summary = await _data.GetDashboardAsync();
+            Latest.Clear();
+            foreach (var shipment in Summary.Latest)
+            {
+                Latest.Add(shipment);
+            }
+
             LoadedAt = DateTime.Now;
         }));
 
-        // A card opens the list already filtered to its status. The parameter is the status, or nothing for all.
-        ShowShipmentsCommand = new AsyncRelayCommand(status =>
+        // A card opens the list with its status and no search, so the list has as many shipments as the card says. The
+        // parameter is the status, or nothing for all.
+        ShowShipmentsCommand = NavigationCommand(status =>
         {
-            shipments.Filter(status as ShipmentStatus?);
+            shipments.Show(status as ShipmentStatus?);
             return Routes.GoToAsync(Routes.Shipments);
         });
-        NewShipmentCommand = new AsyncRelayCommand(() => Routes.GoToAsync(Routes.NewShipment));
-        OpenShipmentCommand = new AsyncRelayCommand(shipment =>
+        NewShipmentCommand = NavigationCommand(() => Routes.GoToAsync(Routes.NewShipment));
+        OpenShipmentCommand = NavigationCommand(shipment =>
             Shell.Current.Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(_data, (ShipmentResponse)shipment!))));
     }
 
@@ -39,6 +47,9 @@ public sealed class DashboardViewModel : ViewModelBase
         get;
         private set => SetProperty(ref field, value);
     }
+
+    /// <summary>The newest shipments, for the rows under the cards.</summary>
+    public ObservableCollection<ShipmentResponse> Latest { get; } = [];
 
     public DateTime? LoadedAt
     {

@@ -8,11 +8,11 @@ namespace ApexPost.Branch.ViewModels;
 public sealed class CreateShipmentViewModel : ShipmentFormViewModel
 {
     public CreateShipmentViewModel(IShipmentDataService data)
-        : base(data) => LoadCommand = BusyCommand(() => RunAsync(LoadBranchesAsync), () => Branches.Count == 0);
+        : base(data) => LoadCommand = BusyCommand(() => RunAsync(LoadBranchesAsync), () => Branches.Count == 1);
 
     public override bool IsNew => true;
 
-    /// <summary>Fetches the branch codes the first time the page is shown.</summary>
+    /// <summary>Fetches the branch codes when the page is shown, until there are some besides the choice to type one.</summary>
     public AsyncRelayCommand LoadCommand { get; }
 
     protected override async Task SaveAsync()
@@ -22,16 +22,24 @@ public sealed class CreateShipmentViewModel : ShipmentFormViewModel
             return;
         }
 
+        var branch = OriginBranch.Text.ToUpperInvariant();
         await Data.CreateShipmentAsync(new CreateShipmentRequest
         {
             TrackingNumber = TrackingNumber.Text.ToUpperInvariant(),
-            OriginBranchCode = OriginBranch.Text,
+            OriginBranchCode = branch,
             RecipientName = RecipientName.Text,
             RecipientPhone = RecipientPhone.Text,
             RecipientAddress = RecipientAddress.Text,
             City = City.Text,
             WeightKg = weight,
         });
+
+        // The API accepted a typed code, so the picker can offer it next time.
+        if (!Branches.Contains(branch))
+        {
+            Branches.Add(branch);
+        }
+
         await LeaveAsync();
     }
 
@@ -53,6 +61,12 @@ public sealed class CreateShipmentViewModel : ShipmentFormViewModel
         {
             Branches.Add(code);
         }
+
+        // No shipment yet, so no code is known: open the text field at once.
+        if (Branches.Count == 1)
+        {
+            SelectedBranch = TypeCode;
+        }
     }
 
     /// <summary>Back to the list, which loads again when it appears. The flyout keeps this page, so it is emptied first.</summary>
@@ -63,6 +77,8 @@ public sealed class CreateShipmentViewModel : ShipmentFormViewModel
             field.Value = null;
             field.Error = null;
         }
+
+        SelectedBranch = null;
 
         ShowMessage(null);
         return Routes.GoToAsync(Routes.Shipments);

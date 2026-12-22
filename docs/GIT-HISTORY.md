@@ -260,7 +260,8 @@ It was merged into `master` through [PR #33](https://github.com/vercellmotive/Ap
 
 The branch starts from `master` at `7afe9a8` and adds `ApexPost.Branch`. No back-end project changes. Week 7 ends with
 `8e53102`, where the app runs on sample data; `79f46e1` adds the live API service and switches to it in one line. The branch
-is proposed for `master` through a pull request. The commit that adds this section is not in the table.
+was merged into `master` through [PR #34](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/34) as `2df9479` on 22
+December 2026 (parents `7afe9a8` and `eecc5ac`).
 
 | Commit | Date | Message |
 |---|---|---|
@@ -282,6 +283,26 @@ is proposed for `master` through a pull request. The commit that adds this secti
 | `be64cc1` | 2026-12-22 | docs(branch): MAUI-DESIGN.md: handlers, XAML, layouts, MVVM, navigation, endpoints and what the API lacks |
 | `edc638a` | 2026-12-22 | docs(week7-8): every screen in both themes and every refused request, on Windows and Android, with the live API |
 | `0df58c1` | 2026-12-22 | docs: how to run the branch app, the tools used and the AI usage note (Weeks 7 and 8) |
+| `eecc5ac` | 2026-12-22 | docs: git history for Weeks 7 and 8, and the merge of PR #33 |
+
+## Weeks 7 and 8: fixes after the review (`week7-8-review-fixes`)
+
+The branch starts from `master` at `2df9479`, the merge of PR #34, and fixes the findings of a review of the merged work, one
+topic per commit. The last commit, which completes this section, is not in the table.
+
+| Commit | Date | Message |
+|---|---|---|
+| `721488c` | 2026-12-22 | fix(branch): an error in any command, also one that only opens a page, becomes a message instead of closing the app |
+| `0012a0e` | 2026-12-22 | fix(branch): a dashboard card clears the old search, and paging keeps the submitted search, not the text being typed |
+| `49fe7c2` | 2026-12-22 | refactor(branch): the dashboard's latest shipments are an ObservableCollection |
+| `48f70c6` | 2026-12-22 | fix(branch): the sample data gives a new object after an edit, so the details page shows the new values |
+| `10e0e88` | 2026-12-22 | feat(branch): a branch code can be typed, so the first shipment can be made when no code is known |
+| `2e46d16` | 2026-12-22 | feat(branch): columns follow the width of the window, and every OnIdiom size has a value for a tablet |
+| `c7fee04` | 2026-12-22 | fix(branch): the Android status bar follows the theme, also above the open flyout |
+| `e4bea23` | 2026-12-22 | docs(week7-8): Android pictures with the themed status bar; narrow and wide windows and an unknown branch code |
+| `38ba93c` | 2026-12-22 | docs(branch): design document: the changes after the review, two corrections and the parts it did not mention |
+| `1dc918b` | 2026-12-22 | docs: AI usage note says what the student did; the merge of PR #34; how to run both apps at once; the SDK 10 cause |
+| `80c15cc` | 2026-12-22 | fix(branch): one MAUI version for every SDK; with the older one of SDK 10 the Sign in button could stay disabled |
 
 ## Early commit messages
 

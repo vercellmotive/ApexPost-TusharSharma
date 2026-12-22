@@ -13,6 +13,9 @@ public sealed class ShipmentsViewModel : ViewModelBase
     private const int PageSize = 10;
 
     private readonly IShipmentDataService _data;
+
+    /// <summary>The search the list shows: the text when Search was last pressed, not what is being typed now.</summary>
+    private string? _search;
     private int _page = 1;
     private int _totalPages;
 
@@ -20,7 +23,12 @@ public sealed class ShipmentsViewModel : ViewModelBase
     {
         _data = data;
         LoadCommand = BusyCommand(() => LoadAsync(_page));
-        SearchCommand = BusyCommand(() => LoadAsync(1));
+        SearchCommand = BusyCommand(() =>
+        {
+            _search = SearchText;
+            _page = 1;
+            return LoadAsync(1);
+        });
         SelectStatusCommand = BusyCommand(chip =>
         {
             Filter(((StatusFilter)chip!).Status);
@@ -28,14 +36,13 @@ public sealed class ShipmentsViewModel : ViewModelBase
         });
         ClearCommand = BusyCommand(() =>
         {
-            SearchText = null;
-            Filter(null);
+            Show(null);
             return LoadAsync(1);
         });
         PreviousPageCommand = BusyCommand(() => LoadAsync(_page - 1), () => _page > 1);
         NextPageCommand = BusyCommand(() => LoadAsync(_page + 1), () => _page < _totalPages);
-        OpenShipmentCommand = new AsyncRelayCommand(OpenShipmentAsync);
-        NewShipmentCommand = new AsyncRelayCommand(() => Routes.GoToAsync(Routes.NewShipment));
+        OpenShipmentCommand = NavigationCommand(OpenShipmentAsync);
+        NewShipmentCommand = NavigationCommand(() => Routes.GoToAsync(Routes.NewShipment));
         Filter(null);
     }
 
@@ -44,7 +51,7 @@ public sealed class ShipmentsViewModel : ViewModelBase
     public ObservableCollection<StatusFilter> StatusFilters { get; } =
         [new(null), .. Enum.GetValues<ShipmentStatus>().Select(status => new StatusFilter(status))];
 
-    /// <summary>A city or a tracking number, bound two-way to the search box.</summary>
+    /// <summary>A city or a tracking number, bound two-way to the search box. It counts once Search is pressed.</summary>
     public string? SearchText
     {
         get;
@@ -81,8 +88,16 @@ public sealed class ShipmentsViewModel : ViewModelBase
 
     public AsyncRelayCommand NewShipmentCommand { get; }
 
-    /// <summary>Selects a status chip and goes back to the first page. The next load uses it.</summary>
-    public void Filter(ShipmentStatus? status)
+    /// <summary>Starts again with one status, or all of them, and no search. The next load uses it.</summary>
+    public void Show(ShipmentStatus? status)
+    {
+        SearchText = null;
+        _search = null;
+        Filter(status);
+    }
+
+    /// <summary>Selects a status chip and goes back to the first page. The search stays.</summary>
+    private void Filter(ShipmentStatus? status)
     {
         _page = 1;
         foreach (var filter in StatusFilters)
@@ -94,12 +109,12 @@ public sealed class ShipmentsViewModel : ViewModelBase
     private Task LoadAsync(int page) => RunAsync(async () =>
     {
         var status = StatusFilters.First(filter => filter.IsSelected).Status;
-        var answer = await _data.GetShipmentsAsync(new ShipmentQuery(SearchText, status, page, PageSize));
+        var answer = await _data.GetShipmentsAsync(new ShipmentQuery(_search, status, page, PageSize));
 
         // After a delete the page asked for may no longer exist. Show the last one that does.
         if (answer.Items.Count == 0 && answer.TotalPages > 0)
         {
-            answer = await _data.GetShipmentsAsync(new ShipmentQuery(SearchText, status, answer.TotalPages, PageSize));
+            answer = await _data.GetShipmentsAsync(new ShipmentQuery(_search, status, answer.TotalPages, PageSize));
         }
 
         Shipments.Clear();

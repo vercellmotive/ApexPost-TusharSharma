@@ -13,7 +13,7 @@
                 <Label Text="{Binding Title, Source={x:Reference Root}}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
                 <Label Text="{Binding Value, Source={x:Reference Root}, TargetNullValue=–}"
                        Style="{StaticResource Strong}"
-                       FontSize="{OnIdiom Phone=28, Desktop=30}" />
+                       FontSize="{OnIdiom Phone=28, Default=30}" />
             </VerticalStackLayout>
 
             <!-- A real button over the whole card, so it works with the keyboard and a screen reader too. -->

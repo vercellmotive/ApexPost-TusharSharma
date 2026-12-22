@@ -74,7 +74,8 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
     public Task<IReadOnlyList<string>> GetBranchCodesAsync() => CallAsync<IReadOnlyList<string>>(async () =>
     {
-        // v2 has no branch endpoint, so the codes offered are those on the latest shipments (MAUI-DESIGN.md, section 9).
+        // v2 has no branch endpoint, so the codes offered are those on the latest shipments. Any other code can be typed
+        // (MAUI-DESIGN.md, section 9).
         var latest = await _client.ListShipmentsAsync(1, LargestPage);
         return latest.Items.Select(shipment => shipment.OriginBranchCode).Distinct().Order(StringComparer.Ordinal).ToList();
     });

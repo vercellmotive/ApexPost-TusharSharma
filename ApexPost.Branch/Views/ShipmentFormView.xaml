@@ -4,7 +4,7 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Views.ShipmentFormView">
 
-    <!-- The fields of the create and edit pages. Its BindingContext is a ShipmentFormViewModel. One column on a phone, two on a desktop. -->
+    <!-- The fields of the create and edit pages. Its BindingContext is a ShipmentFormViewModel. Name and phone share a row where there is room for both. -->
     <VerticalStackLayout Spacing="14">
 
         <Grid ColumnDefinitions="*,*" ColumnSpacing="14" IsVisible="{Binding IsNew}">
@@ -18,24 +18,31 @@
                        SemanticProperties.Description="Tracking number" />
             </controls:FormFieldView>
             <controls:FormFieldView Grid.Column="1" Title="Origin branch" Error="{Binding OriginBranch.Error}">
-                <Picker ItemsSource="{Binding Branches}"
-                        SelectedItem="{Binding OriginBranch.Value}"
-                        AutomationId="OriginBranch"
-                        SemanticProperties.Description="Origin branch" />
+                <!-- The known branches, and a text field for any other one. The API checks the code either way. -->
+                <VerticalStackLayout>
+                    <Picker ItemsSource="{Binding Branches}"
+                            SelectedItem="{Binding SelectedBranch}"
+                            AutomationId="OriginBranch"
+                            SemanticProperties.Description="Origin branch" />
+                    <Entry Text="{Binding OriginBranch.Value}"
+                           Placeholder="B001"
+                           IsVisible="{Binding IsBranchTyped}"
+                           ReturnType="Next"
+                           IsSpellCheckEnabled="False"
+                           AutomationId="BranchCode"
+                           SemanticProperties.Description="Branch code" />
+                </VerticalStackLayout>
             </controls:FormFieldView>
         </Grid>
 
-        <Grid ColumnDefinitions="{OnIdiom Phone='*', Default='*,*'}" RowDefinitions="{OnIdiom Phone='Auto,Auto', Default='Auto'}" ColumnSpacing="14" RowSpacing="14">
+        <controls:AdaptiveGrid MinimumColumnWidth="240" ColumnSpacing="14" RowSpacing="14">
             <controls:FormFieldView Title="Recipient name" Error="{Binding RecipientName.Error}">
                 <Entry Text="{Binding RecipientName.Value}" ReturnType="Next" AutomationId="RecipientName" SemanticProperties.Description="Recipient name" />
             </controls:FormFieldView>
-            <controls:FormFieldView Grid.Row="{OnIdiom Phone=1, Default=0}"
-                                    Grid.Column="{OnIdiom Phone=0, Default=1}"
-                                    Title="Recipient phone"
-                                    Error="{Binding RecipientPhone.Error}">
+            <controls:FormFieldView Title="Recipient phone" Error="{Binding RecipientPhone.Error}">
                 <Entry Text="{Binding RecipientPhone.Value}" Keyboard="Telephone" ReturnType="Next" AutomationId="RecipientPhone" SemanticProperties.Description="Recipient phone" />
             </controls:FormFieldView>
-        </Grid>
+        </controls:AdaptiveGrid>
 
         <controls:FormFieldView Title="Address" Error="{Binding RecipientAddress.Error}">
             <Entry Text="{Binding RecipientAddress.Value}" ReturnType="Next" AutomationId="RecipientAddress" SemanticProperties.Description="Address" />
