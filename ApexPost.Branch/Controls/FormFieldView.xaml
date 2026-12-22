@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The frame of one form field: its name above, its input inside the border, and the API's message below. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Controls.FormFieldView">
+
+    <ContentView.ControlTemplate>
+        <ControlTemplate>
+            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                <Label Text="{TemplateBinding Title}" Style="{StaticResource Caption}" />
+                <Border Grid.Row="1"
+                        Padding="{OnPlatform Android='12,0', WinUI='6,2'}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Outline}"
+                        StrokeThickness="1">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="{OnPlatform Android=12, WinUI=4}" />
+                    </Border.StrokeShape>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding Error, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasValue}}"
+                                     Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <ContentPresenter />
+                </Border>
+                <Label Grid.Row="2"
+                       Text="{TemplateBinding Error}"
+                       IsVisible="{TemplateBinding Error, Converter={StaticResource HasValue}}"
+                       Style="{StaticResource FieldError}" />
+            </Grid>
+        </ControlTemplate>
+    </ContentView.ControlTemplate>
+
+</ContentView>
