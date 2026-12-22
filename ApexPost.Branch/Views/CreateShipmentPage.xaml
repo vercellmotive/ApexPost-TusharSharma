@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
+             x:Class="ApexPost.Branch.Views.CreateShipmentPage"
+             Title="New shipment">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16" MaximumWidthRequest="860">
+            <Label Text="Register a parcel handed in at the counter. It starts as Created." Style="{StaticResource Caption}" />
+            <controls:MessageBanner Message="{Binding Message}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+            <views:ShipmentFormView />
+            <HorizontalStackLayout Spacing="12">
+                <Button Text="Save" Command="{Binding SaveCommand}" AutomationId="Save" />
+                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" AutomationId="Cancel" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
