@@ -11,6 +11,9 @@ namespace ApexPost.Branch.ViewModels;
 /// </summary>
 public abstract class ShipmentFormViewModel : ViewModelBase
 {
+    /// <summary>The picker's first choice. It opens a text field for a branch that is not in the list.</summary>
+    public const string TypeCode = "Type a code…";
+
     protected ShipmentFormViewModel(IShipmentDataService data)
     {
         Data = data;
@@ -39,7 +42,24 @@ public abstract class ShipmentFormViewModel : ViewModelBase
 
     public FormField WeightKg { get; }
 
-    public ObservableCollection<string> Branches { get; } = [];
+    /// <summary>What the branch picker offers. The choice to type a code is always there, also when no code is known.</summary>
+    public ObservableCollection<string> Branches { get; } = [TypeCode];
+
+    /// <summary>Bound two-way to the branch picker. A code from the list is the branch; TypeCode waits for a typed one.</summary>
+    public string? SelectedBranch
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OriginBranch.Value = IsBranchTyped ? null : value;
+                OnPropertyChanged(nameof(IsBranchTyped));
+            }
+        }
+    }
+
+    public bool IsBranchTyped => SelectedBranch == TypeCode;
 
     /// <summary>True on the create screen, where the tracking number and branch can still be chosen.</summary>
     public abstract bool IsNew { get; }

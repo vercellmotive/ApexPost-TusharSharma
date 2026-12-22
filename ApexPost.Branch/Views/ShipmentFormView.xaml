@@ -18,10 +18,20 @@
                        SemanticProperties.Description="Tracking number" />
             </controls:FormFieldView>
             <controls:FormFieldView Grid.Column="1" Title="Origin branch" Error="{Binding OriginBranch.Error}">
-                <Picker ItemsSource="{Binding Branches}"
-                        SelectedItem="{Binding OriginBranch.Value}"
-                        AutomationId="OriginBranch"
-                        SemanticProperties.Description="Origin branch" />
+                <!-- The known branches, and a text field for any other one. The API checks the code either way. -->
+                <VerticalStackLayout>
+                    <Picker ItemsSource="{Binding Branches}"
+                            SelectedItem="{Binding SelectedBranch}"
+                            AutomationId="OriginBranch"
+                            SemanticProperties.Description="Origin branch" />
+                    <Entry Text="{Binding OriginBranch.Value}"
+                           Placeholder="B001"
+                           IsVisible="{Binding IsBranchTyped}"
+                           ReturnType="Next"
+                           IsSpellCheckEnabled="False"
+                           AutomationId="BranchCode"
+                           SemanticProperties.Description="Branch code" />
+                </VerticalStackLayout>
             </controls:FormFieldView>
         </Grid>
 

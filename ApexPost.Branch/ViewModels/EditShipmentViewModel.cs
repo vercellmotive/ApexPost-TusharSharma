@@ -20,7 +20,6 @@ public sealed class EditShipmentViewModel : ShipmentFormViewModel
         ArgumentNullException.ThrowIfNull(shipment);
         _shipment = shipment;
         TrackingNumber.Value = shipment.TrackingNumber;
-        Branches.Add(shipment.OriginBranchCode);
         OriginBranch.Value = shipment.OriginBranchCode;
         RecipientName.Value = shipment.Recipient.Name;
         RecipientPhone.Value = shipment.Recipient.Phone;
