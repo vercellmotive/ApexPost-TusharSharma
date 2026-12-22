@@ -19,10 +19,14 @@ public sealed class ShipmentsViewModel : ViewModelBase
     private int _page = 1;
     private int _totalPages;
 
+    /// <summary>Counts the calls to <see cref="Show"/>, so an answer that was asked for before the last one is known.</summary>
+    private int _shown;
+
     public ShipmentsViewModel(IShipmentDataService data)
     {
         _data = data;
         LoadCommand = BusyCommand(() => LoadAsync(_page));
+        AppearingCommand = AppearingLoad(() => FetchAsync(_page));
         SearchCommand = BusyCommand(() =>
         {
             _search = SearchText;
@@ -74,6 +78,8 @@ public sealed class ShipmentsViewModel : ViewModelBase
 
     public AsyncRelayCommand LoadCommand { get; }
 
+    public RelayCommand AppearingCommand { get; }
+
     public AsyncRelayCommand SearchCommand { get; }
 
     public AsyncRelayCommand SelectStatusCommand { get; }
@@ -91,6 +97,7 @@ public sealed class ShipmentsViewModel : ViewModelBase
     /// <summary>Starts again with one status, or all of them, and no search. The next load uses it.</summary>
     public void Show(ShipmentStatus? status)
     {
+        _shown++;
         SearchText = null;
         _search = null;
         Filter(status);
@@ -106,8 +113,11 @@ public sealed class ShipmentsViewModel : ViewModelBase
         }
     }
 
-    private Task LoadAsync(int page) => RunAsync(async () =>
+    private Task LoadAsync(int page) => RunAsync(() => FetchAsync(page));
+
+    private async Task FetchAsync(int page)
     {
+        var shown = _shown;
         var status = StatusFilters.First(filter => filter.IsSelected).Status;
         var answer = await _data.GetShipmentsAsync(new ShipmentQuery(_search, status, page, PageSize));
 
@@ -115,6 +125,12 @@ public sealed class ShipmentsViewModel : ViewModelBase
         if (answer.Items.Count == 0 && answer.TotalPages > 0)
         {
             answer = await _data.GetShipmentsAsync(new ShipmentQuery(_search, status, answer.TotalPages, PageSize));
+        }
+
+        // A dashboard card chose another list while this answer was on its way. AppearingCommand loads that one next.
+        if (shown != _shown)
+        {
+            return;
         }
 
         Shipments.Clear();
@@ -128,7 +144,7 @@ public sealed class ShipmentsViewModel : ViewModelBase
         PageText = answer.TotalCount == 0
             ? "No shipments"
             : $"Page {_page} of {_totalPages} · {answer.TotalCount} {(answer.TotalCount == 1 ? "shipment" : "shipments")}";
-    });
+    }
 
     private async Task OpenShipmentAsync(object? selected)
     {

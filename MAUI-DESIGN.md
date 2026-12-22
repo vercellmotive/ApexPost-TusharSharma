@@ -65,6 +65,12 @@ because below that the open flyout leaves too little room for a form.
 the installed workload, which differs between SDKs: with 10.0.20 the *Sign in* button on Windows stayed disabled after a script
 had filled in both fields, and with 10.0.110 it does not.
 
+**After raising that version**, look at the Android status bar on every page and above the open flyout, in both themes.
+[`HandlerCustomisations.Android.cs`](ApexPost.Branch/Platforms/Android/HandlerCustomisations.Android.cs) colours it through
+parts of MAUI that are not a public contract: the `AppBarLayout` around a page's title, the id `flyoutcontent_appbar`, and a
+flyout header that ends lower than 64 units from the top. If MAUI removes the id, the build fails. If it changes the layout,
+the build still passes, and the clock could be hard to read or a strip could show in the wrong colour. Nothing else breaks.
+
 ## 2. From control to native view
 
 A MAUI control such as `Entry` draws nothing. It is a cross-platform description: its text, its colours, its keyboard.
@@ -282,6 +288,11 @@ flowchart TB
 - **The list keeps the search it shows.** The text in the box counts once *Search* is pressed. Next, Previous, a status chip and
   Refresh use that search, not text that is still being typed. A dashboard card clears it, so the list has as many shipments
   as the card says.
+- **A page that appears during a call loads after it.** A button is refused while the screen is busy, but the list must not
+  be: a dashboard card may just have asked for other shipments. `ViewModelBase.AppearingLoad` waits for the running call and
+  then loads. `ShipmentsViewModel` drops the answer to the old question, so the old list never shows under the new filter.
+- **The branch codes are asked for until the API has given some.** The ViewModel remembers that it has them. The number of
+  codes in the picker would not tell, because a typed code joins them after a save.
 
 ViewModels do call `Shell.Current` to change pages and to ask for confirmation. A navigation service would hide that, but
 the assignment puts one out of scope, and there is one way to do each.
