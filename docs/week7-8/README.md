@@ -21,11 +21,24 @@ fictional data. The API ran in Development on the addresses in [README.md](../..
 | Settings | [open](windows/light-08-settings.png) | [open](windows/dark-08-settings.png) | [open](android/light-08-settings.png) | [open](android/dark-08-settings.png) |
 | Flyout | always open, in every picture | always open, in every picture | [open](android/light-09-flyout.png) | [open](android/dark-09-flyout.png) |
 
+The Android pictures in the dark theme, and the first two and the flyout in the light one, were taken again after the status
+bar began to follow the theme.
+
+## Columns follow the window's width (Windows)
+
+The same pages at the narrowest window, at the start size (in the table above) and at 1600 wide:
+
+| Page | 760 wide | 1600 wide |
+|---|---|---|
+| Dashboard | [open](windows/width-narrow-dashboard.png): 2 cards a row | 3 cards a row, as at the start size |
+| Shipments | [open](windows/width-narrow-shipments.png): 1 column | [open](windows/width-wide-shipments.png): 3 columns |
+
 ## What the API refused
 
 | Case | How it was made | Windows | Android |
 |---|---|---|---|
 | **400** validation, next to the fields | New shipment with phone `12` and weight `99` | [open](windows/error-400-validation.png) | [open](android/error-400-validation.png) |
+| 400 branch | New shipment with the typed branch code `B999` | [open](windows/error-400-unknown-branch.png) | [open](android/error-400-unknown-branch.png) |
 | **409** duplicate | New shipment with a tracking number that exists | [open](windows/error-409-duplicate-tracking-number.png) | [open](android/error-409-duplicate-tracking-number.png) |
 | 409 delete | Delete a delivered shipment | [open](windows/error-409-delete-not-allowed.png) | [open](android/error-409-delete-not-allowed.png) |
 | **403** role | The administrator changes a status, which the API allows couriers only | [open](windows/error-403-status-needs-courier.png) | [open](android/error-403-status-needs-courier.png) |
