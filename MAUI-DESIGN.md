@@ -57,9 +57,13 @@ Code in `Platforms/<name>` is compiled for that platform only. Three mechanisms 
 for sizes; each has a `Default` or a tablet value. How many columns fit is a question of width, not of device, so section 4
 answers it with the width.
 
-**On Windows** the app is built without an installer (`WindowsPackageType` is `None`): `dotnet build -t:Run` starts a plain
+**On Windows** the app is built without an installer (`WindowsPackageType` is `None`): `dotnet run` starts a plain
 `.exe`, and nobody needs a certificate to install a package. `App` opens the window at 1180 × 860 and stops it at 760 × 600,
 because below that the open flyout leaves too little room for a form.
+
+**One MAUI version for every build.** The project file sets `MauiVersion` to 10.0.110. Without it the app gets the version of
+the installed workload, which differs between SDKs: with 10.0.20 the *Sign in* button on Windows stayed disabled after a script
+had filled in both fields, and with 10.0.110 it does not.
 
 ## 2. From control to native view
 

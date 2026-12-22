@@ -12,6 +12,9 @@
 		<OutputType>Exe</OutputType>
 		<RootNamespace>ApexPost.Branch</RootNamespace>
 		<UseMaui>true</UseMaui>
+		<!-- The MAUI version the app was tested with. Without it, each SDK's workload brings its own: with 10.0.20, which SDK
+		     10.0.405 brings, the Sign in button on Windows stayed disabled after both fields were filled in by script. -->
+		<MauiVersion>10.0.110</MauiVersion>
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
