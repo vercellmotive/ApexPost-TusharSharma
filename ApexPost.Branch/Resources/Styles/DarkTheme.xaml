@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The dark theme. ThemeService swaps this dictionary for the other one, and DynamicResource repaints the pages. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Resources.Styles.DarkTheme">
+
+    <Color x:Key="PageBackground">#0F171C</Color>
+    <Color x:Key="Surface">#1B262D</Color>
+    <Color x:Key="Outline">#3B4A54</Color>
+    <Color x:Key="PrimaryText">#EEF3F6</Color>
+    <Color x:Key="SecondaryText">#A9B8C1</Color>
+    <Color x:Key="Accent">#6CC5DA</Color>
+    <Color x:Key="OnAccent">#06242F</Color>
+    <Color x:Key="BarBackground">#12313F</Color>
+    <Color x:Key="OnBar">#FFFFFF</Color>
+    <Color x:Key="ErrorText">#FFB4AB</Color>
+    <Color x:Key="ErrorSurface">#4A1C18</Color>
+
+</ResourceDictionary>

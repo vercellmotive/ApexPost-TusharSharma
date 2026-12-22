@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  The look of the app, in one file. Styles without a key are implicit: every control of that type gets them. Styles with
+  a key are asked for by name, and BasedOn builds one on another. OnPlatform is where Android and Windows differ on
+  purpose: pill buttons and round, roomy cards on a phone; square, compact ones on a desktop.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Resources.Styles.Styles">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Colors.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Platform differences -->
+    <OnPlatform x:Key="ButtonCornerRadius" x:TypeArguments="x:Int32">
+        <On Platform="Android" Value="24" />
+        <On Platform="WinUI" Value="4" />
+    </OnPlatform>
+    <OnPlatform x:Key="ButtonPadding" x:TypeArguments="Thickness">
+        <On Platform="Android" Value="24,14" />
+        <On Platform="WinUI" Value="18,8" />
+    </OnPlatform>
+    <OnPlatform x:Key="CardPadding" x:TypeArguments="Thickness">
+        <On Platform="Android" Value="16" />
+        <On Platform="WinUI" Value="14,12" />
+    </OnPlatform>
+    <OnPlatform x:Key="CardCorners" x:TypeArguments="CornerRadius">
+        <On Platform="Android" Value="16" />
+        <On Platform="WinUI" Value="6" />
+    </OnPlatform>
+    <OnPlatform x:Key="BodySize" x:TypeArguments="x:Double">
+        <On Platform="Android" Value="15" />
+        <On Platform="WinUI" Value="14" />
+    </OnPlatform>
+    <OnIdiom x:Key="PagePadding" x:TypeArguments="Thickness" Phone="16,12" Tablet="24,16" Desktop="28,20" />
+
+    <!-- Pages -->
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackground}" />
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource BarBackground}" />
+        <Setter Property="Shell.ForegroundColor" Value="{DynamicResource OnBar}" />
+        <Setter Property="Shell.TitleColor" Value="{DynamicResource OnBar}" />
+    </Style>
+
+    <!-- Text -->
+    <Style x:Key="BaseLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+    </Style>
+    <Style TargetType="Label" BasedOn="{StaticResource BaseLabel}" />
+    <Style x:Key="Strong" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    </Style>
+    <Style x:Key="Headline" TargetType="Label" BasedOn="{StaticResource Strong}">
+        <Setter Property="FontSize" Value="{OnPlatform Android=26, WinUI=24}" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+    <Style x:Key="SectionTitle" TargetType="Label" BasedOn="{StaticResource Strong}">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+    </Style>
+    <Style x:Key="Caption" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{DynamicResource SecondaryText}" />
+    </Style>
+    <Style x:Key="FieldError" TargetType="Label" BasedOn="{StaticResource Caption}">
+        <Setter Property="TextColor" Value="{DynamicResource ErrorText}" />
+    </Style>
+
+    <!-- Buttons -->
+    <Style x:Key="BaseButton" TargetType="Button">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ButtonCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource ButtonPadding}" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+        <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.45" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource BaseButton}" />
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderColor" Value="{DynamicResource Outline}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+        <Setter Property="TextColor" Value="{StaticResource OnBrand}" />
+    </Style>
+
+    <!-- A filter chip or a tab: filled while it is the selected one. The page sets the trigger's condition. -->
+    <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=40, WinUI=32}" />
+        <Setter Property="CornerRadius" Value="{OnPlatform Android=20, WinUI=4}" />
+    </Style>
+
+    <!-- Inputs. The border around them is drawn by FormFieldView, so the native one is removed (see Handlers). -->
+    <Style TargetType="Entry">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryText}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+    </Style>
+    <Style TargetType="Picker">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+        <Setter Property="TitleColor" Value="{DynamicResource SecondaryText}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+    </Style>
+
+    <!-- Surfaces -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+        <Setter Property="Stroke" Value="{DynamicResource Outline}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="{StaticResource CardCorners}" />
+        </Setter>
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+</ResourceDictionary>
