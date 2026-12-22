@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The emulator reaches the developer's machine as 10.0.2.2 and does not trust its development certificate, so the app
+  talks plain HTTP to that one address. Every other host must use HTTPS.
+-->
+<network-security-config>
+	<base-config cleartextTrafficPermitted="false" />
+	<domain-config cleartextTrafficPermitted="true">
+		<domain includeSubdomains="false">10.0.2.2</domain>
+	</domain-config>
+</network-security-config>
