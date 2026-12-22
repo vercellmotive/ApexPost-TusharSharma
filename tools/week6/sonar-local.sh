@@ -36,7 +36,8 @@ node -e '
   fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("</Project>", item));' "$TREE" "$VERSION"
 
 echo "Analysing $REF ($SHA) in $TREE ..."
-(cd "$TREE" && dotnet build ApexPost.slnx --no-incremental -nologo -v q -p:TreatWarningsAsErrors=false -p:NuGetAudit=false) > "$RAW" 2>&1 || true
+# Without the MAUI branch app, which is in ApexPost.slnx since Week 7.
+(cd "$TREE" && SLN=ApexPost.slnx && { [ ! -f ApexPost.Backend.slnf ] || SLN=ApexPost.Backend.slnf; } && dotnet build "$SLN" --no-incremental -nologo -v q -p:TreatWarningsAsErrors=false -p:NuGetAudit=false) > "$RAW" 2>&1 || true
 
 node -e '
   const fs = require("fs");

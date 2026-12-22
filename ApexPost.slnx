@@ -2,6 +2,8 @@
   <Project Path="ApexPost.Admin/ApexPost.Admin.csproj" />
   <Project Path="ApexPost.Api/ApexPost.Api.csproj" />
   <Project Path="ApexPost.Application/ApexPost.Application.csproj" Id="4a52217c-2061-4383-9dc9-0f251654b342" />
+  <!-- The branch app (Weeks 7 and 8) needs the .NET MAUI workload. ApexPost.Backend.slnf is this solution without it. -->
+  <Project Path="ApexPost.Branch/ApexPost.Branch.csproj" />
   <Project Path="ApexPost.Client.Consumer/ApexPost.Client.Consumer.csproj" />
   <Project Path="ApexPost.Client/ApexPost.Client.csproj" />
   <Project Path="ApexPost.Courier.Core/ApexPost.Courier.Core.csproj" />
