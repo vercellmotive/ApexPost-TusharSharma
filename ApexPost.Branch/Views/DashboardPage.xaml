@@ -91,7 +91,7 @@
                 <Label Text="Latest shipments" Style="{StaticResource SectionTitle}" />
 
                 <!-- Five rows at most, so a stack and not a CollectionView, which must not sit in a ScrollView. -->
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Summary.Latest}" Spacing="10">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Latest}" Spacing="10">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <controls:ShipmentCard>

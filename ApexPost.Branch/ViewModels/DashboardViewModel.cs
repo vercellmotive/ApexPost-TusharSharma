@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
@@ -18,6 +19,12 @@ public sealed class DashboardViewModel : ViewModelBase
         LoadCommand = BusyCommand(() => RunAsync(async () =>
         {
             Summary = await _data.GetDashboardAsync();
+            Latest.Clear();
+            foreach (var shipment in Summary.Latest)
+            {
+                Latest.Add(shipment);
+            }
+
             LoadedAt = DateTime.Now;
         }));
 
@@ -40,6 +47,9 @@ public sealed class DashboardViewModel : ViewModelBase
         get;
         private set => SetProperty(ref field, value);
     }
+
+    /// <summary>The newest shipments, for the rows under the cards.</summary>
+    public ObservableCollection<ShipmentResponse> Latest { get; } = [];
 
     public DateTime? LoadedAt
     {
