@@ -17,8 +17,8 @@ public partial class App : Application
         InitializeComponent();
         ThemeService.ApplySaved(this);
 
-        // The one line that chooses the data. Week 8 replaces it with the live API.
-        _data = new InMemoryShipmentDataService();
+        // The one line that chooses the data: InMemoryShipmentDataService() for Week 7's sample data, or the live API.
+        _data = new ApiShipmentDataService(ApiEnvironment.BaseAddress);
         _data.SessionExpired += (_, _) => ShowSignIn("Session expired. Sign in again.");
     }
 
