@@ -12,6 +12,7 @@ public abstract class ViewModelBase : ObservableObject
 {
     private readonly List<IRelayCommand> _commands = [];
     private Func<Task>? _lastWork;
+    private Func<Task>? _nextLoad;
 
     protected ViewModelBase() => RetryCommand = BusyCommand(RetryAsync);
 
@@ -55,6 +56,22 @@ public abstract class ViewModelBase : ObservableObject
         return command;
     }
 
+    /// <summary>
+    /// The command of a page that appears. While another call runs it is not refused, as a button is, but waits and loads when
+    /// that call ends: the call may have asked for something else, such as the list before a dashboard card chose a status.
+    /// </summary>
+    protected RelayCommand AppearingLoad(Func<Task> load) => new(() =>
+    {
+        if (IsBusy)
+        {
+            _nextLoad = load;
+        }
+        else
+        {
+            _ = RunAsync(load); // It lets no error out.
+        }
+    });
+
     /// <summary>A command that opens another page. It works while the screen is loading, because it needs no answer.</summary>
     protected AsyncRelayCommand NavigationCommand(Func<object?, Task> execute) => new(execute, ShowFault);
 
@@ -71,7 +88,7 @@ public abstract class ViewModelBase : ObservableObject
 
     /// <summary>
     /// Runs work that calls the API: sets <see cref="IsBusy"/>, clears the old message, and turns a failure into a
-    /// message instead of a crash. Returns whether the work finished.
+    /// message instead of a crash. A load that waited for the work runs after it. Returns whether the last of them finished.
     /// </summary>
     protected async Task<bool> RunAsync(Func<Task> work)
     {
@@ -80,8 +97,27 @@ public abstract class ViewModelBase : ObservableObject
             return false;
         }
 
-        _lastWork = work;
         IsBusy = true;
+        try
+        {
+            var finished = await TryAsync(work);
+            while (_nextLoad is { } load)
+            {
+                _nextLoad = null;
+                finished = await TryAsync(load);
+            }
+
+            return finished;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task<bool> TryAsync(Func<Task> work)
+    {
+        _lastWork = work;
         ShowMessage(null);
         try
         {
@@ -90,7 +126,8 @@ public abstract class ViewModelBase : ObservableObject
         }
         catch (DataServiceException exception) when (exception.Kind == ServiceErrorKind.SessionExpired)
         {
-            // App has already put the sign-in page on screen, with the "Session expired" notice. Nothing to show here.
+            // App has already put the sign-in page on screen, with the "Session expired" notice. Nothing to show or load here.
+            _nextLoad = null;
         }
         catch (DataServiceException exception)
         {
@@ -100,10 +137,6 @@ public abstract class ViewModelBase : ObservableObject
         {
             Debug.WriteLine(exception);
             ShowFault(exception);
-        }
-        finally
-        {
-            IsBusy = false;
         }
 
         return false;

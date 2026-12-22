@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:ApexPost.Branch"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
-             controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
+             controls:PageEvents.AppearingCommand="{Binding AppearingCommand}"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
              Title="Shipments">
 

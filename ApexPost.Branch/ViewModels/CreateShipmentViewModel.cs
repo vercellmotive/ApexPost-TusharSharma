@@ -7,12 +7,15 @@ namespace ApexPost.Branch.ViewModels;
 /// <summary>The New shipment page. The API gives every new shipment the Created status.</summary>
 public sealed class CreateShipmentViewModel : ShipmentFormViewModel
 {
+    /// <summary>True once the API has given codes. The number in the picker does not tell: a typed code is added there too.</summary>
+    private bool _branchesLoaded;
+
     public CreateShipmentViewModel(IShipmentDataService data)
-        : base(data) => LoadCommand = BusyCommand(() => RunAsync(LoadBranchesAsync), () => Branches.Count == 1);
+        : base(data) => LoadCommand = BusyCommand(() => RunAsync(LoadBranchesAsync), () => !_branchesLoaded);
 
     public override bool IsNew => true;
 
-    /// <summary>Fetches the branch codes when the page is shown, until there are some besides the choice to type one.</summary>
+    /// <summary>Fetches the branch codes when the page is shown, until the API has given some.</summary>
     public AsyncRelayCommand LoadCommand { get; }
 
     protected override async Task SaveAsync()
@@ -57,10 +60,13 @@ public sealed class CreateShipmentViewModel : ShipmentFormViewModel
 
     private async Task LoadBranchesAsync()
     {
-        foreach (var code in await Data.GetBranchCodesAsync())
+        var codes = await Data.GetBranchCodesAsync();
+        foreach (var code in codes.Where(code => !Branches.Contains(code)))
         {
             Branches.Add(code);
         }
+
+        _branchesLoaded = codes.Count > 0;
 
         // No shipment yet, so no code is known: open the text field at once.
         if (Branches.Count == 1)
