@@ -16,6 +16,7 @@
             <converters:StatusToTextConverter x:Key="StatusText" />
             <converters:LocalTimeConverter x:Key="LocalTime" />
             <converters:HasValueConverter x:Key="HasValue" />
+            <converters:WidthToColumnsConverter x:Key="WidthToColumns" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

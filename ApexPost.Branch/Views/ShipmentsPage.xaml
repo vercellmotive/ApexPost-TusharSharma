@@ -67,7 +67,8 @@
                                     CanRetry="{Binding CanRetry}"
                                     RetryCommand="{Binding RetryCommand}" />
 
-            <CollectionView Grid.Row="3"
+            <CollectionView x:Name="List"
+                            Grid.Row="3"
                             ItemsSource="{Binding Shipments}"
                             SelectionMode="Single"
                             SelectedItem="{Binding SelectedShipment}"
@@ -75,9 +76,9 @@
                             SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}"
                             AutomationId="ShipmentList">
                 <CollectionView.ItemsLayout>
-                    <!-- One column on a phone, two on a desktop. -->
+                    <!-- One column on a phone or in a narrow window, two or three where there is room. -->
                     <GridItemsLayout Orientation="Vertical"
-                                     Span="{OnIdiom Phone=1, Default=2}"
+                                     Span="{Binding Width, Source={x:Reference List}, Converter={StaticResource WidthToColumns}, ConverterParameter=330}"
                                      HorizontalItemSpacing="10"
                                      VerticalItemSpacing="10" />
                 </CollectionView.ItemsLayout>
