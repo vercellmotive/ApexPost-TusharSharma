@@ -682,9 +682,14 @@ at the student's request.
   With the student's approval it also installed the MAUI workload for the .NET 10 SDK and ran the commands above on a fresh
   clone. That showed two more mistakes, now corrected: the command for Windows did not build the app, and the project did not
   fix its MAUI version.
+- **What was changed after a second review:** it was prepared with Claude too, and found two loading faults and a gap in
+  `docs/GIT-HISTORY.md`. Claude Code fixed them on the branch `week7-8-loading-fixes`: a dashboard card tapped while the list
+  still loads now gets its own list, and the branch codes are asked for again after a failed load, also when a typed code has
+  been saved since. A small test program, not in the repository, ran the old and the new ViewModels against a simulated slow
+  and failing service: the old ones showed both faults, the new ones neither.
 - **What the student did:** gave the tool the brief, with the rule that every tool used must be declared; decided when the
-  work was pushed; opened and merged pull request #34; had the merged work evaluated, and decided that its findings were
-  to be fixed.
+  work was pushed; opened and merged pull requests #34 and #35; had the merged work evaluated twice, and decided that the
+  findings were to be fixed.
 - **What it did not do:** no back-end code was changed, and no real data, password or token is in the repository or the
   screenshots.
 

@@ -288,7 +288,8 @@ December 2026 (parents `7afe9a8` and `eecc5ac`).
 ## Weeks 7 and 8: fixes after the review (`week7-8-review-fixes`)
 
 The branch starts from `master` at `2df9479`, the merge of PR #34, and fixes the findings of a review of the merged work, one
-topic per commit. The last commit, which completes this section, is not in the table.
+topic per commit. The branch was merged into `master` through [PR #35](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/35) as `4b1b516` on 22 December 2026
+(parents `2df9479` and `6ef7205`).
 
 | Commit | Date | Message |
 |---|---|---|
@@ -303,6 +304,23 @@ topic per commit. The last commit, which completes this section, is not in the t
 | `38ba93c` | 2026-12-22 | docs(branch): design document: the changes after the review, two corrections and the parts it did not mention |
 | `1dc918b` | 2026-12-22 | docs: AI usage note says what the student did; the merge of PR #34; how to run both apps at once; the SDK 10 cause |
 | `80c15cc` | 2026-12-22 | fix(branch): one MAUI version for every SDK; with the older one of SDK 10 the Sign in button could stay disabled |
+| `6ef7205` | 2026-12-22 | docs: the app builds with the .NET 10 SDK; the right command for Windows; what the workload install changed |
+
+## Weeks 7 and 8: loading fixes after the second review (`week7-8-loading-fixes`)
+
+The branch starts from `master` at `4b1b516`, the merge of PR #35. It fixes the two loading faults that a second review found,
+and completes this document.
+
+| Commit | Date | Message |
+|---|---|---|
+| `4a5db0c` | 2026-12-22 | fix(branch): a dashboard card tapped during a load gets its own list; a failed load of the branch codes is made up for later |
+
+One more commit holds the documents. A commit cannot contain its own hash, nor a branch the hash of its own merge. Git has
+both, and this command lists every merge into `master` with its pull request:
+
+```powershell
+git log --merges --first-parent --format="%h %ad %s" --date=short master
+```
 
 ## Early commit messages
 
