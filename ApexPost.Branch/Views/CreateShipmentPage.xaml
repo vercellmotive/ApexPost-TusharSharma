@@ -5,6 +5,7 @@
              xmlns:views="clr-namespace:ApexPost.Branch.Views"
              controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
              x:Class="ApexPost.Branch.Views.CreateShipmentPage"
+             SafeAreaEdges="All"
              Title="New shipment">
 
     <ScrollView>

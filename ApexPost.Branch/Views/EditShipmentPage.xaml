@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:views="clr-namespace:ApexPost.Branch.Views"
              x:Class="ApexPost.Branch.Views.EditShipmentPage"
+             SafeAreaEdges="All"
              Title="Edit shipment">
 
     <ScrollView>
