@@ -1,4 +1,7 @@
 using Android.Content.Res;
+using AndroidX.Core.View;
+using ApexPost.Branch.Services;
+using ApexPost.Branch.Views;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 
@@ -21,5 +24,15 @@ public static partial class HandlerCustomisations
             handler.PlatformView.SetAllCaps(false);
             handler.PlatformView.LetterSpacing = 0;
             handler.PlatformView.StateListAnimator = null;
+        });
+
+    static partial void TintStatusBarIcons() =>
+        PageHandler.Mapper.AppendToMapping("ApexStatusBar", (_, view) =>
+        {
+            // Pages in the Shell have the navy bar behind the icons. The sign-in page has only its own background.
+            if (Platform.CurrentActivity?.Window is { } window)
+            {
+                WindowCompat.GetInsetsController(window, window.DecorView)!.AppearanceLightStatusBars = view is SignInPage && !ThemeService.IsDark;
+            }
         });
 }

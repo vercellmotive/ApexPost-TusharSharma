@@ -28,6 +28,12 @@ public partial class App : Application
         if (DeviceInfo.Idiom == DeviceIdiom.Desktop)
         {
             (window.Width, window.Height, window.MinimumWidth, window.MinimumHeight) = (1180, 860, 760, 600);
+
+            // Windows colours the title for its own theme, not the app's: black on the dark theme. So the app colours it.
+            var titleBar = new TitleBar { Title = window.Title };
+            titleBar.SetDynamicResource(VisualElement.BackgroundColorProperty, "Surface");
+            titleBar.SetDynamicResource(TitleBar.ForegroundColorProperty, "PrimaryText");
+            window.TitleBar = titleBar;
         }
 
         return window;

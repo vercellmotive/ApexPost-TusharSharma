@@ -10,6 +10,7 @@ public static partial class HandlerCustomisations
     {
         RemoveNativeInputBorder();
         StyleNativeButton();
+        TintStatusBarIcons();
     }
 
     /// <summary>Entry and Picker: FormFieldView draws the border and the error state, so the native line or box goes.</summary>
@@ -17,4 +18,7 @@ public static partial class HandlerCustomisations
 
     /// <summary>Button: flat, with its text as written, on Android; an amber keyboard focus ring on Windows.</summary>
     static partial void StyleNativeButton();
+
+    /// <summary>Page, Android only: dark clock and battery icons where the page behind them is light.</summary>
+    static partial void TintStatusBarIcons();
 }

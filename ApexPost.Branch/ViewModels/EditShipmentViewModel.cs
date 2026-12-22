@@ -103,7 +103,7 @@ public sealed class EditShipmentViewModel : ShipmentFormViewModel
             {
                 await Data.DeleteShipmentAsync(_shipment.TrackingNumber);
 
-                // The details page below is about a shipment that is gone, so go straight back to the list.
+                // The details page below is about a shipment that is gone, so skip it.
                 await Shell.Current.Navigation.PopToRootAsync();
             });
         }
