@@ -17,7 +17,7 @@ dotnet tool restore
 ```
 
 ```bash
-dotnet restore ApexPost.slnx
+dotnet restore ApexPost.Backend.slnf
 ```
 
 2. Set the connection string for your server. It stays out of source control. On LocalDB, for example:
@@ -65,7 +65,7 @@ dotnet ef migrations script --idempotent --project ApexPost.Infrastructure --sta
 Every test runs from Visual Studio Test Explorer or from the command line, with nothing to install or configure beyond the .NET 10 SDK. SQLite runs in memory, Couchbase Lite in a temporary folder, and the API and web app in process:
 
 ```bash
-dotnet test ApexPost.slnx
+dotnet test ApexPost.Backend.slnf
 ```
 
 | Project | Level | What it holds |
@@ -90,7 +90,7 @@ dotnet test ApexPost.Specs
 ```
 
 ```bash
-dotnet test ApexPost.slnx --filter "FullyQualifiedName~ShipmentService"
+dotnet test ApexPost.Backend.slnf --filter "FullyQualifiedName~ShipmentService"
 ```
 
 To check that every test follows the naming and Arrange-Act-Assert rules in `TESTING-STRATEGY.md` section 7, run this. It needs only Python 3 and exits with 1 if any test breaks a rule:
@@ -102,13 +102,13 @@ python3 tools/check-test-conventions.py
 The SQL Server tests are reported as skipped unless a server is configured. Point them at a server you control: each run creates and drops its own disposable database and never touches `ApexPostDb`:
 
 ```bash
-APEXPOST_TEST_SQLSERVER="Server=localhost;User Id=<user>;Password=<password>;TrustServerCertificate=True" dotnet test ApexPost.slnx
+APEXPOST_TEST_SQLSERVER="Server=localhost;User Id=<user>;Password=<password>;TrustServerCertificate=True" dotnet test ApexPost.Backend.slnf
 ```
 
 Code coverage (coverlet, free) and its summary (ReportGenerator, a local tool in `dotnet-tools.json`):
 
 ```bash
-dotnet test ApexPost.slnx --collect:"XPlat Code Coverage" --results-directory TestResults
+dotnet test ApexPost.Backend.slnf --collect:"XPlat Code Coverage" --results-directory TestResults
 ```
 
 ```bash
@@ -556,6 +556,114 @@ token were kept in files in the user profile, never in the repository or in any 
 in DEBUGGING-LOG.md (breakpoint conditions, tracepoints) need typing in Visual Studio, which Claude Code is not allowed to
 do on this machine, so those screenshots are taken by the student.
 
+## Weeks 7 and 8: the branch app (.NET MAUI)
+
+`ApexPost.Branch` is the counter staff's app for **Android and Windows**: sign in, dashboard, shipments, details with scan
+history, new, edit and delete, and settings. It is one MAUI project that references only `ApexPost.Client` and uses
+ApexPost API v2 for everything. [`MAUI-DESIGN.md`](MAUI-DESIGN.md) explains the design, the layouts, MVVM, navigation, the
+screen-to-endpoint table and what the API does not support. The screenshots are in [`docs/week7-8`](docs/week7-8/README.md).
+
+### 1. Start the API
+
+The database and secrets are the ones from "Requirements and run" above. Start the API for the platform you will run:
+
+| App on | API address in the app | Start the API with |
+|---|---|---|
+| Windows | `https://localhost:7180` | `dotnet run --project ApexPost.Api --launch-profile https` |
+| Android emulator | `http://10.0.2.2:5180` | the two commands below |
+
+For the emulator, in PowerShell:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+```
+
+```powershell
+dotnet run --project ApexPost.Api --no-launch-profile --urls http://localhost:5180
+```
+
+`10.0.2.2` is how the emulator reaches the computer it runs on. The emulator does not trust the ASP.NET Core development
+certificate, so it uses plain HTTP, **in Development only**. The `https` profile also listens on port 5180, but it answers
+every HTTP request with a redirect to HTTPS, which the emulator cannot follow. That is why the API runs with HTTP alone
+here. The two can run at the same time in two terminals, on the same database.
+
+Both addresses are in one place, [`ApexPost.Branch/Services/ApiEnvironment.cs`](ApexPost.Branch/Services/ApiEnvironment.cs).
+Settings in the app shows the one in use. If Windows does not trust the development certificate yet, run
+`dotnet dev-certs https --trust` once.
+
+### 2. Run the app
+
+It needs the .NET MAUI workload for the .NET 10 SDK (see "Tools used" below for how it was built on the author's machine):
+
+```powershell
+dotnet workload install maui-android maui-windows
+```
+
+On Windows:
+
+```powershell
+dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0 -t:Run
+```
+
+On a running Android emulator:
+
+```powershell
+dotnet build ApexPost.Branch -f net10.0-android -t:Run
+```
+
+In Visual Studio, set `ApexPost.Branch` as the start-up project and choose **Windows Machine** or the emulator in the run
+menu. If the build stops with `NETSDK1147` ("the following workloads must be installed"), the installed workload does not
+match the SDK: run the install command above again, as an administrator.
+
+Sign in with the **Administrator** account from "Demo staff accounts" to change shipments, or the **Auditor** account to
+see the API refuse a change (403). The API gives no token to the clerk and manager accounts, and the app shows its reason.
+
+**Without the API:** `App.xaml.cs` creates the data service in one line. Change it to
+`new InMemoryShipmentDataService()` for sample data; no page or ViewModel changes.
+
+### Building the solution with and without MAUI
+
+`ApexPost.Branch` is in `ApexPost.slnx`, so building that solution now needs the MAUI workload. `ApexPost.Backend.slnf` is
+the same solution without the app, for a computer or build server that has no workload. The test commands in this README
+use it. `ApexPost.Mobile.slnx` holds the two MAUI apps alone.
+
+### Tools used (Weeks 7 and 8)
+
+The assignment names .NET MAUI, the Android emulator and Windows. Everything else that was used is listed here too.
+
+| Tool | Used for | In the repository? |
+|---|---|---|
+| Claude Code (model Claude Opus 5.6) | See "AI usage" below | Commits carry a `Co-Authored-By` trailer |
+| .NET SDK 11.0.101 | Building the app's `net10.0-android` and `net10.0-windows` targets. On this machine the MAUI workload of SDK 10.0.405, which `global.json` selects, stops with `NETSDK1147`, and nothing was installed or repaired. The app still targets .NET 10; the build was started from a folder outside the repository, so `global.json` did not apply | No |
+| .NET SDK 10.0.405 | The API and the test suite | `global.json` |
+| Android SDK: emulator 35.5.10 with a Pixel 7, Android 16 image; `adb`; `uiautomator` | Running the app, tapping through the flows and taking the Android screenshots | Screenshots only |
+| Windows PowerShell 5.1 with UI Automation and `PrintWindow` | Clicking through the flows on Windows and taking the screenshots of the app's own window | Screenshots only |
+| Node.js 24, Git Bash, curl | Small scripts: test data through the API, driving the emulator, reaching the sign-in limit | No |
+| The API's own `POST /dev/token` (Development only) | A courier token to add scans to the sample shipments, because couriers cannot sign in with a staff account | Already there (Week 4) |
+| SQL Server LocalDB | The API's database | Already there |
+| Mermaid | The diagrams in `MAUI-DESIGN.md`, drawn by GitHub | Yes |
+| Open Sans | The app's font, from the .NET MAUI project template | Yes |
+
+The app's only NuGet package is `Microsoft.Maui.Controls`: no MVVM toolkit, no DI container, no control library.
+
+The existing test suite was rerun with the app in the solution (`dotnet test ApexPost.Backend.slnf`, 22 December 2026):
+**880 passed, 0 failed, 36 skipped**, the same as after Week 6. The skipped tests need `APEXPOST_TEST_SQLSERVER`.
+
+### AI usage (Weeks 7 and 8)
+
+Weeks 7 and 8 were done with **Claude Code**, Anthropic's coding agent (model Claude Opus 5.6), working in this repository
+at the student's request.
+
+- **What for:** it wrote the app (XAML, ViewModels, services, handler customisations, the SVG icons), `MAUI-DESIGN.md`, this
+  section and the screenshot index. It built the app, ran every flow on Windows and on the Android emulator against the
+  live API, took the screenshots and ran the test suite.
+- **What was changed after its first version:** running the app showed mistakes, which were then fixed. A Windows hover
+  colour that crashed the app at start-up became a focus ring; the request timeout went from 15 to 30 seconds, because the
+  first sign-in on a cold database took longer; a duplicate tracking number is now marked at its field; forms stay above
+  the Android keyboard; the status bar icons and the Windows title are readable in both themes.
+- **What it did not do:** no back-end code was changed, and no real data, password or token is in the repository or the
+  screenshots.
+
 ## Solution layout
 
 - `ApexPost.Domain`: entities, rules, events, enums, value objects. It references nothing.
@@ -573,6 +681,7 @@ do on this machine, so those screenshots are taken by the student.
 - `ApexPost.Observability`: Week 6, the Serilog and OpenTelemetry set-up and the log masking shared by the API, the web app and the admin panel.
 - `ApexPost.Courier.Core`: Week 4 Part D, the courier app's logic: typed API client, handlers, resilience, JSON, sync and view models.
 - `ApexPost.Courier`: the .NET MAUI courier app (in `ApexPost.Mobile.slnx`, because it needs the MAUI workload).
+- `ApexPost.Branch`: Weeks 7 and 8, the .NET MAUI branch app for Android and Windows. It references only `ApexPost.Client`.
 - `ApexPost.UnitTests`, `ApexPost.IntegrationTests`, `ApexPost.Specs`: the Week 5 test suites, by level (see "Tests" above and `TESTING-STRATEGY.md`).
 - `ApexPost.Testing`: test doubles and factories shared by the three test projects. It holds no tests.
 

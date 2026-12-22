@@ -28,8 +28,10 @@ analyse() { # directory key version extra-build-args
       /d:sonar.exclusions="**/Migrations/**,**/Generated/**,**/wwwroot/lib/**,docs/**,contracts/**,sql/**" \
       /d:sonar.coverage.exclusions="ApexPost.UnitTests/**,ApexPost.IntegrationTests/**,ApexPost.Specs/**,ApexPost.Testing/**,tools/**,ApexPost.Client/Generated/**,ApexPost.Client.Consumer/**,ApexPost.Courier.Offline.Harness/**" \
       /d:sonar.cpd.exclusions="**/*Tests.cs,ApexPost.Client/Generated/**" 2>&1 | mask | grep -E -i "SonarScanner for|error|warn|failed|exit code|success" | grep -v -i token || true
-    dotnet build ApexPost.slnx --no-incremental -nologo -v q $extra | grep -E "Warn|Error|rror\(s\)" | tail -3
-    dotnet test ApexPost.slnx --no-build -nologo -v q --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults | grep -E "Passed!|Failed!" || true
+    # Without the MAUI branch app, which is in ApexPost.slnx since Week 7.
+    SLN=ApexPost.slnx; [ -f ApexPost.Backend.slnf ] && SLN=ApexPost.Backend.slnf
+    dotnet build "$SLN" --no-incremental -nologo -v q $extra | grep -E "Warn|Error|rror\(s\)" | tail -3
+    dotnet test "$SLN" --no-build -nologo -v q --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults | grep -E "Passed!|Failed!" || true
     MSYS2_ARG_CONV_EXCL='*' dotnet sonarscanner end /d:sonar.token="$TOKEN" 2>&1 | mask | grep -E -i "analysis successful|execution success|error|failed|exit code|quality gate|post-processing succeeded" | grep -v -i token || true
   )
 }

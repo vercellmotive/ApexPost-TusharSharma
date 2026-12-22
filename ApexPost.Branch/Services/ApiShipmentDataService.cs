@@ -1,0 +1,147 @@
+using ApexPost.Branch.Models;
+using ApexPost.Client;
+
+namespace ApexPost.Branch.Services;
+
+/// <summary>The live data service: every call goes to ApexPost API v2 through the Week 4 typed client.</summary>
+public sealed class ApiShipmentDataService : IShipmentDataService
+{
+    /// <summary>The largest page the API returns.</summary>
+    private const int LargestPage = 50;
+
+    private readonly BearerTokenHandler _token = new();
+    private readonly ApexPostClient _client;
+
+    public ApiShipmentDataService(Uri baseAddress)
+    {
+        ArgumentNullException.ThrowIfNull(baseAddress);
+        Source = $"Live API at {baseAddress.GetLeftPart(UriPartial.Authority)}";
+
+        // One HttpClient for the life of the app. The first request after the API has started can take 15 seconds on a slow
+        // computer, so only 30 seconds without an answer count as unreachable.
+        _client = new ApexPostClient(new HttpClient(_token) { BaseAddress = baseAddress, Timeout = TimeSpan.FromSeconds(30) });
+    }
+
+    public string Source { get; }
+
+    public StaffSession? Session { get; private set; }
+
+    public event EventHandler? SessionExpired;
+
+    public async Task SignInAsync(string email, string password)
+    {
+        SignOut();
+        var answer = await CallAsync(() => _client.SignInAsync(new SignInRequest { Email = email, Password = password }), signingIn: true);
+        _token.Token = answer.AccessToken;
+        Session = new StaffSession(answer.DisplayName, email, string.Join(", ", answer.Roles), answer.ExpiresAtUtc);
+    }
+
+    public void SignOut()
+    {
+        _token.Token = null;
+        Session = null;
+    }
+
+    public Task<DashboardSummary> GetDashboardAsync() => CallAsync(async () =>
+    {
+        // The API has no summary endpoint. A page of one shipment per status is enough: its totalCount is the number.
+        var counts = await Task.WhenAll(Enum.GetValues<ShipmentStatus>().Select(CountAsync));
+        var latest = await _client.ListShipmentsAsync(1, LargestPage);
+        return new DashboardSummary(
+            await CountCreatedTodayAsync(latest),
+            counts[(int)ShipmentStatus.Created],
+            counts[(int)ShipmentStatus.InTransit],
+            counts[(int)ShipmentStatus.OutForDelivery],
+            counts[(int)ShipmentStatus.Delivered],
+            counts[(int)ShipmentStatus.Failed],
+            latest.Items.Take(5).ToList());
+    });
+
+    public Task<PagedResponseOfShipmentResponse> GetShipmentsAsync(ShipmentQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
+        return CallAsync(() => search is not null && search.StartsWith("APX", StringComparison.OrdinalIgnoreCase)
+            ? FindByTrackingNumberAsync(search.ToUpperInvariant(), query)
+            : _client.ListShipmentsAsync(query.Page, query.PageSize, query.Status, search));
+    }
+
+    public Task<ShipmentResponse> GetShipmentAsync(string trackingNumber) =>
+        CallAsync(() => _client.GetShipmentAsync(trackingNumber));
+
+    public Task<IReadOnlyList<ScanResponse>> GetScansAsync(string trackingNumber) =>
+        CallAsync<IReadOnlyList<ScanResponse>>(async () => (await _client.ListScansAsync(trackingNumber)).ToList());
+
+    public Task<IReadOnlyList<string>> GetBranchCodesAsync() => CallAsync<IReadOnlyList<string>>(async () =>
+    {
+        // v2 has no branch endpoint, so the codes offered are those on the latest shipments (MAUI-DESIGN.md, section 9).
+        var latest = await _client.ListShipmentsAsync(1, LargestPage);
+        return latest.Items.Select(shipment => shipment.OriginBranchCode).Distinct().Order(StringComparer.Ordinal).ToList();
+    });
+
+    public Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request) =>
+        CallAsync(() => _client.CreateShipmentAsync(request));
+
+    public Task<ShipmentResponse> UpdateShipmentAsync(string trackingNumber, UpdateShipmentRequest request) =>
+        CallAsync(() => _client.UpdateShipmentAsync(trackingNumber, request));
+
+    public Task<ShipmentResponse> ChangeStatusAsync(string trackingNumber, ShipmentStatus status) =>
+        CallAsync(() => _client.UpdateShipmentStatusAsync(trackingNumber, new UpdateStatusRequest { Status = status }));
+
+    public Task DeleteShipmentAsync(string trackingNumber) => CallAsync(async () =>
+    {
+        await _client.DeleteShipmentAsync(trackingNumber);
+        return true;
+    });
+
+    private async Task<int> CountAsync(ShipmentStatus status) =>
+        (await _client.ListShipmentsAsync(1, 1, status)).TotalCount;
+
+    /// <summary>The list is newest first, so counting stops at the first shipment made before today.</summary>
+    private async Task<int> CountCreatedTodayAsync(PagedResponseOfShipmentResponse page)
+    {
+        var today = DateTime.Today;
+        var count = 0;
+        while (true)
+        {
+            var fromToday = page.Items.Count(shipment => shipment.CreatedAtUtc.LocalDateTime >= today);
+            count += fromToday;
+            if (fromToday < page.Items.Count || page.Page >= page.TotalPages)
+            {
+                return count;
+            }
+
+            page = await _client.ListShipmentsAsync(page.Page + 1, page.PageSize);
+        }
+    }
+
+    /// <summary>The list endpoint filters by status and city only, so a tracking number is looked up directly.</summary>
+    private async Task<PagedResponseOfShipmentResponse> FindByTrackingNumberAsync(string trackingNumber, ShipmentQuery query)
+    {
+        var shipment = await _client.FindShipmentAsync(trackingNumber);
+        ShipmentResponse[] items = shipment is null || (query.Status is { } status && shipment.Status != status) ? [] : [shipment];
+        return new PagedResponseOfShipmentResponse { Items = items, Page = 1, PageSize = query.PageSize, TotalCount = items.Length, TotalPages = items.Length };
+    }
+
+    /// <summary>The one way out to the API: it maps every failure, and ends the session on a 401.</summary>
+    private async Task<T> CallAsync<T>(Func<Task<T>> call, bool signingIn = false)
+    {
+        try
+        {
+            return await call();
+        }
+        catch (Exception exception)
+        {
+            var error = ApiErrorMapper.Map(exception, signingIn);
+
+            // Several calls can fail together (the dashboard sends seven). Only the first one ends the session.
+            if (error.Kind == ServiceErrorKind.SessionExpired && Session is not null)
+            {
+                SignOut();
+                SessionExpired?.Invoke(this, EventArgs.Empty);
+            }
+
+            throw error;
+        }
+    }
+}

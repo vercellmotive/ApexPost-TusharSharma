@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ApexPost.Branch"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.SettingsPage"
+             Title="Settings">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16" MaximumWidthRequest="640">
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="Dark theme" Style="{StaticResource Strong}" />
+                            <Label Text="Changes every page at once, and is remembered." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding IsDarkTheme}"
+                                VerticalOptions="Center"
+                                AutomationId="DarkTheme"
+                                SemanticProperties.Description="Dark theme" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <Label Grid.ColumnSpan="2" Text="Connection" Style="{StaticResource SectionTitle}" />
+                        <Label Grid.Row="1" Text="API address" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding ApiAddress}" AutomationId="ApiAddress" />
+                        <Label Grid.Row="2" Text="Data from" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Source}" />
+                        <Label Grid.Row="3" Text="Signed in as" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Session.Email}" />
+                        <Label Grid.Row="4" Text="Until" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="4"
+                               Grid.Column="1"
+                               Text="{Binding Session.ExpiresAtUtc, Converter={StaticResource LocalTime}, StringFormat='{0:HH:mm, d MMM yyyy}'}" />
+                    </Grid>
+                </Border>
+
+                <Button Text="Sign out"
+                        HorizontalOptions="Start"
+                        Style="{StaticResource DangerButton}"
+                        Command="{Binding SignOutCommand}"
+                        AutomationId="SignOut" />
+                <BoxView HeightRequest="84" Color="Transparent" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomBar ActiveRoute="{x:Static local:Routes.Settings}" />
+    </Grid>
+
+</ContentPage>

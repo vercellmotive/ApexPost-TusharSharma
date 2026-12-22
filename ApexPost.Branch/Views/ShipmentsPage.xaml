@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ApexPost.Branch"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
+             x:Class="ApexPost.Branch.Views.ShipmentsPage"
+             Title="Shipments">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Refresh" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <!-- AbsoluteLayout, because two things float over the list: the New shipment button and the bottom bar. -->
+    <AbsoluteLayout>
+
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1"
+              AbsoluteLayout.LayoutFlags="All"
+              RowDefinitions="Auto,Auto,Auto,*,Auto"
+              RowSpacing="10"
+              Padding="{StaticResource PagePadding}">
+
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <controls:FormFieldView Title="City or tracking number">
+                    <Entry Text="{Binding SearchText}"
+                           Placeholder="Sydney or APX-10000001"
+                           ReturnType="Search"
+                           ReturnCommand="{Binding SearchCommand}"
+                           IsSpellCheckEnabled="False"
+                           ClearButtonVisibility="WhileEditing"
+                           AutomationId="Search"
+                           SemanticProperties.Description="Search by city or tracking number" />
+                </controls:FormFieldView>
+                <Button Grid.Column="1" Text="Search" VerticalOptions="End" Command="{Binding SearchCommand}" AutomationId="SearchButton" />
+                <Button Grid.Column="2"
+                        Text="Clear"
+                        VerticalOptions="End"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ClearCommand}"
+                        AutomationId="ClearButton" />
+            </Grid>
+
+            <!-- FlexLayout: the chips wrap onto a second line on a phone and stay on one on a desktop. -->
+            <FlexLayout Grid.Row="1" Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding StatusFilters}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Button Text="{Binding Text}"
+                                Margin="0,0,8,8"
+                                Style="{StaticResource ChipButton}"
+                                AutomationId="{Binding Text, StringFormat='Filter-{0}'}"
+                                Command="{Binding SelectStatusCommand, Source={RelativeSource AncestorType={x:Type viewmodels:ShipmentsViewModel}}}"
+                                CommandParameter="{Binding}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                                    <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <controls:MessageBanner Grid.Row="2"
+                                    Message="{Binding Message}"
+                                    CanRetry="{Binding CanRetry}"
+                                    RetryCommand="{Binding RetryCommand}" />
+
+            <CollectionView Grid.Row="3"
+                            ItemsSource="{Binding Shipments}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedShipment}"
+                            SelectionChangedCommand="{Binding OpenShipmentCommand}"
+                            SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}"
+                            AutomationId="ShipmentList">
+                <CollectionView.ItemsLayout>
+                    <!-- One column on a phone, two on a desktop. -->
+                    <GridItemsLayout Orientation="Vertical"
+                                     Span="{OnIdiom Phone=1, Default=2}"
+                                     HorizontalItemSpacing="10"
+                                     VerticalItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <controls:ShipmentCard AutomationId="{Binding TrackingNumber}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="No shipments to show" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
+                        <Label Text="Try another status, a whole city name, or a full tracking number."
+                               Style="{StaticResource Caption}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            <HorizontalStackLayout Grid.Row="4" Spacing="8" Margin="0,0,0,84">
+                <Button Text="‹" Style="{StaticResource ChipButton}" Command="{Binding PreviousPageCommand}" AutomationId="PreviousPage" SemanticProperties.Description="Previous page" />
+                <Button Text="›" Style="{StaticResource ChipButton}" Command="{Binding NextPageCommand}" AutomationId="NextPage" SemanticProperties.Description="Next page" />
+                <Label Text="{Binding PageText}" Style="{StaticResource Caption}" VerticalOptions="Center" AutomationId="PageText" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <ActivityIndicator AbsoluteLayout.LayoutBounds="0.5,0.5,48,48"
+                           AbsoluteLayout.LayoutFlags="PositionProportional"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}" />
+
+        <Button AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
+                AbsoluteLayout.LayoutFlags="PositionProportional"
+                Margin="0,0,16,92"
+                Text="+ New"
+                BackgroundColor="{StaticResource BrandAmber}"
+                TextColor="{StaticResource BrandNavy}"
+                Command="{Binding NewShipmentCommand}"
+                AutomationId="FloatingNew"
+                SemanticProperties.Description="New shipment" />
+
+        <controls:BottomBar AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"
+                            AbsoluteLayout.LayoutFlags="PositionProportional"
+                            ActiveRoute="{x:Static local:Routes.Shipments}" />
+    </AbsoluteLayout>
+
+</ContentPage>

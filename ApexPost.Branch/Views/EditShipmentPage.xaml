@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             x:Class="ApexPost.Branch.Views.EditShipmentPage"
+             SafeAreaEdges="All"
+             Title="Edit shipment">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16" MaximumWidthRequest="860">
+            <VerticalStackLayout>
+                <Label Text="{Binding TrackingNumber.Value}" Style="{StaticResource Headline}" />
+                <Label Text="{Binding OriginBranch.Value, StringFormat='From branch {0}'}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <controls:MessageBanner Message="{Binding Message}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+            <views:ShipmentFormView />
+            <controls:FormFieldView Title="Status">
+                <Picker ItemsSource="{Binding Statuses}"
+                        SelectedItem="{Binding SelectedStatus}"
+                        AutomationId="Status"
+                        SemanticProperties.Description="Status" />
+            </controls:FormFieldView>
+            <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
+                <Button Text="Save" Margin="0,0,12,12" Command="{Binding SaveCommand}" AutomationId="Save" />
+                <Button Text="Cancel" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" AutomationId="Cancel" />
+                <Button Text="Delete" Margin="0,0,12,12" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" AutomationId="Delete" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </FlexLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

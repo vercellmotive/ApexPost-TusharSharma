@@ -243,7 +243,7 @@ into `master` through [PR #32](https://github.com/vercellmotive/ApexPost-TusharS
 A second review scored the merged work and listed what was still missing: the SonarQube server had never been run, no
 scanner caught the XSS demo, and the Visual Studio debugger steps were not done. This branch starts from `master` at
 `5568234` and closes the first two; the debugger screenshots need typing in Visual Studio and are taken by the student.
-It is proposed for `master` through a pull request and is not merged yet.
+It was merged into `master` through [PR #33](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/33) as `7afe9a8`.
 
 | Commit | Date | Message |
 |---|---|---|
@@ -255,6 +255,33 @@ It is proposed for `master` through a pull request and is not merged yet.
 | `e79e356` | 2026-12-15 | Week 6: clear the SonarQube reliability and security findings |
 | `69bb287` | 2026-12-15 | Week 6: refuse an omitted identity document type (SonarQube S6964) |
 | `d84937d` | 2026-12-15 | docs: SonarQube server results, screenshots and reports (A1, A2) |
+
+## Weeks 7 and 8: the branch app (`week7-8-maui`)
+
+The branch starts from `master` at `7afe9a8` and adds `ApexPost.Branch`. No back-end project changes. Week 7 ends with
+`8e53102`, where the app runs on sample data; `79f46e1` adds the live API service and switches to it in one line. The branch
+is proposed for `master` through a pull request. The commit that adds this section is not in the table.
+
+| Commit | Date | Message |
+|---|---|---|
+| `33151d7` | 2026-12-22 | feat(branch): .NET MAUI project for Android and Windows, with its icon, splash, fonts and images |
+| `83f960b` | 2026-12-22 | feat(branch): ObservableObject, RelayCommand and AsyncRelayCommand |
+| `a531c6d` | 2026-12-22 | feat(branch): IShipmentDataService and the in-memory sample data (Week 7) |
+| `521f204` | 2026-12-22 | feat(branch): ViewModelBase with the busy flag, messages and retry; FormField |
+| `e7c56b5` | 2026-12-22 | feat(branch): styles, and light and dark themes switched at run time |
+| `e534433` | 2026-12-22 | feat(branch): converters and the StatusText markup extension |
+| `2718268` | 2026-12-22 | feat(branch): reusable controls: badge, stat card, form field, message banner, bottom bar |
+| `fe94a95` | 2026-12-22 | feat(branch): handler customisations for Entry, Picker and Button |
+| `dbef918` | 2026-12-22 | build: add ApexPost.Branch to the solutions; ApexPost.Backend.slnf builds and tests without the MAUI workload |
+| `da4879c` | 2026-12-22 | feat(branch): one ViewModel per screen, with commands for every API call |
+| `16f82ea` | 2026-12-22 | feat(branch): the seven screens and their content views in XAML |
+| `8e53102` | 2026-12-22 | feat(branch): sign-in page, then the Shell with flyout and routes; runs on the sample data (Week 7) |
+| `79f46e1` | 2026-12-22 | feat(branch): live data from ApexPost API v2 through the typed client; one line in App switches to it (Week 8) |
+| `14cfa48` | 2026-12-22 | fix(branch): keep form fields above the on-screen keyboard on Android |
+| `4400774` | 2026-12-22 | fix(branch): readable status bar icons on Android and window title on Windows in both themes |
+| `be64cc1` | 2026-12-22 | docs(branch): MAUI-DESIGN.md: handlers, XAML, layouts, MVVM, navigation, endpoints and what the API lacks |
+| `edc638a` | 2026-12-22 | docs(week7-8): every screen in both themes and every refused request, on Windows and Android, with the live API |
+| `0df58c1` | 2026-12-22 | docs: how to run the branch app, the tools used and the AI usage note (Weeks 7 and 8) |
 
 ## Early commit messages
 

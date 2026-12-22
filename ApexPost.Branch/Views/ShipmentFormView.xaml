@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentFormView">
+
+    <!-- The fields of the create and edit pages. Its BindingContext is a ShipmentFormViewModel. One column on a phone, two on a desktop. -->
+    <VerticalStackLayout Spacing="14">
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14" IsVisible="{Binding IsNew}">
+            <controls:FormFieldView Title="Tracking number" Error="{Binding TrackingNumber.Error}">
+                <Entry Text="{Binding TrackingNumber.Value}"
+                       Placeholder="APX-12345678"
+                       MaxLength="12"
+                       ReturnType="Next"
+                       IsSpellCheckEnabled="False"
+                       AutomationId="TrackingNumber"
+                       SemanticProperties.Description="Tracking number" />
+            </controls:FormFieldView>
+            <controls:FormFieldView Grid.Column="1" Title="Origin branch" Error="{Binding OriginBranch.Error}">
+                <Picker ItemsSource="{Binding Branches}"
+                        SelectedItem="{Binding OriginBranch.Value}"
+                        AutomationId="OriginBranch"
+                        SemanticProperties.Description="Origin branch" />
+            </controls:FormFieldView>
+        </Grid>
+
+        <Grid ColumnDefinitions="{OnIdiom Phone='*', Default='*,*'}" RowDefinitions="{OnIdiom Phone='Auto,Auto', Default='Auto'}" ColumnSpacing="14" RowSpacing="14">
+            <controls:FormFieldView Title="Recipient name" Error="{Binding RecipientName.Error}">
+                <Entry Text="{Binding RecipientName.Value}" ReturnType="Next" AutomationId="RecipientName" SemanticProperties.Description="Recipient name" />
+            </controls:FormFieldView>
+            <controls:FormFieldView Grid.Row="{OnIdiom Phone=1, Default=0}"
+                                    Grid.Column="{OnIdiom Phone=0, Default=1}"
+                                    Title="Recipient phone"
+                                    Error="{Binding RecipientPhone.Error}">
+                <Entry Text="{Binding RecipientPhone.Value}" Keyboard="Telephone" ReturnType="Next" AutomationId="RecipientPhone" SemanticProperties.Description="Recipient phone" />
+            </controls:FormFieldView>
+        </Grid>
+
+        <controls:FormFieldView Title="Address" Error="{Binding RecipientAddress.Error}">
+            <Entry Text="{Binding RecipientAddress.Value}" ReturnType="Next" AutomationId="RecipientAddress" SemanticProperties.Description="Address" />
+        </controls:FormFieldView>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+            <controls:FormFieldView Title="City" Error="{Binding City.Error}">
+                <Entry Text="{Binding City.Value}" ReturnType="Next" AutomationId="City" SemanticProperties.Description="City" />
+            </controls:FormFieldView>
+            <controls:FormFieldView Grid.Column="1" Title="Weight (kg)" Error="{Binding WeightKg.Error}">
+                <Entry Text="{Binding WeightKg.Value}" Keyboard="Numeric" ReturnType="Done" AutomationId="WeightKg" SemanticProperties.Description="Weight in kilograms" />
+            </controls:FormFieldView>
+        </Grid>
+    </VerticalStackLayout>
+
+</ContentView>

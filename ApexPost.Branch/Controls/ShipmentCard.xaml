@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- One shipment in a list. Its BindingContext is the shipment. The dashboard and the shipments list both use it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.ShipmentCard">
+
+    <Border Style="{StaticResource Card}">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" FontSize="16" />
+            <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
+            <Label Grid.Row="1" Grid.ColumnSpan="2" LineBreakMode="TailTruncation">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0} · {1}">
+                        <Binding Path="Recipient.Name" />
+                        <Binding Path="Recipient.City" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+            <Label Grid.Row="2"
+                   Text="{Binding CreatedAtUtc, Converter={StaticResource LocalTime}, StringFormat='Created {0:d MMM yyyy, HH:mm}'}"
+                   Style="{StaticResource Caption}" />
+            <Label Grid.Row="2"
+                   Grid.Column="1"
+                   Text="{Binding WeightKg, StringFormat='{0:F2} kg'}"
+                   Style="{StaticResource Caption}"
+                   HorizontalOptions="End" />
+        </Grid>
+    </Border>
+
+</ContentView>

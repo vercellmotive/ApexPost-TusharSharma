@@ -41,10 +41,12 @@ dotnet sonarscanner begin /k:"$SQ_KEY" /n:"ApexPost Logistics" /v:"$SQ_VERSION" 
 # The scanner adds its analyzers to the build; their findings belong in SonarQube, so they must not fail the build that
 # the repository otherwise runs with TreatWarningsAsErrors.
 # The NuGet audit is reported separately (SECURITY-FINDINGS.md, SEC-01); the Week 5 commit fails it on purpose.
-dotnet restore ApexPost.slnx -nologo -v q -p:NuGetAudit=false -p:TreatWarningsAsErrors=false > build.log 2>&1
-dotnet build ApexPost.slnx --no-restore --no-incremental -nologo -v q -p:TreatWarningsAsErrors=false -p:NuGetAudit=false $SQ_EXTRA >> build.log 2>&1
+# ApexPost.slnx also holds the MAUI branch app since Week 7, which this container has no workload for.
+SLN=ApexPost.slnx; [ -f ApexPost.Backend.slnf ] && SLN=ApexPost.Backend.slnf
+dotnet restore "$SLN" -nologo -v q -p:NuGetAudit=false -p:TreatWarningsAsErrors=false > build.log 2>&1
+dotnet build "$SLN" --no-restore --no-incremental -nologo -v q -p:TreatWarningsAsErrors=false -p:NuGetAudit=false $SQ_EXTRA >> build.log 2>&1
 grep -E " error " build.log | sort -u | head -5; grep -E "Warning\(s\)|Error\(s\)" build.log | tail -2
-dotnet test ApexPost.slnx --no-build -nologo -v q --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults 2>&1 | grep -E "Passed!|Failed!|\[FAIL\]" || true
+dotnet test "$SLN" --no-build -nologo -v q --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults 2>&1 | grep -E "Passed!|Failed!|\[FAIL\]" || true
 dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN" > end.log 2>&1
 if grep -q -i "post-processing succeeded" end.log; then grep -E -i "analysis successful|post-processing succeeded|scm|blame" end.log | head -12
 else grep -v -i "^\s*at " end.log | grep -E -i "error|caused|exception|failed|warn" | head -25; fi

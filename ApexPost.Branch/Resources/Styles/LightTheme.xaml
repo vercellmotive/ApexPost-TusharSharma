@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The light theme. ThemeService swaps this dictionary for the other one, and DynamicResource repaints the pages. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Resources.Styles.LightTheme">
+
+    <Color x:Key="PageBackground">#F3F6F8</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="Outline">#C9D3DA</Color>
+    <Color x:Key="PrimaryText">#15232B</Color>
+    <Color x:Key="SecondaryText">#4F5F69</Color>
+    <Color x:Key="Accent">#0B4F6C</Color>
+    <Color x:Key="OnAccent">#FFFFFF</Color>
+    <Color x:Key="BarBackground">#0B4F6C</Color>
+    <Color x:Key="OnBar">#FFFFFF</Color>
+    <Color x:Key="ErrorText">#B3261E</Color>
+    <Color x:Key="ErrorSurface">#FBE9E7</Color>
+
+</ResourceDictionary>

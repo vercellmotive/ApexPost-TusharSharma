@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The app after sign-in. The flyout slides in on a phone and stays open on a desktop. -->
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:ApexPost.Branch"
+       xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+       x:Class="ApexPost.Branch.AppShell"
+       Title="ApexPost Branch"
+       FlyoutBehavior="{OnIdiom Phone=Flyout, Tablet=Flyout, Desktop=Locked}"
+       FlyoutWidth="{OnIdiom Phone=300, Default=260}"
+       FlyoutBackgroundColor="{DynamicResource Surface}"
+       BackgroundColor="{DynamicResource BarBackground}"
+       Shell.BackgroundColor="{DynamicResource BarBackground}"
+       Shell.ForegroundColor="{DynamicResource OnBar}"
+       Shell.TitleColor="{DynamicResource OnBar}">
+
+    <Shell.FlyoutHeader>
+        <controls:FlyoutHeader />
+    </Shell.FlyoutHeader>
+
+    <Shell.ItemTemplate>
+        <DataTemplate>
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="16" Padding="16,12">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="{DynamicResource PageBackground}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Image Source="{Binding FlyoutIcon}" HeightRequest="22" WidthRequest="22" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <FlyoutItem Title="Dashboard" Icon="nav_dashboard.png" Route="{x:Static local:Routes.Dashboard}">
+        <ShellContent x:Name="Dashboard" />
+    </FlyoutItem>
+    <FlyoutItem Title="Shipments" Icon="nav_shipments.png" Route="{x:Static local:Routes.Shipments}">
+        <ShellContent x:Name="Shipments" />
+    </FlyoutItem>
+    <FlyoutItem Title="New shipment" Icon="nav_new.png" Route="{x:Static local:Routes.NewShipment}">
+        <ShellContent x:Name="NewShipment" />
+    </FlyoutItem>
+    <FlyoutItem Title="Settings" Icon="nav_settings.png" Route="{x:Static local:Routes.Settings}">
+        <ShellContent x:Name="SettingsContent" />
+    </FlyoutItem>
+
+</Shell>

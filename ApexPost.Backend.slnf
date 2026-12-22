@@ -1,0 +1,25 @@
+{
+  "solution": {
+    "path": "ApexPost.slnx",
+    "projects": [
+      "ApexPost.Admin\\ApexPost.Admin.csproj",
+      "ApexPost.Api\\ApexPost.Api.csproj",
+      "ApexPost.Application\\ApexPost.Application.csproj",
+      "ApexPost.Client.Consumer\\ApexPost.Client.Consumer.csproj",
+      "ApexPost.Client\\ApexPost.Client.csproj",
+      "ApexPost.Courier.Core\\ApexPost.Courier.Core.csproj",
+      "ApexPost.Courier.Offline.Harness\\ApexPost.Courier.Offline.Harness.csproj",
+      "ApexPost.Courier.Offline\\ApexPost.Courier.Offline.csproj",
+      "ApexPost.Domain\\ApexPost.Domain.csproj",
+      "ApexPost.Infrastructure\\ApexPost.Infrastructure.csproj",
+      "ApexPost.Tracking.Infrastructure\\ApexPost.Tracking.Infrastructure.csproj",
+      "ApexPost.Tracking\\ApexPost.Tracking.csproj",
+      "ApexPost.Web\\ApexPost.Web.csproj",
+      "ApexPost.IntegrationTests\\ApexPost.IntegrationTests.csproj",
+      "ApexPost.Observability\\ApexPost.Observability.csproj",
+      "ApexPost.Specs\\ApexPost.Specs.csproj",
+      "ApexPost.Testing\\ApexPost.Testing.csproj",
+      "ApexPost.UnitTests\\ApexPost.UnitTests.csproj"
+    ]
+  }
+}

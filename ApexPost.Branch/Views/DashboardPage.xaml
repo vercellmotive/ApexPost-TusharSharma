@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ApexPost.Branch"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:ext="clr-namespace:ApexPost.Branch.MarkupExtensions"
+             xmlns:api="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+             controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
+             x:Class="ApexPost.Branch.Views.DashboardPage"
+             Title="Dashboard">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Refresh" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="{Binding Greeting}" Style="{StaticResource Headline}" />
+                        <Label Text="{Binding LoadedAt, StringFormat='Updated at {0:HH:mm:ss}', TargetNullValue='Loading the latest numbers'}"
+                               Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" VerticalOptions="Center" />
+                </Grid>
+
+                <controls:MessageBanner Message="{Binding Message}"
+                                        CanRetry="{Binding CanRetry}"
+                                        RetryCommand="{Binding RetryCommand}" />
+
+                <!-- Two cards a row on a phone, three on a desktop. -->
+                <Grid ColumnDefinitions="{OnIdiom Phone='*,*', Tablet='*,*,*', Desktop='*,*,*'}"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="12">
+                    <controls:StatCard Title="Created today"
+                                       Value="{Binding Summary.CreatedToday}"
+                                       AccentColor="{StaticResource BrandAmber}"
+                                       Command="{Binding ShowShipmentsCommand}"
+                                       AutomationId="CardToday" />
+                    <controls:StatCard Grid.Column="1"
+                                       Title="{ext:StatusText InTransit}"
+                                       Value="{Binding Summary.InTransit}"
+                                       AccentColor="{StaticResource StatusInTransit}"
+                                       Command="{Binding ShowShipmentsCommand}"
+                                       CommandParameter="{x:Static api:ShipmentStatus.InTransit}" />
+                    <controls:StatCard Grid.Row="{OnIdiom Phone=1, Default=0}"
+                                       Grid.Column="{OnIdiom Phone=0, Default=2}"
+                                       Title="{ext:StatusText OutForDelivery}"
+                                       Value="{Binding Summary.OutForDelivery}"
+                                       AccentColor="{StaticResource StatusOutForDelivery}"
+                                       Command="{Binding ShowShipmentsCommand}"
+                                       CommandParameter="{x:Static api:ShipmentStatus.OutForDelivery}" />
+                    <controls:StatCard Grid.Row="1"
+                                       Grid.Column="{OnIdiom Phone=1, Default=0}"
+                                       Title="{ext:StatusText Delivered}"
+                                       Value="{Binding Summary.Delivered}"
+                                       AccentColor="{StaticResource StatusDelivered}"
+                                       Command="{Binding ShowShipmentsCommand}"
+                                       CommandParameter="{x:Static api:ShipmentStatus.Delivered}" />
+                    <controls:StatCard Grid.Row="{OnIdiom Phone=2, Default=1}"
+                                       Grid.Column="{OnIdiom Phone=0, Default=1}"
+                                       Title="{ext:StatusText Failed}"
+                                       Value="{Binding Summary.Failed}"
+                                       AccentColor="{StaticResource StatusFailed}"
+                                       Command="{Binding ShowShipmentsCommand}"
+                                       CommandParameter="{x:Static api:ShipmentStatus.Failed}" />
+                    <controls:StatCard Grid.Row="{OnIdiom Phone=2, Default=1}"
+                                       Grid.Column="{OnIdiom Phone=1, Default=2}"
+                                       Title="Awaiting pickup"
+                                       Value="{Binding Summary.AwaitingPickup}"
+                                       AccentColor="{StaticResource StatusCreated}"
+                                       Command="{Binding ShowShipmentsCommand}"
+                                       CommandParameter="{x:Static api:ShipmentStatus.Created}" />
+                </Grid>
+
+                <Label Text="Quick actions" Style="{StaticResource SectionTitle}" />
+                <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                    <Button Text="New shipment" Margin="0,0,12,12" Command="{Binding NewShipmentCommand}" />
+                    <Button Text="All shipments" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding ShowShipmentsCommand}" />
+                    <Button Text="Failed deliveries"
+                            Margin="0,0,12,12"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ShowShipmentsCommand}"
+                            CommandParameter="{x:Static api:ShipmentStatus.Failed}" />
+                </FlexLayout>
+
+                <Label Text="Latest shipments" Style="{StaticResource SectionTitle}" />
+
+                <!-- Five rows at most, so a stack and not a CollectionView, which must not sit in a ScrollView. -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Summary.Latest}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <controls:ShipmentCard>
+                                <controls:ShipmentCard.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenShipmentCommand, Source={RelativeSource AncestorType={x:Type viewmodels:DashboardViewModel}}}"
+                                                          CommandParameter="{Binding}" />
+                                </controls:ShipmentCard.GestureRecognizers>
+                            </controls:ShipmentCard>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Room for the floating bar, so it never covers the last row. -->
+                <BoxView HeightRequest="84" Color="Transparent" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomBar ActiveRoute="{x:Static local:Routes.Dashboard}" />
+    </Grid>
+
+</ContentPage>

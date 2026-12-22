@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Controls.BottomBarItem"
+             x:Name="Root">
+
+    <Grid WidthRequest="{OnIdiom Phone=100, Desktop=120}" HeightRequest="52">
+        <Border StrokeThickness="0" BackgroundColor="Transparent">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="{OnPlatform Android=26, WinUI=6}" />
+            </Border.StrokeShape>
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsActive, Source={x:Reference Root}}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource BrandAmber}" />
+                </DataTrigger>
+            </Border.Triggers>
+        </Border>
+        <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True">
+            <Path Data="{Binding IconData, Source={x:Reference Root}}"
+                  WidthRequest="20"
+                  HeightRequest="20"
+                  Aspect="Uniform"
+                  HorizontalOptions="Center"
+                  Fill="{StaticResource OnBrand}">
+                <Path.Triggers>
+                    <DataTrigger TargetType="Path" Binding="{Binding IsActive, Source={x:Reference Root}}" Value="True">
+                        <Setter Property="Fill" Value="{StaticResource BrandNavy}" />
+                    </DataTrigger>
+                </Path.Triggers>
+            </Path>
+            <Label Text="{Binding Text, Source={x:Reference Root}}"
+                   FontFamily="OpenSansSemibold"
+                   FontSize="12"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource OnBrand}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsActive, Source={x:Reference Root}}" Value="True">
+                        <Setter Property="TextColor" Value="{StaticResource BrandNavy}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+        </VerticalStackLayout>
+        <Button BackgroundColor="Transparent"
+                AutomationId="{Binding Route, Source={x:Reference Root}, StringFormat='Bar-{0}'}"
+                Command="{Binding Command, Source={x:Reference Root}}"
+                CommandParameter="{Binding Route, Source={x:Reference Root}}"
+                SemanticProperties.Description="{Binding Text, Source={x:Reference Root}}" />
+    </Grid>
+
+</ContentView>

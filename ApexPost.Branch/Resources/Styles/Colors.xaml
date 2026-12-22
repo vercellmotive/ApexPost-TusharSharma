@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Colours that are the same in both themes. The themed ones are in LightTheme.xaml and DarkTheme.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Resources.Styles.Colors">
+
+    <Color x:Key="BrandNavy">#0B4F6C</Color>
+    <Color x:Key="BrandAmber">#F2A541</Color>
+    <Color x:Key="OnBrand">#FFFFFF</Color>
+    <Color x:Key="Danger">#B3261E</Color>
+
+    <!-- One badge colour per shipment status. White text on each has a contrast of at least 4.5 to 1. -->
+    <Color x:Key="StatusCreated">#5B6770</Color>
+    <Color x:Key="StatusPickedUp">#1F6FB2</Color>
+    <Color x:Key="StatusInTransit">#0E7480</Color>
+    <Color x:Key="StatusOutForDelivery">#8A5A00</Color>
+    <Color x:Key="StatusDelivered">#2E7D32</Color>
+    <Color x:Key="StatusFailed">#B3261E</Color>
+
+</ResourceDictionary>

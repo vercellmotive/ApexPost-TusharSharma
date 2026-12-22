@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The floating bar for the three pages used most. It is a ContentView of our own, not a Shell TabBar. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ApexPost.Branch"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.BottomBar"
+             x:Name="Root"
+             HorizontalOptions="Center"
+             VerticalOptions="End"
+             Margin="0,0,0,16">
+
+    <Border Padding="6"
+            StrokeThickness="1"
+            Stroke="{DynamicResource Outline}"
+            BackgroundColor="{DynamicResource BarBackground}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="{OnPlatform Android=32, WinUI=10}" />
+        </Border.StrokeShape>
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.3" Radius="12" Offset="0,4" />
+        </Border.Shadow>
+        <HorizontalStackLayout x:Name="Items" Spacing="4">
+            <controls:BottomBarItem Text="Dashboard"
+                                    Route="{x:Static local:Routes.Dashboard}"
+                                    Command="{Binding GoCommand, Source={x:Reference Root}}"
+                                    IconData="M3,3 H11 V13 H3 Z M13,3 H21 V9 H13 Z M13,11 H21 V21 H13 Z M3,15 H11 V21 H3 Z" />
+            <controls:BottomBarItem Text="Shipments"
+                                    Route="{x:Static local:Routes.Shipments}"
+                                    Command="{Binding GoCommand, Source={x:Reference Root}}"
+                                    IconData="M12,2 L21,6.5 L12,11 L3,6.5 Z M3,8.5 L11,12.5 V22 L3,17.5 Z M21,8.5 L13,12.5 V22 L21,17.5 Z" />
+            <controls:BottomBarItem Text="Settings"
+                                    Route="{x:Static local:Routes.Settings}"
+                                    Command="{Binding GoCommand, Source={x:Reference Root}}"
+                                    IconData="M3,5 H13 V3 H17 V5 H21 V7 H17 V9 H13 V7 H3 Z M3,11 H6 V9 H10 V11 H21 V13 H10 V15 H6 V13 H3 Z M3,17 H13 V15 H17 V17 H21 V19 H17 V21 H13 V19 H3 Z" />
+        </HorizontalStackLayout>
+    </Border>
+
+</ContentView>
