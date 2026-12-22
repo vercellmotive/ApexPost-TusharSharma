@@ -458,6 +458,7 @@ The engineering lead asked for evidence that ApexPost is reliable and safe to ch
 - **Branch:** the work was done on `week5-testing`. It was merged into `master`, this repository's main branch, through [pull request #27](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/27). The merge used a merge commit, not a squash, so `git log master` still shows `RED:` `2d72146`, `GREEN:` `24cbdb7` and `REFACTOR:` `b9aa7ba`.
 - **Test names and layout:** every one of the 464 tests is named `Method_Scenario_ExpectedResult`, with one Act and one Assert section. [`tools/check-test-conventions.py`](tools/check-test-conventions.py) checks both rules: it reports 0 tests breaking them, against 179 before the review after the merge. [`docs/week5/test-renames.md`](docs/week5/test-renames.md) lists the names that review changed.
 - [`COPILOT-LOG.md`](COPILOT-LOG.md) records two GitHub Copilot drafts (outbox unit tests, the access-control feature), what was kept, changed or rejected, and three deliberate breaks of production code that the reviewed tests caught.
+- **Presentation material:** a [summary of the strategy with questions and answers (PDF)](<ApexPost Test Strategy — Presentation Summary & Q&A.pdf>), a picture of the [test strategy workflow](ApexPost-Test-Strategy-Workflow.png) and one of the [application flow and its testing](ApexPost-Application-Flow-and-Testing.png). Their figures are those at the end of Week 5.
 - The new boundary tests found a real defect: tracking and phone numbers ending in a line break passed validation, because `$` in .NET also matches before a final line break. It is fixed, and the failing output is in [`docs/week5/trailing-newline-before-fix.txt`](docs/week5/trailing-newline-before-fix.txt).
 
 ## Week 6: security, quality, observability and the admin panel
@@ -585,7 +586,14 @@ dotnet run --project ApexPost.Api --no-launch-profile --urls http://localhost:51
 `10.0.2.2` is how the emulator reaches the computer it runs on. The emulator does not trust the ASP.NET Core development
 certificate, so it uses plain HTTP, **in Development only**. The `https` profile also listens on port 5180, but it answers
 every HTTP request with a redirect to HTTPS, which the emulator cannot follow. That is why the API runs with HTTP alone
-here. The two can run at the same time in two terminals, on the same database.
+here.
+
+**Both apps at the same time** need two instances of the API, in two terminals, on the same database. The `https` profile
+takes both ports, so for this start the Windows one with its HTTPS port only (and the same environment variable):
+
+```powershell
+dotnet run --project ApexPost.Api --no-launch-profile --urls https://localhost:7180
+```
 
 Both addresses are in one place, [`ApexPost.Branch/Services/ApiEnvironment.cs`](ApexPost.Branch/Services/ApiEnvironment.cs).
 Settings in the app shows the one in use. If Windows does not trust the development certificate yet, run
@@ -634,13 +642,14 @@ The assignment names .NET MAUI, the Android emulator and Windows. Everything els
 | Tool | Used for | In the repository? |
 |---|---|---|
 | Claude Code (model Claude Opus 5.6) | See "AI usage" below | Commits carry a `Co-Authored-By` trailer |
-| .NET SDK 11.0.101 | Building the app's `net10.0-android` and `net10.0-windows` targets. On this machine the MAUI workload of SDK 10.0.405, which `global.json` selects, stops with `NETSDK1147`, and nothing was installed or repaired. The app still targets .NET 10; the build was started from a folder outside the repository, so `global.json` did not apply | No |
+| .NET SDK 11.0.101 | Building the app's `net10.0-android` and `net10.0-windows` targets. On this machine Visual Studio 18.12 had installed the MAUI packs for SDK 11 only. SDK 10.0.405, which `global.json` selects, knows the workload but does not have its packs, so it stops with `NETSDK1147` until `dotnet workload install` has been run. The app still targets .NET 10; the build was started from a folder outside the repository, so `global.json` did not apply | No |
 | .NET SDK 10.0.405 | The API and the test suite | `global.json` |
 | Android SDK: emulator 35.5.10 with a Pixel 7, Android 16 image; `adb`; `uiautomator` | Running the app, tapping through the flows and taking the Android screenshots | Screenshots only |
 | Windows PowerShell 5.1 with UI Automation and `PrintWindow` | Clicking through the flows on Windows and taking the screenshots of the app's own window | Screenshots only |
 | Node.js 24, Git Bash, curl | Small scripts: test data through the API, driving the emulator, reaching the sign-in limit | No |
 | The API's own `POST /dev/token` (Development only) | A courier token to add scans to the sample shipments, because couriers cannot sign in with a staff account | Already there (Week 4) |
 | SQL Server LocalDB | The API's database | Already there |
+| `AutomationId` on the controls | A fixed name for a field or button, so the scripts above can find it to fill in forms, press buttons and take the screenshots. The person using the app never sees it | Yes, in the XAML |
 | Mermaid | The diagrams in `MAUI-DESIGN.md`, drawn by GitHub | Yes |
 | Open Sans | The app's font, from the .NET MAUI project template | Yes |
 
@@ -661,6 +670,13 @@ at the student's request.
   colour that crashed the app at start-up became a focus ring; the request timeout went from 15 to 30 seconds, because the
   first sign-in on a cold database took longer; a duplicate tracking number is now marked at its field; forms stay above
   the Android keyboard; the status bar icons and the Windows title are readable in both themes.
+- **What was changed after a review:** the merged work was evaluated against the brief; that evaluation was also prepared with
+  Claude. Claude Code then fixed its findings on the branch `week7-8-review-fixes`: a dashboard card no longer keeps an old
+  search, paging keeps the submitted search, a branch code can be typed, an error in any command becomes a message, the
+  Android status bar follows the theme, columns follow the window's width, and the documents say what was missing or wrong.
+- **What the student did:** gave the tool the brief, with the rule that every tool used must be declared; decided when the
+  work was pushed; opened and merged pull request #34; had the merged work evaluated, and decided that its findings were
+  to be fixed.
 - **What it did not do:** no back-end code was changed, and no real data, password or token is in the repository or the
   screenshots.
 
