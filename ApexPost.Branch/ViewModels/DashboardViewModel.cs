@@ -21,10 +21,11 @@ public sealed class DashboardViewModel : ViewModelBase
             LoadedAt = DateTime.Now;
         }));
 
-        // A card opens the list already filtered to its status. The parameter is the status, or nothing for all.
+        // A card opens the list with its status and no search, so the list has as many shipments as the card says. The
+        // parameter is the status, or nothing for all.
         ShowShipmentsCommand = NavigationCommand(status =>
         {
-            shipments.Filter(status as ShipmentStatus?);
+            shipments.Show(status as ShipmentStatus?);
             return Routes.GoToAsync(Routes.Shipments);
         });
         NewShipmentCommand = NavigationCommand(() => Routes.GoToAsync(Routes.NewShipment));
