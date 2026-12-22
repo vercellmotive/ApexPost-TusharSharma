@@ -34,8 +34,8 @@ public sealed class ShipmentsViewModel : ViewModelBase
         });
         PreviousPageCommand = BusyCommand(() => LoadAsync(_page - 1), () => _page > 1);
         NextPageCommand = BusyCommand(() => LoadAsync(_page + 1), () => _page < _totalPages);
-        OpenShipmentCommand = new AsyncRelayCommand(OpenShipmentAsync);
-        NewShipmentCommand = new AsyncRelayCommand(() => Routes.GoToAsync(Routes.NewShipment));
+        OpenShipmentCommand = NavigationCommand(OpenShipmentAsync);
+        NewShipmentCommand = NavigationCommand(() => Routes.GoToAsync(Routes.NewShipment));
         Filter(null);
     }
 

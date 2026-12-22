@@ -22,13 +22,13 @@ public sealed class DashboardViewModel : ViewModelBase
         }));
 
         // A card opens the list already filtered to its status. The parameter is the status, or nothing for all.
-        ShowShipmentsCommand = new AsyncRelayCommand(status =>
+        ShowShipmentsCommand = NavigationCommand(status =>
         {
             shipments.Filter(status as ShipmentStatus?);
             return Routes.GoToAsync(Routes.Shipments);
         });
-        NewShipmentCommand = new AsyncRelayCommand(() => Routes.GoToAsync(Routes.NewShipment));
-        OpenShipmentCommand = new AsyncRelayCommand(shipment =>
+        NewShipmentCommand = NavigationCommand(() => Routes.GoToAsync(Routes.NewShipment));
+        OpenShipmentCommand = NavigationCommand(shipment =>
             Shell.Current.Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(_data, (ShipmentResponse)shipment!))));
     }
 
