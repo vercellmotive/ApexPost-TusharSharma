@@ -1,7 +1,10 @@
 using Android.Content.Res;
+using Android.Graphics.Drawables;
+using Android.Views;
 using AndroidX.Core.View;
 using ApexPost.Branch.Services;
 using ApexPost.Branch.Views;
+using Google.Android.Material.AppBar;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 
@@ -26,13 +29,70 @@ public static partial class HandlerCustomisations
             handler.PlatformView.StateListAnimator = null;
         });
 
-    static partial void TintStatusBarIcons() =>
-        PageHandler.Mapper.AppendToMapping("ApexStatusBar", (_, view) =>
+    static partial void TintStatusBar()
+    {
+        PageHandler.Mapper.AppendToMapping("ApexStatusBar", (handler, view) =>
         {
+            // The Shell makes new bars each time it shows a page.
+            handler.PlatformView.ViewAttachedToWindow += (_, _) => PaintAppBars();
+
             // Pages in the Shell have the navy bar behind the icons. The sign-in page has only its own background.
             if (Platform.CurrentActivity?.Window is { } window)
             {
                 WindowCompat.GetInsetsController(window, window.DecorView)!.AppearanceLightStatusBars = view is SignInPage && !ThemeService.IsDark;
             }
         });
+
+        // A page's background is themed, so MAUI maps it again on every theme switch. Post waits until the switch is done.
+        PageHandler.Mapper.AppendToMapping(nameof(IView.Background), (handler, _) => handler.PlatformView.Post(PaintAppBars));
+    }
+
+    /// <summary>
+    /// Android draws the status bar's area with the app bar under it, which the Shell leaves in the colour of colors.xml. The
+    /// page has one, and so has the flyout, around its header.
+    /// </summary>
+    private static void PaintAppBars()
+    {
+        if (Platform.CurrentActivity?.Window?.DecorView is not ViewGroup root)
+        {
+            return;
+        }
+
+        foreach (var bar in AppBars(root))
+        {
+            bar.SetBackgroundColor(ThemeColor("BarBackground"));
+            if (bar.Id == Resource.Id.flyoutcontent_appbar && bar.Parent is ViewGroup flyout)
+            {
+                // The flyout's bar starts below the status bar. The strip above it would be the flyout's white, with a white
+                // clock on it, so the top of the flyout has the bar's colour too. 64 is more than a status bar is high and less
+                // than where the header ends, so the edge is always hidden behind the header.
+                var background = new LayerDrawable([new ColorDrawable(ThemeColor("Surface")), new ColorDrawable(ThemeColor("BarBackground"))]);
+                background.SetLayerGravity(1, GravityFlags.Top | GravityFlags.FillHorizontal);
+                background.SetLayerHeight(1, (int)flyout.Context.ToPixels(64));
+                flyout.Background = background;
+            }
+        }
+    }
+
+    private static Android.Graphics.Color ThemeColor(string key) => ((Color)Application.Current!.Resources[key]).ToPlatform();
+
+    private static IEnumerable<AppBarLayout> AppBars(ViewGroup parent)
+    {
+        for (var index = 0; index < parent.ChildCount; index++)
+        {
+            switch (parent.GetChildAt(index))
+            {
+                case AppBarLayout bar:
+                    yield return bar;
+                    break;
+                case ViewGroup group:
+                    foreach (var bar in AppBars(group))
+                    {
+                        yield return bar;
+                    }
+
+                    break;
+            }
+        }
+    }
 }
