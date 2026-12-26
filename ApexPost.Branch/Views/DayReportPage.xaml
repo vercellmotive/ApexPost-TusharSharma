@@ -27,16 +27,16 @@
         <Border Grid.Row="2" Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
                 <Label Text="{Binding Records.Count, StringFormat='Parcels received: {0}'}" Style="{StaticResource SectionTitle}" AutomationId="ReportCount" />
-                <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding Conditions}">
+                <HorizontalStackLayout Spacing="{StaticResource SpaceLarge}" BindableLayout.ItemsSource="{Binding Conditions}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="viewmodels:ConditionCount">
-                            <VerticalStackLayout Margin="0,0,24,4">
+                            <VerticalStackLayout>
                                 <Label Text="{Binding Count}" Style="{StaticResource Headline}" />
                                 <Label Text="{Binding Condition}" Style="{StaticResource Caption}" />
                             </VerticalStackLayout>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
-                </FlexLayout>
+                </HorizontalStackLayout>
                 <Label Style="{StaticResource Caption}">
                     <Label.Text>
                         <MultiBinding StringFormat="With photo: {0}, with location: {1}">

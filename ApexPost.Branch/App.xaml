@@ -28,7 +28,6 @@
 
             <toolkit:IsStringNotNullOrEmptyConverter x:Key="HasText" />
             <toolkit:IsNotNullConverter x:Key="IsNotNull" />
-            <toolkit:IsNullConverter x:Key="IsNull" />
             <toolkit:InvertedBoolConverter x:Key="Not" />
         </ResourceDictionary>
     </Application.Resources>

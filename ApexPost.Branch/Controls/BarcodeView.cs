@@ -57,11 +57,10 @@ public sealed partial class BarcodeView : GraphicsView, IDrawable
         var left = MathF.Round((dirtyRect.Width - (module * modules.Width)) / 2 * density) / density;
         var top = IsQrCode ? MathF.Round((dirtyRect.Height - (module * modules.Height)) / 2 * density) / density : 0;
 
-        canvas.Antialias = false;
-        canvas.FillColor = Colors.Black;
+        // All modules in one shape. Drawn one by one they would show fine lines between them, because Android smooths every edge.
+        var shape = new PathF();
         for (var row = 0; row < modules.Height; row++)
         {
-            // Neighbours in one rectangle, so there is no hairline between them.
             for (var start = 0; start < modules.Width; start++)
             {
                 var end = start;
@@ -72,11 +71,15 @@ public sealed partial class BarcodeView : GraphicsView, IDrawable
 
                 if (end > start)
                 {
-                    canvas.FillRectangle(left + (start * module), top + (row * module), (end - start) * module, height);
+                    shape.AppendRectangle(left + (start * module), top + (row * module), (end - start) * module, height);
                     start = end;
                 }
             }
         }
+
+        canvas.Antialias = false;
+        canvas.FillColor = Colors.Black;
+        canvas.FillPath(shape);
     }
 
     /// <summary>One cell of the matrix per module, and no edge: Draw leaves that free.</summary>

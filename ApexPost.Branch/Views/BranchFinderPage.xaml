@@ -27,13 +27,12 @@
             <Button Grid.Column="2" Text="Locate me" Style="{StaticResource SecondaryButton}" Command="{Binding LocateCommand}" AutomationId="Locate" />
         </Grid>
 
-        <ContentView Grid.Row="1">
-            <controls:MessageBanner Message="{Binding Message}"
-                                    CanRetry="{Binding CanRetry}"
-                                    RetryCommand="{Binding RetryCommand}"
-                                    CanOpenSettings="{Binding CanOpenSettings}"
-                                    OpenSettingsCommand="{Binding OpenSettingsCommand}" />
-        </ContentView>
+        <controls:MessageBanner Grid.Row="1"
+                                Message="{Binding Message}"
+                                CanRetry="{Binding CanRetry}"
+                                RetryCommand="{Binding RetryCommand}"
+                                CanOpenSettings="{Binding CanOpenSettings}"
+                                OpenSettingsCommand="{Binding OpenSettingsCommand}" />
 
         <CollectionView Grid.Row="2" ItemsSource="{Binding Branches}" SelectionMode="Single" SelectedItem="{Binding Selected}" AutomationId="BranchList">
             <CollectionView.ItemsLayout>
@@ -42,6 +41,18 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:BranchDistance">
                     <Border Style="{StaticResource Card}">
+                        <!-- An amber edge for the chosen branch. Naming the background here stops Android from painting its own colour. -->
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="CommonStates">
+                                <VisualState Name="Normal" />
+                                <VisualState Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+                                        <Setter Property="Stroke" Value="{StaticResource BrandAmber}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
                             <VerticalStackLayout>
                                 <Label Text="{Binding Branch.Name}" Style="{StaticResource Strong}" />

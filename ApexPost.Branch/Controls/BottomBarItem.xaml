@@ -6,7 +6,7 @@
              x:DataType="controls:BottomBarItem"
              x:Name="Root">
 
-    <Grid WidthRequest="{OnIdiom Phone=84, Default=112}" HeightRequest="52">
+    <Grid WidthRequest="{OnIdiom Phone=78, Default=112}" HeightRequest="52">
         <Border StrokeThickness="0" BackgroundColor="Transparent">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="{OnPlatform Android=26, WinUI=6}" />
