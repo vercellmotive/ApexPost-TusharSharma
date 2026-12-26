@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             x:Class="ApexPost.Branch.Views.ScannerPage"
+             x:Name="Page"
+             x:DataType="viewmodels:ScannerViewModel"
+             SafeAreaEdges="All"
+             Title="{Binding Title}">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Disappearing"
+                                        Command="{Binding DisappearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <!-- The one scanner page. Above, the camera with what floats over it; below, the result and the field for typing. -->
+    <Grid RowDefinitions="*,Auto">
+
+        <Grid BackgroundColor="{StaticResource Ink}">
+            <controls:ScannerView HasCamera="{Binding HasCamera}"
+                                  IsScanning="{Binding IsScanning}"
+                                  IsTorchOn="{Binding IsTorchOn}"
+                                  ScannedCommand="{Binding ScannedCommand}" />
+
+            <!-- The target. What is outside it is dimmed; the camera still reads it. -->
+            <Grid ColumnDefinitions="*,7*,*" RowDefinitions="*,5*,*" InputTransparent="True" IsVisible="{Binding HasCamera}">
+                <BoxView Grid.ColumnSpan="3" Color="{StaticResource Ink}" Opacity="0.45" />
+                <BoxView Grid.Row="1" Color="{StaticResource Ink}" Opacity="0.45" />
+                <BoxView Grid.Row="1" Grid.Column="2" Color="{StaticResource Ink}" Opacity="0.45" />
+                <BoxView Grid.Row="2" Grid.ColumnSpan="3" Color="{StaticResource Ink}" Opacity="0.45" />
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ScanFrame}" />
+            </Grid>
+
+            <!-- Without a live scanner: Windows, or a phone without a camera. -->
+            <VerticalStackLayout IsVisible="{Binding CanReadPicture}"
+                                 Spacing="{StaticResource SpaceMedium}"
+                                 Padding="24"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center">
+                <Label Text="Live scanning is not available on this device"
+                       FontSize="18"
+                       TextColor="{StaticResource OnBrand}"
+                       HorizontalTextAlignment="Center"
+                       AutomationId="NoScanner" />
+                <Label Text="Type the number below, or open a picture of the label."
+                       TextColor="{StaticResource OnBrand}"
+                       HorizontalTextAlignment="Center" />
+                <Button Text="Open a picture of a label" HorizontalOptions="Center" Command="{Binding ReadPictureCommand}" AutomationId="ReadPicture" />
+            </VerticalStackLayout>
+
+            <!-- AbsoluteLayout: the counter and the torch keep their corners, whatever is under them. -->
+            <AbsoluteLayout InputTransparent="True" CascadeInputTransparent="False">
+                <Border AbsoluteLayout.LayoutBounds="0,0,AutoSize,AutoSize"
+                        AbsoluteLayout.LayoutFlags="PositionProportional"
+                        Margin="16"
+                        Style="{StaticResource Badge}"
+                        IsVisible="{Binding IsBag}"
+                        BackgroundColor="{Binding Bag.Fill, Converter={StaticResource BagFillColor}}">
+                    <Label Style="{StaticResource BadgeText}" FontSize="22" AutomationId="BagCounter">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}{0} of {1}">
+                                <Binding Path="Bag.Fill.Count" />
+                                <Binding Path="Bag.Fill.Limit" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </Border>
+                <Button AbsoluteLayout.LayoutBounds="1,0,AutoSize,AutoSize"
+                        AbsoluteLayout.LayoutFlags="PositionProportional"
+                        Margin="16"
+                        Text="Torch on"
+                        IsVisible="{Binding HasCamera}"
+                        Command="{Binding ToggleTorchCommand}"
+                        AutomationId="Torch">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsTorchOn}" Value="True">
+                            <Setter Property="Text" Value="Torch off" />
+                            <Setter Property="BackgroundColor" Value="{StaticResource BrandAmber}" />
+                            <Setter Property="TextColor" Value="{StaticResource BrandNavy}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </AbsoluteLayout>
+
+            <!-- The flash after a scan: green with a tick, or red with a cross, so not by colour alone. -->
+            <Grid InputTransparent="True" Opacity="0.75" IsVisible="False">
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid" Binding="{Binding Signal}" Value="{x:Static models:ScanSignal.Accepted}">
+                        <Setter Property="IsVisible" Value="True" />
+                        <Setter Property="BackgroundColor" Value="{StaticResource StatusDelivered}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Grid" Binding="{Binding Signal}" Value="{x:Static models:ScanSignal.Rejected}">
+                        <Setter Property="IsVisible" Value="True" />
+                        <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+                    </DataTrigger>
+                </Grid.Triggers>
+                <Label Text="✕" FontSize="96" TextColor="{StaticResource OnBrand}" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding Signal}" Value="{x:Static models:ScanSignal.Accepted}">
+                            <Setter Property="Text" Value="✓" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Grid>
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMedium}" BackgroundColor="{DynamicResource Surface}">
+            <controls:MessageBanner Message="{Binding Message}"
+                                    CanRetry="{Binding CanRetry}"
+                                    RetryCommand="{Binding RetryCommand}"
+                                    CanOpenSettings="{Binding CanOpenSettings}"
+                                    OpenSettingsCommand="{Binding OpenSettingsCommand}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Status}" Style="{StaticResource Strong}" AutomationId="ScanStatus" />
+                    <Label Text="{Binding ScannedValue, StringFormat='Read: {0}'}"
+                           IsVisible="{Binding ScannedValue, Converter={StaticResource HasText}}"
+                           LineBreakMode="CharacterWrap"
+                           MaxLines="4"
+                           AutomationId="ScannedValue" />
+                    <Label Text="{Binding ReadTime}"
+                           IsVisible="{Binding ReadTime, Converter={StaticResource HasText}}"
+                           Style="{StaticResource Caption}"
+                           AutomationId="ReadTime" />
+                </VerticalStackLayout>
+                <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" />
+            </Grid>
+            <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}">
+                <Button Text="Create shipment" IsVisible="{Binding CanCreate}" Command="{Binding CreateShipmentCommand}" AutomationId="CreateShipment" />
+                <Button Text="Scan again" Style="{StaticResource SecondaryButton}" Command="{Binding ScanAgainCommand}" AutomationId="ScanAgain">
+                    <Button.Triggers>
+                        <!-- Only while a result is on screen. In bag mode the camera never stops. -->
+                        <DataTrigger TargetType="Button" Binding="{Binding IsScanning}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Button" Binding="{Binding HasCamera}" Value="False">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="Done" IsVisible="{Binding IsBag}" Command="{Binding DoneCommand}" AutomationId="Done" />
+            </HorizontalStackLayout>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                <controls:FormFieldView Title="Or type the tracking number"
+                                        Hint="APX- and eight digits"
+                                        IsInvalid="{Binding IsInvalid, Source={x:Reference NumberCheck}, x:DataType=behaviors:TrackingNumberBehavior}">
+                    <Entry Text="{Binding TypedNumber}"
+                           Placeholder="APX-12345678"
+                           ReturnType="Go"
+                           ReturnCommand="{Binding UseTypedCommand}"
+                           IsSpellCheckEnabled="False"
+                           AutomationId="TypedNumber"
+                           SemanticProperties.Description="Tracking number">
+                        <Entry.Behaviors>
+                            <behaviors:TrackingNumberBehavior x:Name="NumberCheck" />
+                        </Entry.Behaviors>
+                    </Entry>
+                </controls:FormFieldView>
+                <Button Grid.Column="1" Text="Use" Margin="0,22,0,0" VerticalOptions="Start" Command="{Binding UseTypedCommand}" AutomationId="UseTyped" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>
