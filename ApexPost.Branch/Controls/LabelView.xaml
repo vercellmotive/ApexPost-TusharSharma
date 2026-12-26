@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  The label of a parcel: a QR code and a Code 128 barcode of the tracking number, with the city and weight. It is black on
+  white in both themes, because that is what a scanner reads best and a printer prints. The empty border around each code
+  belongs to the code: without it a scanner does not see where the code starts.
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:api="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.LabelView"
+             x:DataType="api:ShipmentResponse"
+             HorizontalOptions="Center"
+             IsVisible="{Binding TrackingNumber, Converter={StaticResource HasText}, FallbackValue=False}">
+
+    <Border Style="{StaticResource PaperLabel}">
+        <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="APEXPOST" Style="{StaticResource PaperStrong}" CharacterSpacing="2" />
+                <Label Grid.Column="1" Text="{Binding OriginBranchCode, StringFormat='From {0}'}" Style="{StaticResource PaperText}" />
+            </Grid>
+            <controls:BarcodeView Value="{Binding TrackingNumber}"
+                                  IsQrCode="True"
+                                  WidthRequest="290"
+                                  HeightRequest="290"
+                                  HorizontalOptions="Center"
+                                  AutomationId="LabelQr"
+                                  SemanticProperties.Description="{Binding TrackingNumber, StringFormat='QR code of {0}'}" />
+            <controls:BarcodeView Value="{Binding TrackingNumber}"
+                                  WidthRequest="310"
+                                  HeightRequest="90"
+                                  HorizontalOptions="Center"
+                                  AutomationId="LabelBarcode"
+                                  SemanticProperties.Description="{Binding TrackingNumber, StringFormat='Code 128 barcode of {0}'}" />
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource PaperStrong}" FontSize="24" HorizontalOptions="Center" />
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding Recipient.City, StringFormat='To {0}'}" Style="{StaticResource PaperStrong}" FontSize="18" />
+                <Label Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:F2} kg'}" Style="{StaticResource PaperStrong}" FontSize="18" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+
+</ContentView>
