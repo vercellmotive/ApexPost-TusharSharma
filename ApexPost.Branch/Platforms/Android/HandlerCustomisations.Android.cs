@@ -18,6 +18,14 @@ public static partial class HandlerCustomisations
         var transparent = ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
         EntryHandler.Mapper.AppendToMapping("ApexNoUnderline", (handler, _) => handler.PlatformView.BackgroundTintList = transparent);
         PickerHandler.Mapper.AppendToMapping("ApexNoUnderline", (handler, _) => handler.PlatformView.BackgroundTintList = transparent);
+        DatePickerHandler.Mapper.AppendToMapping("ApexNoUnderline", (handler, _) => handler.PlatformView.BackgroundTintList = transparent);
+        EditorHandler.Mapper.AppendToMapping("ApexNoUnderline", (handler, _) =>
+        {
+            handler.PlatformView.BackgroundTintList = transparent;
+
+            // Android centres the text of a field that is taller than it. Notes start at the top.
+            handler.PlatformView.Gravity = GravityFlags.Top | GravityFlags.Start;
+        });
     }
 
     static partial void StyleNativeButton() =>

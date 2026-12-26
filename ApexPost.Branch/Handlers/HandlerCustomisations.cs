@@ -2,7 +2,7 @@ namespace ApexPost.Branch.Handlers;
 
 /// <summary>
 /// Changes to the native controls behind the MAUI ones, made once at start-up through the handler mappers. The platform
-/// halves are in Platforms/Android and Platforms/Windows, so this file has no platform code. See MAUI-DESIGN.md.
+/// halves are in Platforms/Android and Platforms/Windows, so this file has no platform code. See MAUI-DESIGN.md and WEEK9-DESIGN.md.
 /// </summary>
 public static partial class HandlerCustomisations
 {
@@ -11,9 +11,13 @@ public static partial class HandlerCustomisations
         RemoveNativeInputBorder();
         StyleNativeButton();
         TintStatusBar();
+        TintWindowButtons();
     }
 
-    /// <summary>Entry and Picker: FormFieldView draws the border and the error state, so the native line or box goes.</summary>
+    /// <summary>
+    /// Entry and Picker, and since Week 9 Editor (the intake notes) and DatePicker (the report's day): FormFieldView draws the
+    /// border and the error state, so the native line or box goes.
+    /// </summary>
     static partial void RemoveNativeInputBorder();
 
     /// <summary>Button: flat, with its text as written, on Android; an amber keyboard focus ring on Windows.</summary>
@@ -24,4 +28,10 @@ public static partial class HandlerCustomisations
     /// are dark where the page behind them is light.
     /// </summary>
     static partial void TintStatusBar();
+
+    /// <summary>
+    /// Window, Windows only: minimise, maximise and close are white, because the title bar has the app bar's navy in both
+    /// themes. Windows would draw them black in the light theme.
+    /// </summary>
+    static partial void TintWindowButtons();
 }
