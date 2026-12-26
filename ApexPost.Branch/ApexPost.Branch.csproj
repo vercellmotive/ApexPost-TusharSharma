@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<!--
-	  ApexPost Branch App (Weeks 7 and 8): one .NET MAUI project for Android and Windows. It needs the MAUI workload:
+	  ApexPost Branch App (Weeks 7 to 9): one .NET MAUI project for Android and Windows. It needs the MAUI workload:
 	    dotnet workload install maui-android maui-windows
 	    dotnet build ApexPost.Branch -f net10.0-android
 	    dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0
-	  The only back-end project it knows is ApexPost.Client, the Week 4 typed client. See MAUI-DESIGN.md.
+	  The only back-end project it knows is ApexPost.Client, the Week 4 typed client. See MAUI-DESIGN.md and WEEK9-DESIGN.md.
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>
@@ -21,9 +21,11 @@
 
 		<!-- XAML is compiled to IL in Debug as well as Release, so a mistake in any page fails the build. -->
 		<MauiXamlInflator>XamlC</MauiXamlInflator>
-		<!-- MAUI1001 suggests source generation instead of the compilation chosen above. XC0022, XC0023 and XC0025 suggest x:DataType:
-		     compiled bindings are out of scope for this assignment. See MAUI-DESIGN.md, section 3. -->
-		<NoWarn>$(NoWarn);MAUI1001;XC0022;XC0023;XC0025</NoWarn>
+		<!-- Every binding is compiled, also one with a Source. A binding without x:DataType (XC0022), or one with a Source that
+		     cannot be compiled (XC0025), fails the build. MAUI1001 only suggests another way to compile the XAML. -->
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+		<WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0025</WarningsAsErrors>
+		<NoWarn>$(NoWarn);MAUI1001</NoWarn>
 
 		<ApplicationTitle>ApexPost Branch</ApplicationTitle>
 		<ApplicationId>com.apexpost.example.branch</ApplicationId>
@@ -43,10 +45,15 @@
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B4F6C" BaseSize="160,160" />
 		<MauiFont Include="Resources\Fonts\*" />
 		<MauiImage Include="Resources\Images\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<!-- 16.0.0 is the last Toolkit version for MAUI 10; 17 needs MAUI 11. -->
+		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
 	</ItemGroup>
 
 	<ItemGroup>
