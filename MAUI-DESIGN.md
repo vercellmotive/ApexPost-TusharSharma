@@ -4,6 +4,10 @@
 dashboard and the shipments, and creates, edits and deletes shipments. It keeps no data of its own and adds no business
 rules: ApexPost API v2 decides what is valid, who may do what, and which status can follow which. The app shows its answers.
 
+**This document describes the app as it was after Weeks 7 and 8.** Week 9 replaced some of it: our own MVVM classes by the
+Community Toolkit, passing through constructors by routes with parameters, the one data service in `App` by a container, and
+the dark-theme switch by a choice of System, Light and Dark. What is true now is in [WEEK9-DESIGN.md](WEEK9-DESIGN.md).
+
 How to run it is in [README.md](README.md#weeks-7-and-8-the-branch-app-net-maui). Screenshots of every screen, against the
 live API, are in [`docs/week7-8`](docs/week7-8/README.md).
 

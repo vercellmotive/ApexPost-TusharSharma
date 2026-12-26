@@ -309,13 +309,42 @@ topic per commit. The branch was merged into `master` through [PR #35](https://g
 ## Weeks 7 and 8: loading fixes after the second review (`week7-8-loading-fixes`)
 
 The branch starts from `master` at `4b1b516`, the merge of PR #35. It fixes the two loading faults that a second review found,
-and completes this document.
+and completes this document. It was merged into `master` through [PR #36](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/36) as `2a43fc0` on 22 December 2026
+(parents `4b1b516` and `9ec1e3c`).
 
 | Commit | Date | Message |
 |---|---|---|
 | `4a5db0c` | 2026-12-22 | fix(branch): a dashboard card tapped during a load gets its own list; a failed load of the branch codes is made up for later |
+| `9ec1e3c` | 2026-12-22 | docs: the merge of PR #35; the second review's loading faults; what to look at after a MAUI update |
 
-One more commit holds the documents. A commit cannot contain its own hash, nor a branch the hash of its own merge. Git has
+## Week 9: `week9-branch-ops`
+
+The branch starts from `master` at `2a43fc0`, the merge of PR #36. Each feature is one commit, and the mistakes that the tests on
+Android showed are separate fixes.
+
+| Commit | Date | Message |
+|---|---|---|
+| `ec858ed` | 2026-12-26 | build(branch): add the two Community Toolkits and ZXing.Net.Maui, and fail the build on a binding that is not compiled |
+| `7517a79` | 2026-12-26 | refactor(branch): MVVM from the Community Toolkit instead of our own ObservableObject and commands |
+| `78db4c3` | 2026-12-26 | feat(branch): converters and behaviors, ours and the Toolkit's, and compiled bindings in every control |
+| `9da6bd4` | 2026-12-26 | feat(branch): a light, dark or system theme, with fixed sizes as StaticResource and every colour of a theme as DynamicResource |
+| `0d8c46d` | 2026-12-26 | feat(branch): Shell routes with URIs and query parameters instead of constructor passing, and Scan in the bottom bar |
+| `990d555` | 2026-12-26 | feat(branch): ask for camera and location when a feature needs them, and offer the settings after a refusal |
+| `be754e1` | 2026-12-26 | feat(branch): scan to find, one scanner page for three purposes, and a picture or a typed number where there is no camera |
+| `0cd1d23` | 2026-12-26 | feat(branch): receive a parcel at the counter with a photo, its condition and the place, kept on this device |
+| `2d63f81` | 2026-12-26 | feat(branch): the dispatch bag, which refuses duplicates and unknown numbers, and its summary |
+| `7c9a688` | 2026-12-26 | feat(branch): a label with a QR code and a Code 128, drawn in whole pixels, which can be saved as a picture |
+| `717f036` | 2026-12-26 | feat(branch): import shipments from a CSV file, with a preview, progress, Cancel, and the API's answer at each row |
+| `66a209d` | 2026-12-26 | feat(branch): the nearest branch, from a list of twelve in the app |
+| `bed0048` | 2026-12-26 | feat(branch): the end-of-day report, saved as CSV with the Toolkit's FileSaver |
+| `30bb5b5` | 2026-12-26 | feat(branch): no native border on Editor and DatePicker, and white window buttons on the navy title bar |
+| `15c6ce5` | 2026-12-26 | fix(branch): the camera or the location starts by itself when it was allowed in the settings |
+| `7c10cf9` | 2026-12-26 | fix(branch): messages stay visible above a form that is scrolled down |
+| `a4362a2` | 2026-12-26 | fix(branch): the bag lists a refused label once per reason, however often the camera reads it |
+| `63d28ae` | 2026-12-26 | fix(branch): System keeps following the device, and Android's own circles and buttons follow the theme |
+| `893aa0d` | 2026-12-26 | fix(branch): four items fit the bottom bar of a phone; no hairlines in the QR code; full words in the report |
+
+The last commits hold the documents. A commit cannot contain its own hash, nor a branch the hash of its own merge. Git has
 both, and this command lists every merge into `master` with its pull request:
 
 ```powershell
