@@ -15,6 +15,7 @@ public abstract partial class ViewModelBase : ObservableObject
 {
     private Func<Task>? _lastWork;
     private Func<Task>? _nextLoad;
+    private Func<Task<bool>>? _isSolved;
 
     /// <summary>True while a call runs. The screen's buttons are disabled meanwhile.</summary>
     [ObservableProperty]
@@ -124,9 +125,31 @@ public abstract partial class ViewModelBase : ObservableObject
     [RelayCommand]
     private Task OpenSettingsAsync() => GuardAsync(() =>
     {
+        if (Application.Current?.Windows.FirstOrDefault() is { } window)
+        {
+            window.Activated -= OnBackFromSettings;
+            window.Activated += OnBackFromSettings;
+        }
+
         AppInfo.Current.ShowSettingsUI();
         return Task.CompletedTask;
     });
+
+    /// <summary>
+    /// The person is back from the settings. If they allowed there what was missing, the same work runs again, so the page does
+    /// not go on saying that it is blocked. If they did not, the message stays and nobody is asked a second time.
+    /// </summary>
+    private async void OnBackFromSettings(object? sender, EventArgs e)
+    {
+        ((Window)sender!).Activated -= OnBackFromSettings;
+        await GuardAsync(async () =>
+        {
+            if (CanOpenSettings && IsIdle && (_isSolved is null || await _isSolved()))
+            {
+                await RetryAsync();
+            }
+        });
+    }
 
     private async Task<bool> TryAsync(Func<Task> work)
     {
@@ -148,6 +171,7 @@ public abstract partial class ViewModelBase : ObservableObject
         }
         catch (DeviceFeatureException exception)
         {
+            _isSolved = exception.IsSolved;
             ShowMessage(exception.Message, exception.CanRetry, exception.CanOpenSettings);
         }
         catch (Exception exception)

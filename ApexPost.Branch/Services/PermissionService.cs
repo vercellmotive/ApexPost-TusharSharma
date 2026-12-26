@@ -19,7 +19,7 @@ public sealed class PermissionService
     private static async Task RequireAsync<TPermission>(string name, string reason, string otherwise)
         where TPermission : Permissions.BasePermission, new()
     {
-        if (IsEnough(await Permissions.CheckStatusAsync<TPermission>()))
+        if (await IsAllowedAsync())
         {
             return;
         }
@@ -38,8 +38,10 @@ public sealed class PermissionService
         // After a refusal Android would explain and ask again, unless the refusal is permanent. Then it never shows its
         // question again, and only the settings can change the answer. Windows has no second question either.
         throw Permissions.ShouldShowRationale<TPermission>()
-            ? new DeviceFeatureException($"{name} access was refused. Try again to allow it, or open the settings. {otherwise}", canRetry: true, canOpenSettings: true)
-            : new DeviceFeatureException($"{name} access is blocked, so the app can no longer ask. Open the settings and allow it there. {otherwise}", canOpenSettings: true);
+            ? new DeviceFeatureException($"{name} access was refused. Try again to allow it, or open the settings. {otherwise}", canRetry: true, canOpenSettings: true, isSolved: IsAllowedAsync)
+            : new DeviceFeatureException($"{name} access is blocked, so the app can no longer ask. Open the settings and allow it there. {otherwise}", canOpenSettings: true, isSolved: IsAllowedAsync);
+
+        static async Task<bool> IsAllowedAsync() => IsEnough(await Permissions.CheckStatusAsync<TPermission>());
     }
 
     /// <summary>Restricted is Android's "approximate location only": less exact, but an answer all the same.</summary>
