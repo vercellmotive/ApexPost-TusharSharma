@@ -8,10 +8,11 @@ public static class ApiEnvironment
 {
 #if ANDROID
     /// <summary>
-    /// The emulator's own "localhost" is the emulator itself; it reaches the developer's machine as 10.0.2.2. It does not
-    /// trust the development certificate, so this is plain HTTP, for development only (README, "Branch app").
+    /// The emulator's own "localhost" is the emulator itself; it reaches the developer's machine as 10.0.2.2. A phone on a USB
+    /// cable reaches it as localhost once "adb reverse tcp:5180 tcp:5180" has run. Neither trusts the development certificate,
+    /// so this is plain HTTP, for development only (README, "Branch app").
     /// </summary>
-    private const string Address = "http://10.0.2.2:5180";
+    private static readonly string Address = DeviceInfo.DeviceType == DeviceType.Virtual ? "http://10.0.2.2:5180" : "http://localhost:5180";
 #elif WINDOWS
     /// <summary>The API's https launch profile. Windows trusts the development certificate.</summary>
     private const string Address = "https://localhost:7180";
