@@ -12,6 +12,15 @@
         <ResourceDictionary Source="Colors.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
+    <!-- Fixed values, the same in both themes, so StaticResource. A page never writes these numbers itself. -->
+    <x:Double x:Key="SpaceTiny">4</x:Double>
+    <x:Double x:Key="SpaceSmall">8</x:Double>
+    <x:Double x:Key="SpaceMedium">12</x:Double>
+    <x:Double x:Key="SpaceLarge">16</x:Double>
+    <x:Double x:Key="PhotoSize">72</x:Double>
+    <!-- Room under a list or a page for the floating bottom bar, so it never covers the last row. -->
+    <x:Double x:Key="BarRoom">84</x:Double>
+
     <!-- Platform differences -->
     <OnPlatform x:Key="ButtonCornerRadius" x:TypeArguments="x:Int32">
         <On Platform="Android" Value="24" />
@@ -28,6 +37,10 @@
     <OnPlatform x:Key="CardCorners" x:TypeArguments="CornerRadius">
         <On Platform="Android" Value="16" />
         <On Platform="WinUI" Value="6" />
+    </OnPlatform>
+    <OnPlatform x:Key="FieldCorners" x:TypeArguments="CornerRadius">
+        <On Platform="Android" Value="12" />
+        <On Platform="WinUI" Value="4" />
     </OnPlatform>
     <OnPlatform x:Key="BodySize" x:TypeArguments="x:Double">
         <On Platform="Android" Value="15" />
@@ -133,6 +146,32 @@
         <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
     </Style>
 
+    <Style TargetType="Editor">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryText}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="72" />
+    </Style>
+    <Style TargetType="DatePicker">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+    </Style>
+
+    <!-- A choice of one out of a few. A finger needs a taller target than a mouse, and Windows leaves room for its own text. -->
+    <Style TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=32}" />
+        <Setter Property="Margin" Value="{OnPlatform Android='0,0,16,0', WinUI='0,0,28,0'}" />
+    </Style>
+
     <!-- Surfaces -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
@@ -144,6 +183,57 @@
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
     </Style>
 
+    <Style x:Key="Banner" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ErrorSurface}" />
+        <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
+    </Style>
+    <Style x:Key="Badge" TargetType="Border">
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="{OnPlatform Android=12, WinUI=4}" />
+        </Setter>
+    </Style>
+    <Style x:Key="BadgeText" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{StaticResource OnBrand}" />
+    </Style>
+
+    <!-- The scanner's target: thick and rounded on a phone, which is moved by hand; thin and square on a desktop. -->
+    <Style x:Key="ScanFrame" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{StaticResource BrandAmber}" />
+        <Setter Property="StrokeThickness" Value="{OnPlatform Android=4, WinUI=2}" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="{OnPlatform Android=20, WinUI=4}" />
+        </Setter>
+    </Style>
+
+    <!-- The label is paper: black on white in both themes. Only its edge follows the theme, because white paper on the light
+         page would have none, and on the dark page it needs none. -->
+    <Style x:Key="PaperLabel" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Paper}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="WidthRequest" Value="350" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Start" />
+    </Style>
+    <Style x:Key="PaperText" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+    <Style x:Key="PaperStrong" TargetType="Label" BasedOn="{StaticResource PaperText}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    </Style>
+
+    <Style TargetType="ProgressBar">
+        <Setter Property="ProgressColor" Value="{DynamicResource Accent}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Outline}" />
+    </Style>
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{DynamicResource Accent}" />
     </Style>

@@ -8,6 +8,8 @@
     <Color x:Key="BrandAmber">#F2A541</Color>
     <Color x:Key="OnBrand">#FFFFFF</Color>
     <Color x:Key="Danger">#B3261E</Color>
+    <Color x:Key="Ink">#000000</Color>
+    <Color x:Key="Paper">#FFFFFF</Color>
 
     <!-- One badge colour per shipment status. White text on each has a contrast of at least 4.5 to 1. -->
     <Color x:Key="StatusCreated">#5B6770</Color>

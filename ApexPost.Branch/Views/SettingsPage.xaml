@@ -2,30 +2,59 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:ApexPost.Branch"
+             xmlns:services="clr-namespace:ApexPost.Branch.Services"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.SettingsPage"
+             x:DataType="viewmodels:SettingsViewModel"
              Title="Settings">
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16" MaximumWidthRequest="640">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="640">
 
                 <Border Style="{StaticResource Card}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <VerticalStackLayout>
-                            <Label Text="Dark theme" Style="{StaticResource Strong}" />
-                            <Label Text="Changes every page at once, and is remembered." Style="{StaticResource Caption}" />
+                    <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                        <Label Text="Theme" Style="{StaticResource SectionTitle}" />
+                        <HorizontalStackLayout RadioButtonGroup.GroupName="Theme" RadioButtonGroup.SelectedValue="{Binding Theme}">
+                            <RadioButton Content="System" Value="{x:Static services:ThemeMode.System}" AutomationId="ThemeSystem" />
+                            <RadioButton Content="Light" Value="{x:Static services:ThemeMode.Light}" AutomationId="ThemeLight" />
+                            <RadioButton Content="Dark" Value="{x:Static services:ThemeMode.Dark}" AutomationId="ThemeDark" />
+                        </HorizontalStackLayout>
+                        <Label Text="System follows this device, also while the app is open." Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceLarge}">
+                        <Label Grid.ColumnSpan="2" Text="Counter tools" Style="{StaticResource SectionTitle}" />
+                        <VerticalStackLayout Grid.Row="1">
+                            <Label Text="{Binding BagLimit, StringFormat='Bag limit: {0:F0} parcels'}" Style="{StaticResource Strong}" AutomationId="BagLimitText" />
+                            <Label Text="For the next bag. The open one keeps its limit." Style="{StaticResource Caption}" />
                         </VerticalStackLayout>
-                        <Switch Grid.Column="1"
-                                IsToggled="{Binding IsDarkTheme}"
+                        <Stepper Grid.Row="1"
+                                 Grid.Column="1"
+                                 Minimum="{x:Static services:AppSettings.SmallestBag}"
+                                 Maximum="{x:Static services:AppSettings.LargestBag}"
+                                 Value="{Binding BagLimit}"
+                                 VerticalOptions="Center"
+                                 AutomationId="BagLimit"
+                                 SemanticProperties.Description="Bag limit" />
+                        <VerticalStackLayout Grid.Row="2">
+                            <Label Text="Exact location" Style="{StaticResource Strong}" />
+                            <Label Text="Uses GPS. Off is faster and saves battery, but less exact." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Row="2"
+                                Grid.Column="1"
+                                IsToggled="{Binding UseHighAccuracy}"
                                 VerticalOptions="Center"
-                                AutomationId="DarkTheme"
-                                SemanticProperties.Description="Dark theme" />
+                                AutomationId="HighAccuracy"
+                                SemanticProperties.Description="Exact location" />
                     </Grid>
                 </Border>
 
                 <Border Style="{StaticResource Card}">
-                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceSmall}">
                         <Label Grid.ColumnSpan="2" Text="Connection" Style="{StaticResource SectionTitle}" />
                         <Label Grid.Row="1" Text="API address" Style="{StaticResource Caption}" />
                         <Label Grid.Row="1" Grid.Column="1" Text="{Binding ApiAddress}" AutomationId="ApiAddress" />
@@ -45,7 +74,7 @@
                         Style="{StaticResource DangerButton}"
                         Command="{Binding SignOutCommand}"
                         AutomationId="SignOut" />
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="{StaticResource BarRoom}" Color="Transparent" />
             </VerticalStackLayout>
         </ScrollView>
 

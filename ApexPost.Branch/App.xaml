@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
              xmlns:styles="clr-namespace:ApexPost.Branch.Resources.Styles"
              x:Class="ApexPost.Branch.App">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <styles:Colors />
                 <styles:Styles />
-                <!-- The theme. ThemeService replaces this one while the app runs. -->
+                <!-- Both themes have the same keys, and the last one counts. ThemeService moves the chosen one to the end. -->
+                <styles:DarkTheme />
                 <styles:LightTheme />
             </ResourceDictionary.MergedDictionaries>
 
             <converters:StatusToColorConverter x:Key="StatusColor" />
             <converters:StatusToTextConverter x:Key="StatusText" />
             <converters:LocalTimeConverter x:Key="LocalTime" />
-            <converters:HasValueConverter x:Key="HasValue" />
             <converters:WidthToColumnsConverter x:Key="WidthToColumns" />
+
+            <converters:PhotoPathToImageConverter x:Key="PhotoImage" />
+            <converters:CoordinatesConverter x:Key="Coordinates" />
+            <converters:DistanceConverter x:Key="Distance" />
+            <converters:CsvRowStateToColorConverter x:Key="CsvRowStateColor" />
+            <converters:BagFillToColorConverter x:Key="BagFillColor" />
+
+            <toolkit:IsStringNotNullOrEmptyConverter x:Key="HasText" />
+            <toolkit:IsNotNullConverter x:Key="IsNotNull" />
+            <toolkit:IsNullConverter x:Key="IsNull" />
+            <toolkit:InvertedBoolConverter x:Key="Not" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>
