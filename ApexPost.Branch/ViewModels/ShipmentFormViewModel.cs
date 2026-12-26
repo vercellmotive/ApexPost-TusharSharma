@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -9,7 +11,7 @@ namespace ApexPost.Branch.ViewModels;
 /// What the create and edit screens share: the fields, the Save rule (required fields filled, no more) and putting the
 /// API's messages next to the fields they are about. The API stays the judge of every value.
 /// </summary>
-public abstract class ShipmentFormViewModel : ViewModelBase
+public abstract partial class ShipmentFormViewModel : ViewModelBase
 {
     /// <summary>The picker's first choice. It opens a text field for a branch that is not in the list.</summary>
     public const string TypeCode = "Type a code…";
@@ -17,8 +19,6 @@ public abstract class ShipmentFormViewModel : ViewModelBase
     protected ShipmentFormViewModel(IShipmentDataService data)
     {
         Data = data;
-        SaveCommand = BusyCommand(() => RunAsync(SaveAsync), CanSave);
-        CancelCommand = BusyCommand(CancelAsync);
         TrackingNumber = Field("trackingNumber");
         OriginBranch = Field("originBranchCode");
         RecipientName = Field("recipientName");
@@ -46,35 +46,24 @@ public abstract class ShipmentFormViewModel : ViewModelBase
     public ObservableCollection<string> Branches { get; } = [TypeCode];
 
     /// <summary>Bound two-way to the branch picker. A code from the list is the branch; TypeCode waits for a typed one.</summary>
-    public string? SelectedBranch
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                OriginBranch.Value = IsBranchTyped ? null : value;
-                OnPropertyChanged(nameof(IsBranchTyped));
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBranchTyped))]
+    public partial string? SelectedBranch { get; set; }
 
     public bool IsBranchTyped => SelectedBranch == TypeCode;
 
     /// <summary>True on the create screen, where the tracking number and branch can still be chosen.</summary>
     public abstract bool IsNew { get; }
 
-    public AsyncRelayCommand SaveCommand { get; }
-
-    public AsyncRelayCommand CancelCommand { get; }
+    protected override IEnumerable<IRelayCommand> BusyCommands => [SaveCommand, CancelCommand];
 
     protected IShipmentDataService Data { get; }
 
     protected List<FormField> Fields { get; } = [];
 
-    protected abstract Task SaveAsync();
+    protected abstract Task SaveShipmentAsync();
 
-    protected abstract Task CancelAsync();
+    protected abstract Task LeaveAsync();
 
     protected override void OnFailed(DataServiceException exception)
     {
@@ -105,7 +94,15 @@ public abstract class ShipmentFormViewModel : ViewModelBase
         return null;
     }
 
-    private bool CanSave() => Fields.TrueForAll(field => field.IsFilled);
+    partial void OnSelectedBranchChanged(string? value) => OriginBranch.Value = IsBranchTyped ? null : value;
+
+    private bool CanSave() => IsIdle && Fields.TrueForAll(field => field.IsFilled);
+
+    [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
+    private Task SaveAsync() => RunAsync(SaveShipmentAsync);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task CancelAsync() => GuardAsync(LeaveAsync);
 
     private FormField Field(string apiName)
     {

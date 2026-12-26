@@ -26,21 +26,18 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
     public StaffSession? Session { get; private set; }
 
-    public event EventHandler? SessionExpired;
+    public event Action<bool>? SessionEnded;
 
     public async Task SignInAsync(string email, string password)
     {
-        SignOut();
+        _token.Token = null;
+        Session = null;
         var answer = await CallAsync(() => _client.SignInAsync(new SignInRequest { Email = email, Password = password }), signingIn: true);
         _token.Token = answer.AccessToken;
         Session = new StaffSession(answer.DisplayName, email, string.Join(", ", answer.Roles), answer.ExpiresAtUtc);
     }
 
-    public void SignOut()
-    {
-        _token.Token = null;
-        Session = null;
-    }
+    public void SignOut() => EndSession(expired: false);
 
     public Task<DashboardSummary> GetDashboardAsync() => CallAsync(async () =>
     {
@@ -68,6 +65,9 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
     public Task<ShipmentResponse> GetShipmentAsync(string trackingNumber) =>
         CallAsync(() => _client.GetShipmentAsync(trackingNumber));
+
+    public Task<ShipmentResponse?> FindShipmentAsync(string trackingNumber) =>
+        CallAsync(() => _client.FindShipmentAsync(trackingNumber));
 
     public Task<IReadOnlyList<ScanResponse>> GetScansAsync(string trackingNumber) =>
         CallAsync<IReadOnlyList<ScanResponse>>(async () => (await _client.ListScansAsync(trackingNumber)).ToList());
@@ -135,14 +135,25 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         {
             var error = ApiErrorMapper.Map(exception, signingIn);
 
-            // Several calls can fail together (the dashboard sends seven). Only the first one ends the session.
-            if (error.Kind == ServiceErrorKind.SessionExpired && Session is not null)
+            if (error.Kind == ServiceErrorKind.SessionExpired)
             {
-                SignOut();
-                SessionExpired?.Invoke(this, EventArgs.Empty);
+                EndSession(expired: true);
             }
 
             throw error;
         }
+    }
+
+    /// <summary>Several calls can fail together (the dashboard sends seven). Only the first one ends the session.</summary>
+    private void EndSession(bool expired)
+    {
+        if (Session is null)
+        {
+            return;
+        }
+
+        _token.Token = null;
+        Session = null;
+        SessionEnded?.Invoke(expired);
     }
 }

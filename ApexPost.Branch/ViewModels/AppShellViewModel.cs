@@ -1,10 +1,9 @@
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>The flyout header: who is signed in.</summary>
-public sealed class AppShellViewModel(StaffSession session) : ObservableObject
+/// <summary>The flyout header: who is signed in. Nothing here changes while the Shell is open.</summary>
+public sealed class AppShellViewModel(StaffSession session)
 {
     public string DisplayName => session.DisplayName;
 

@@ -1,94 +1,57 @@
 using System.Diagnostics;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.Mvvm;
 
 /// <summary>
-/// What every screen's ViewModel shares: the busy flag, the message shown when a call fails, and a retry. A call to the
-/// data service always goes through <see cref="RunAsync"/>, so no screen can forget one of the three. Every command is
-/// made here too, so an error in any of them, also in one that only opens a page, becomes a message on the screen.
+/// What every screen's ViewModel shares: the busy flag, the message shown when something fails, a retry, and the way to the
+/// device's settings. A call to the data service or to a device feature goes through <see cref="RunAsync"/>, and every step to
+/// another page through <see cref="GuardAsync"/>. Neither lets an error out, because the Toolkit's commands would pass it on
+/// and the app would close.
 /// </summary>
-public abstract class ViewModelBase : ObservableObject
+public abstract partial class ViewModelBase : ObservableObject
 {
-    private readonly List<IRelayCommand> _commands = [];
     private Func<Task>? _lastWork;
     private Func<Task>? _nextLoad;
 
-    protected ViewModelBase() => RetryCommand = BusyCommand(RetryAsync);
+    /// <summary>True while a call runs. The screen's buttons are disabled meanwhile.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
+    public partial bool IsBusy { get; private set; }
 
-    /// <summary>True while a call to the API runs. Every command of the screen is disabled meanwhile.</summary>
-    public bool IsBusy
-    {
-        get;
-        private set
-        {
-            if (SetProperty(ref field, value))
-            {
-                RefreshCommands();
-            }
-        }
-    }
+    /// <summary>What went wrong last, in words for the person at the counter. Null when nothing did.</summary>
+    [ObservableProperty]
+    public partial string? Message { get; private set; }
 
-    /// <summary>What went wrong with the last call, in words for the person at the counter. Null when nothing did.</summary>
-    public string? Message
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    }
+    /// <summary>True when trying the same call again could help: the server was unreachable, or there was no GPS fix.</summary>
+    [ObservableProperty]
+    public partial bool CanRetry { get; private set; }
 
-    /// <summary>True when trying the same call again could help: the server was unreachable or had a fault.</summary>
-    public bool CanRetry
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    }
+    /// <summary>True when a permission is missing, so the way out is the app's page in the device's settings.</summary>
+    [ObservableProperty]
+    public partial bool CanOpenSettings { get; private set; }
 
-    public AsyncRelayCommand RetryCommand { get; }
+    /// <summary>The CanExecute of every command that calls the API.</summary>
+    public bool IsIdle => !IsBusy;
 
-    /// <summary>An API command: it cannot run while the screen is busy, nor twice at once.</summary>
-    protected AsyncRelayCommand BusyCommand(Func<Task> execute, Func<bool>? canExecute = null) =>
-        BusyCommand(_ => execute(), canExecute is null ? null : _ => canExecute());
-
-    protected AsyncRelayCommand BusyCommand(Func<object?, Task> execute, Func<object?, bool>? canExecute = null)
-    {
-        var command = new AsyncRelayCommand(execute, ShowFault, parameter => !IsBusy && (canExecute?.Invoke(parameter) ?? true));
-        _commands.Add(command);
-        return command;
-    }
-
-    /// <summary>
-    /// The command of a page that appears. While another call runs it is not refused, as a button is, but waits and loads when
-    /// that call ends: the call may have asked for something else, such as the list before a dashboard card chose a status.
-    /// </summary>
-    protected RelayCommand AppearingLoad(Func<Task> load) => new(() =>
-    {
-        if (IsBusy)
-        {
-            _nextLoad = load;
-        }
-        else
-        {
-            _ = RunAsync(load); // It lets no error out.
-        }
-    });
-
-    /// <summary>A command that opens another page. It works while the screen is loading, because it needs no answer.</summary>
-    protected AsyncRelayCommand NavigationCommand(Func<object?, Task> execute) => new(execute, ShowFault);
-
-    protected AsyncRelayCommand NavigationCommand(Func<Task> execute) => NavigationCommand(_ => execute());
+    /// <summary>The commands that depend on <see cref="IsIdle"/>. A generated attribute cannot reach them from this class.</summary>
+    protected virtual IEnumerable<IRelayCommand> BusyCommands => [];
 
     /// <summary>Asks every button of the screen to check again whether it may be pressed.</summary>
     protected void RefreshCommands()
     {
-        foreach (var command in _commands)
+        foreach (var command in BusyCommands)
         {
-            command.RaiseCanExecuteChanged();
+            command.NotifyCanExecuteChanged();
         }
     }
 
     /// <summary>
-    /// Runs work that calls the API: sets <see cref="IsBusy"/>, clears the old message, and turns a failure into a
-    /// message instead of a crash. A load that waited for the work runs after it. Returns whether the last of them finished.
+    /// Runs work that calls the API or the device: sets <see cref="IsBusy"/>, clears the old message, and turns a failure into
+    /// a message. A load that waited for the work runs after it. Returns whether the last of them finished.
     /// </summary>
     protected async Task<bool> RunAsync(Func<Task> work)
     {
@@ -115,6 +78,56 @@ public abstract class ViewModelBase : ObservableObject
         }
     }
 
+    /// <summary>
+    /// The load of a page that appears. While another call runs it is not refused, as a button is, but waits and loads when
+    /// that call ends: the call may have asked for something else, such as the list before a dashboard card chose a status.
+    /// </summary>
+    protected Task LoadOnAppearingAsync(Func<Task> load)
+    {
+        if (!IsBusy)
+        {
+            return RunAsync(load);
+        }
+
+        _nextLoad = load;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Runs a step that needs no answer from the API, such as opening a page. It works while the screen is loading.</summary>
+    protected async Task GuardAsync(Func<Task> step)
+    {
+        try
+        {
+            await step();
+        }
+        catch (Exception exception)
+        {
+            ShowFault(exception);
+        }
+    }
+
+    /// <summary>Shows a failed call. The form screens override it to put validation messages next to their fields.</summary>
+    protected virtual void OnFailed(DataServiceException exception) => ShowMessage(exception.Message, exception.CanRetry);
+
+    protected void ShowMessage(string? message, bool canRetry = false, bool canOpenSettings = false)
+    {
+        Message = message;
+        CanRetry = canRetry;
+        CanOpenSettings = canOpenSettings;
+    }
+
+    partial void OnIsBusyChanged(bool value) => RefreshCommands();
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task RetryAsync() => _lastWork is null ? Task.CompletedTask : RunAsync(_lastWork);
+
+    [RelayCommand]
+    private Task OpenSettingsAsync() => GuardAsync(() =>
+    {
+        AppInfo.Current.ShowSettingsUI();
+        return Task.CompletedTask;
+    });
+
     private async Task<bool> TryAsync(Func<Task> work)
     {
         _lastWork = work;
@@ -133,26 +146,22 @@ public abstract class ViewModelBase : ObservableObject
         {
             OnFailed(exception);
         }
+        catch (DeviceFeatureException exception)
+        {
+            ShowMessage(exception.Message, exception.CanRetry, exception.CanOpenSettings);
+        }
         catch (Exception exception)
         {
-            Debug.WriteLine(exception);
             ShowFault(exception);
         }
 
         return false;
     }
 
-    /// <summary>Shows a failed call. The form screens override it to put validation messages next to their fields.</summary>
-    protected virtual void OnFailed(DataServiceException exception) => ShowMessage(exception.Message, exception.CanRetry);
-
-    protected void ShowMessage(string? message, bool canRetry = false)
-    {
-        Message = message;
-        CanRetry = canRetry;
-    }
-
     /// <summary>A fault in the app itself. The person can carry on; the developer sees it in the debug output.</summary>
-    private void ShowFault(Exception exception) => ShowMessage("Something went wrong in the app. Try again.");
-
-    private Task RetryAsync() => _lastWork is null ? Task.CompletedTask : RunAsync(_lastWork);
+    private void ShowFault(Exception exception)
+    {
+        Debug.WriteLine(exception);
+        ShowMessage("Something went wrong in the app. Try again.");
+    }
 }
