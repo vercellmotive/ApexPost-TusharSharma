@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The frame of one form field: its name above, its input inside the border, and the API's message below. -->
+<!-- The frame of one form field: its name above, its input inside the border, and below it the hint of a behavior or the API's message. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="ApexPost.Branch.Controls.FormFieldView">
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.FormFieldView"
+             x:DataType="controls:FormFieldView">
 
     <ContentView.ControlTemplate>
-        <ControlTemplate>
-            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+        <ControlTemplate x:DataType="controls:FormFieldView">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource SpaceTiny}">
                 <Label Text="{TemplateBinding Title}" Style="{StaticResource Caption}" />
                 <Border Grid.Row="1"
                         Padding="{OnPlatform Android='12,0', WinUI='6,2'}"
@@ -14,12 +16,16 @@
                         Stroke="{DynamicResource Outline}"
                         StrokeThickness="1">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="{OnPlatform Android=12, WinUI=4}" />
+                        <RoundRectangle CornerRadius="{StaticResource FieldCorners}" />
                     </Border.StrokeShape>
                     <Border.Triggers>
                         <DataTrigger TargetType="Border"
-                                     Binding="{Binding Error, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasValue}}"
+                                     Binding="{Binding Error, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}"
                                      Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsInvalid, Source={RelativeSource TemplatedParent}}" Value="True">
                             <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
                             <Setter Property="StrokeThickness" Value="2" />
                         </DataTrigger>
@@ -28,8 +34,9 @@
                 </Border>
                 <Label Grid.Row="2"
                        Text="{TemplateBinding Error}"
-                       IsVisible="{TemplateBinding Error, Converter={StaticResource HasValue}}"
+                       IsVisible="{TemplateBinding Error, Converter={StaticResource HasText}}"
                        Style="{StaticResource FieldError}" />
+                <Label Grid.Row="3" Text="{TemplateBinding Hint}" IsVisible="{TemplateBinding IsInvalid}" Style="{StaticResource FieldError}" />
             </Grid>
         </ControlTemplate>
     </ContentView.ControlTemplate>

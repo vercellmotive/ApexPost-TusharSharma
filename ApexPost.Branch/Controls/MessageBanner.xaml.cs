@@ -9,6 +9,9 @@ public partial class MessageBanner : ContentView
     public static readonly BindableProperty CanRetryProperty = BindableProperty.Create(nameof(CanRetry), typeof(bool), typeof(MessageBanner), false);
     public static readonly BindableProperty RetryCommandProperty = BindableProperty.Create(nameof(RetryCommand), typeof(ICommand), typeof(MessageBanner));
 
+    public static readonly BindableProperty CanOpenSettingsProperty = BindableProperty.Create(nameof(CanOpenSettings), typeof(bool), typeof(MessageBanner), false);
+    public static readonly BindableProperty OpenSettingsCommandProperty = BindableProperty.Create(nameof(OpenSettingsCommand), typeof(ICommand), typeof(MessageBanner));
+
     public MessageBanner() => InitializeComponent();
 
     public string? Message
@@ -27,5 +30,18 @@ public partial class MessageBanner : ContentView
     {
         get => (ICommand?)GetValue(RetryCommandProperty);
         set => SetValue(RetryCommandProperty, value);
+    }
+
+    /// <summary>True when a permission is missing. Open settings is then the way out.</summary>
+    public bool CanOpenSettings
+    {
+        get => (bool)GetValue(CanOpenSettingsProperty);
+        set => SetValue(CanOpenSettingsProperty, value);
+    }
+
+    public ICommand? OpenSettingsCommand
+    {
+        get => (ICommand?)GetValue(OpenSettingsCommandProperty);
+        set => SetValue(OpenSettingsCommandProperty, value);
     }
 }

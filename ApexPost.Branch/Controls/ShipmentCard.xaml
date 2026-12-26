@@ -3,7 +3,9 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-             x:Class="ApexPost.Branch.Controls.ShipmentCard">
+             xmlns:api="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+             x:Class="ApexPost.Branch.Controls.ShipmentCard"
+             x:DataType="api:ShipmentResponse">
 
     <Border Style="{StaticResource Card}">
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">

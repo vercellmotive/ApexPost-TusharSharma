@@ -6,6 +6,9 @@ public partial class FormFieldView : ContentView
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(FormFieldView));
     public static readonly BindableProperty ErrorProperty = BindableProperty.Create(nameof(Error), typeof(string), typeof(FormFieldView));
 
+    public static readonly BindableProperty IsInvalidProperty = BindableProperty.Create(nameof(IsInvalid), typeof(bool), typeof(FormFieldView), false);
+    public static readonly BindableProperty HintProperty = BindableProperty.Create(nameof(Hint), typeof(string), typeof(FormFieldView));
+
     public FormFieldView() => InitializeComponent();
 
     public string? Title
@@ -18,5 +21,19 @@ public partial class FormFieldView : ContentView
     {
         get => (string?)GetValue(ErrorProperty);
         set => SetValue(ErrorProperty, value);
+    }
+
+    /// <summary>Bound to a behavior on the Entry inside. The field is then marked, with <see cref="Hint"/> under it.</summary>
+    public bool IsInvalid
+    {
+        get => (bool)GetValue(IsInvalidProperty);
+        set => SetValue(IsInvalidProperty, value);
+    }
+
+    /// <summary>What the field needs, shown only while <see cref="IsInvalid"/> is true.</summary>
+    public string? Hint
+    {
+        get => (string?)GetValue(HintProperty);
+        set => SetValue(HintProperty, value);
     }
 }
