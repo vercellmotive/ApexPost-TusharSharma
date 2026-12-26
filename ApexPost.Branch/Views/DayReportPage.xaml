@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.DayReportPage"
+             x:Name="Page"
+             x:DataType="viewmodels:DayReportViewModel"
+             SafeAreaEdges="All"
+             Title="End-of-day report">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource PagePadding}">
+        <controls:FormFieldView Title="Day" HorizontalOptions="Start" MinimumWidthRequest="200">
+            <DatePicker Date="{Binding Day}" MaximumDate="{Binding Today}" Format="d MMM yyyy" AutomationId="ReportDay" SemanticProperties.Description="Day" />
+        </controls:FormFieldView>
+
+        <controls:MessageBanner Grid.Row="1" Message="{Binding Message}" />
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+                <Label Text="{Binding Records.Count, StringFormat='Parcels received: {0}'}" Style="{StaticResource SectionTitle}" AutomationId="ReportCount" />
+                <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding Conditions}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:ConditionCount">
+                            <VerticalStackLayout Margin="0,0,24,4">
+                                <Label Text="{Binding Count}" Style="{StaticResource Headline}" />
+                                <Label Text="{Binding Condition}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+                <Label Style="{StaticResource Caption}">
+                    <Label.Text>
+                        <MultiBinding StringFormat="With photo: {0}, with location: {1}">
+                            <Binding Path="WithPhoto" />
+                            <Binding Path="WithLocation" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Records}" SelectionMode="None" AutomationId="ReportList">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:IntakeRecord">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceMedium}" Padding="4,8">
+                        <Label Text="{Binding ReceivedAt, Converter={StaticResource LocalTime}, StringFormat='{0:HH:mm}'}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="{Binding Condition}" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="6">
+                    <Label Text="Nothing received on this day" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
+                    <Label Text="Parcels appear here when they are received at the counter with this device." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="4" Spacing="{StaticResource SpaceSmall}">
+            <Button Text="Save as CSV" HorizontalOptions="Start" Command="{Binding ExportCommand}" AutomationId="ExportCsv" />
+            <Label Text="{Binding SaveResult}" IsVisible="{Binding SaveResult, Converter={StaticResource HasText}}" Style="{StaticResource Caption}" AutomationId="SaveResult" />
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>
