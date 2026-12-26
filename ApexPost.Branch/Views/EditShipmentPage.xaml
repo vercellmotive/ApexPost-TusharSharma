@@ -17,27 +17,30 @@
                                         Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="860">
-            <VerticalStackLayout>
-                <Label Text="{Binding TrackingNumber.Value}" Style="{StaticResource Headline}" />
-                <Label Text="{Binding OriginBranch.Value, StringFormat='From branch {0}'}" Style="{StaticResource Caption}" />
+    <!-- The message is above the part that scrolls, so a fault at the end of the page is seen there too. -->
+    <Grid RowDefinitions="Auto,*">
+        <controls:MessageBanner Margin="16,16,16,0" MaximumWidthRequest="860" Message="{Binding Message}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="860">
+                <VerticalStackLayout>
+                    <Label Text="{Binding TrackingNumber.Value}" Style="{StaticResource Headline}" />
+                    <Label Text="{Binding OriginBranch.Value, StringFormat='From branch {0}'}" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+                <views:ShipmentFormView />
+                <controls:FormFieldView Title="Status">
+                    <Picker ItemsSource="{Binding Statuses}"
+                            SelectedItem="{Binding SelectedStatus}"
+                            AutomationId="Status"
+                            SemanticProperties.Description="Status" />
+                </controls:FormFieldView>
+                <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
+                    <Button Text="Save" Margin="0,0,12,12" Command="{Binding SaveCommand}" AutomationId="Save" />
+                    <Button Text="Cancel" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" AutomationId="Cancel" />
+                    <Button Text="Delete" Margin="0,0,12,12" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" AutomationId="Delete" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                </FlexLayout>
             </VerticalStackLayout>
-            <controls:MessageBanner Message="{Binding Message}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
-            <views:ShipmentFormView />
-            <controls:FormFieldView Title="Status">
-                <Picker ItemsSource="{Binding Statuses}"
-                        SelectedItem="{Binding SelectedStatus}"
-                        AutomationId="Status"
-                        SemanticProperties.Description="Status" />
-            </controls:FormFieldView>
-            <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
-                <Button Text="Save" Margin="0,0,12,12" Command="{Binding SaveCommand}" AutomationId="Save" />
-                <Button Text="Cancel" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" AutomationId="Cancel" />
-                <Button Text="Delete" Margin="0,0,12,12" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" AutomationId="Delete" />
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-            </FlexLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 
 </ContentPage>

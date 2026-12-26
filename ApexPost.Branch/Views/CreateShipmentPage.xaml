@@ -17,17 +17,20 @@
                                         Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="860">
-            <Label Text="Register a parcel handed in at the counter. It starts as Created." Style="{StaticResource Caption}" />
-            <controls:MessageBanner Message="{Binding Message}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
-            <views:ShipmentFormView />
-            <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}">
-                <Button Text="Save" Command="{Binding SaveCommand}" AutomationId="Save" />
-                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" AutomationId="Cancel" />
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-            </HorizontalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+    <!-- The message is above the part that scrolls, so a fault at the end of the page is seen there too. -->
+    <Grid RowDefinitions="Auto,*">
+        <controls:MessageBanner Margin="16,16,16,0" MaximumWidthRequest="860" Message="{Binding Message}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="860">
+                <Label Text="Register a parcel handed in at the counter. It starts as Created." Style="{StaticResource Caption}" />
+                <views:ShipmentFormView />
+                <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}">
+                    <Button Text="Save" Command="{Binding SaveCommand}" AutomationId="Save" />
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" AutomationId="Cancel" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 
 </ContentPage>

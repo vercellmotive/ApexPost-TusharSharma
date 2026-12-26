@@ -17,93 +17,95 @@
                                         Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="720">
-            <controls:MessageBanner Message="{Binding Message}"
-                                    CanRetry="{Binding CanRetry}"
-                                    RetryCommand="{Binding RetryCommand}"
-                                    CanOpenSettings="{Binding CanOpenSettings}"
-                                    OpenSettingsCommand="{Binding OpenSettingsCommand}" />
+    <!-- The message is above the part that scrolls, so a fault at the end of the page is seen there too. -->
+    <Grid RowDefinitions="Auto,*">
+        <controls:MessageBanner Margin="16,16,16,0" MaximumWidthRequest="720" Message="{Binding Message}"
+                                CanRetry="{Binding CanRetry}"
+                                RetryCommand="{Binding RetryCommand}"
+                                CanOpenSettings="{Binding CanOpenSettings}"
+                                OpenSettingsCommand="{Binding OpenSettingsCommand}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="720">
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding TrackingNumber, TargetNullValue='Which parcel?'}" Style="{StaticResource SectionTitle}" AutomationId="IntakeNumber" />
+                            <Label Text="{Binding Shipment.Recipient.City, StringFormat='To {0}', TargetNullValue='Scan its label to begin', FallbackValue='Scan its label to begin'}" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding LabelCheck}" IsVisible="{Binding LabelCheck, Converter={StaticResource HasText}}" Style="{StaticResource Strong}" AutomationId="LabelCheck" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Scan label" Style="{StaticResource SecondaryButton}" VerticalOptions="Center" Command="{Binding ScanLabelCommand}" AutomationId="ScanLabel" />
+                    </Grid>
+                </Border>
 
-            <Border Style="{StaticResource Card}">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
-                    <VerticalStackLayout Spacing="2">
-                        <Label Text="{Binding TrackingNumber, TargetNullValue='Which parcel?'}" Style="{StaticResource SectionTitle}" AutomationId="IntakeNumber" />
-                        <Label Text="{Binding Shipment.Recipient.City, StringFormat='To {0}', TargetNullValue='Scan its label to begin', FallbackValue='Scan its label to begin'}" Style="{StaticResource Caption}" />
-                        <Label Text="{Binding LabelCheck}" IsVisible="{Binding LabelCheck, Converter={StaticResource HasText}}" Style="{StaticResource Strong}" AutomationId="LabelCheck" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
+                        <Label Text="Photo" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{Binding PhotoHint}" IsVisible="{Binding PhotoHint, Converter={StaticResource HasText}}" Style="{StaticResource Caption}" AutomationId="PhotoHint" />
+                        <Image Source="{Binding Photo.Path, Converter={StaticResource PhotoImage}, FallbackValue=photo_none.png}"
+                               HeightRequest="220"
+                               Aspect="AspectFit"
+                               AutomationId="Photo"
+                               SemanticProperties.Description="Photo of the parcel" />
+                        <Label IsVisible="{Binding Photo, Converter={StaticResource IsNotNull}}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" AutomationId="PhotoSize">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0} × {1}, {2:N0} bytes from {3:N0}">
+                                    <Binding Path="Photo.Width" />
+                                    <Binding Path="Photo.Height" />
+                                    <Binding Path="Photo.KeptBytes" />
+                                    <Binding Path="Photo.OriginalBytes" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                        <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}" HorizontalOptions="Center">
+                            <Button Text="{Binding PhotoButton}" Style="{StaticResource SecondaryButton}" Command="{Binding TakePhotoCommand}" AutomationId="TakePhoto" />
+                            <Button Text="Remove"
+                                    Style="{StaticResource SecondaryButton}"
+                                    IsVisible="{Binding Photo, Converter={StaticResource IsNotNull}}"
+                                    Command="{Binding RemovePhotoCommand}"
+                                    AutomationId="RemovePhoto" />
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
-                    <Button Grid.Column="1" Text="Scan label" Style="{StaticResource SecondaryButton}" VerticalOptions="Center" Command="{Binding ScanLabelCommand}" AutomationId="ScanLabel" />
-                </Grid>
-            </Border>
+                </Border>
 
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
-                    <Label Text="Photo" Style="{StaticResource SectionTitle}" />
-                    <Label Text="{Binding PhotoHint}" IsVisible="{Binding PhotoHint, Converter={StaticResource HasText}}" Style="{StaticResource Caption}" AutomationId="PhotoHint" />
-                    <Image Source="{Binding Photo.Path, Converter={StaticResource PhotoImage}, FallbackValue=photo_none.png}"
-                           HeightRequest="220"
-                           Aspect="AspectFit"
-                           AutomationId="Photo"
-                           SemanticProperties.Description="Photo of the parcel" />
-                    <Label IsVisible="{Binding Photo, Converter={StaticResource IsNotNull}}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" AutomationId="PhotoSize">
-                        <Label.Text>
-                            <MultiBinding StringFormat="{}{0} × {1}, {2:N0} bytes from {3:N0}">
-                                <Binding Path="Photo.Width" />
-                                <Binding Path="Photo.Height" />
-                                <Binding Path="Photo.KeptBytes" />
-                                <Binding Path="Photo.OriginalBytes" />
-                            </MultiBinding>
-                        </Label.Text>
-                    </Label>
-                    <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}" HorizontalOptions="Center">
-                        <Button Text="{Binding PhotoButton}" Style="{StaticResource SecondaryButton}" Command="{Binding TakePhotoCommand}" AutomationId="TakePhoto" />
-                        <Button Text="Remove"
-                                Style="{StaticResource SecondaryButton}"
-                                IsVisible="{Binding Photo, Converter={StaticResource IsNotNull}}"
-                                Command="{Binding RemovePhotoCommand}"
-                                AutomationId="RemovePhoto" />
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
+                        <Label Text="Condition" Style="{StaticResource SectionTitle}" />
+                        <FlexLayout Wrap="Wrap" JustifyContent="Start" RadioButtonGroup.GroupName="Condition" RadioButtonGroup.SelectedValue="{Binding Condition}">
+                            <RadioButton Content="Good" Value="{x:Static models:ParcelCondition.Good}" AutomationId="ConditionGood" />
+                            <RadioButton Content="Damaged" Value="{x:Static models:ParcelCondition.Damaged}" AutomationId="ConditionDamaged" />
+                            <RadioButton Content="Wet" Value="{x:Static models:ParcelCondition.Wet}" AutomationId="ConditionWet" />
+                            <RadioButton Content="Opened" Value="{x:Static models:ParcelCondition.Opened}" AutomationId="ConditionOpened" />
+                        </FlexLayout>
+                        <controls:FormFieldView Title="Notes (optional)">
+                            <Editor Text="{Binding Notes}" MaxLength="200" AutoSize="TextChanges" AutomationId="Notes" SemanticProperties.Description="Notes" />
+                        </controls:FormFieldView>
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
-                    <Label Text="Condition" Style="{StaticResource SectionTitle}" />
-                    <FlexLayout Wrap="Wrap" JustifyContent="Start" RadioButtonGroup.GroupName="Condition" RadioButtonGroup.SelectedValue="{Binding Condition}">
-                        <RadioButton Content="Good" Value="{x:Static models:ParcelCondition.Good}" AutomationId="ConditionGood" />
-                        <RadioButton Content="Damaged" Value="{x:Static models:ParcelCondition.Damaged}" AutomationId="ConditionDamaged" />
-                        <RadioButton Content="Wet" Value="{x:Static models:ParcelCondition.Wet}" AutomationId="ConditionWet" />
-                        <RadioButton Content="Opened" Value="{x:Static models:ParcelCondition.Opened}" AutomationId="ConditionOpened" />
-                    </FlexLayout>
-                    <controls:FormFieldView Title="Notes (optional)">
-                        <Editor Text="{Binding Notes}" MaxLength="200" AutoSize="TextChanges" AutomationId="Notes" SemanticProperties.Description="Notes" />
-                    </controls:FormFieldView>
-                </VerticalStackLayout>
-            </Border>
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+                        <Label Text="Where and when" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{Binding ReceivedAt, Converter={StaticResource LocalTime}, StringFormat='{0:d MMM yyyy, HH:mm:ss}', TargetNullValue='Not marked yet'}" AutomationId="ReceivedAt" />
+                        <Label Text="{Binding Fix.Place, Converter={StaticResource Coordinates}, TargetNullValue='No location yet', FallbackValue='No location yet'}" Style="{StaticResource Strong}" AutomationId="Coordinates" />
+                        <Label IsVisible="{Binding Fix, Converter={StaticResource IsNotNull}}" Style="{StaticResource Caption}" AutomationId="FixDetails">
+                            <Label.Text>
+                                <MultiBinding StringFormat="Accurate to {0:F0} m, found in {1:F1} s">
+                                    <Binding Path="Fix.AccuracyMetres" />
+                                    <Binding Path="Fix.Took.TotalSeconds" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                        <Button Text="Mark received here" HorizontalOptions="Start" Style="{StaticResource SecondaryButton}" Command="{Binding MarkReceivedCommand}" AutomationId="MarkReceived" />
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
-                    <Label Text="Where and when" Style="{StaticResource SectionTitle}" />
-                    <Label Text="{Binding ReceivedAt, Converter={StaticResource LocalTime}, StringFormat='{0:d MMM yyyy, HH:mm:ss}', TargetNullValue='Not marked yet'}" AutomationId="ReceivedAt" />
-                    <Label Text="{Binding Fix.Place, Converter={StaticResource Coordinates}, TargetNullValue='No location yet', FallbackValue='No location yet'}" Style="{StaticResource Strong}" AutomationId="Coordinates" />
-                    <Label IsVisible="{Binding Fix, Converter={StaticResource IsNotNull}}" Style="{StaticResource Caption}" AutomationId="FixDetails">
-                        <Label.Text>
-                            <MultiBinding StringFormat="Accurate to {0:F0} m, found in {1:F1} s">
-                                <Binding Path="Fix.AccuracyMetres" />
-                                <Binding Path="Fix.Took.TotalSeconds" />
-                            </MultiBinding>
-                        </Label.Text>
-                    </Label>
-                    <Button Text="Mark received here" HorizontalOptions="Start" Style="{StaticResource SecondaryButton}" Command="{Binding MarkReceivedCommand}" AutomationId="MarkReceived" />
-                </VerticalStackLayout>
-            </Border>
-
-            <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}">
-                <Button Text="Save intake" Command="{Binding SaveCommand}" AutomationId="SaveIntake" />
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-            </HorizontalStackLayout>
-            <Label Text="The intake stays on this device. The API has no place for it." Style="{StaticResource Caption}" />
-        </VerticalStackLayout>
-    </ScrollView>
+                <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}">
+                    <Button Text="Save intake" Command="{Binding SaveCommand}" AutomationId="SaveIntake" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                </HorizontalStackLayout>
+                <Label Text="The intake stays on this device. The API has no place for it." Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 
 </ContentPage>
