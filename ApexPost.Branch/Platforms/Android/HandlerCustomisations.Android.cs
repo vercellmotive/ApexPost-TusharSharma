@@ -37,6 +37,37 @@ public static partial class HandlerCustomisations
             handler.PlatformView.StateListAnimator = null;
         });
 
+    static partial void ThemeNativeParts()
+    {
+        // TextColor and Background are themed, so MAUI maps them again on every theme switch. Post waits until it is done.
+        RadioButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.TextColor), (handler, _) => handler.PlatformView.Post(() =>
+        {
+            if (handler.PlatformView is Android.Widget.CompoundButton circle)
+            {
+                circle.ButtonTintList = new ColorStateList(
+                    [[Android.Resource.Attribute.StateChecked], []],
+                    [ThemeColor("Accent"), ThemeColor("SecondaryText")]);
+            }
+        }));
+
+        StepperHandler.Mapper.AppendToMapping(nameof(IView.Background), (handler, _) => handler.PlatformView.Post(() =>
+        {
+            // The colour belongs on the two buttons, not on the gap between them.
+            handler.PlatformView.Background = null;
+            var text = ThemeColor("PrimaryText");
+            for (var index = 0; index < handler.PlatformView.ChildCount; index++)
+            {
+                if (handler.PlatformView.GetChildAt(index) is Android.Widget.Button button)
+                {
+                    button.BackgroundTintList = ColorStateList.ValueOf(ThemeColor("Outline"));
+                    button.SetTextColor(new ColorStateList(
+                        [[-Android.Resource.Attribute.StateEnabled], []],
+                        [Android.Graphics.Color.Argb(96, text.R, text.G, text.B), text]));
+                }
+            }
+        }));
+    }
+
     static partial void TintStatusBar()
     {
         PageHandler.Mapper.AppendToMapping("ApexStatusBar", (handler, view) =>

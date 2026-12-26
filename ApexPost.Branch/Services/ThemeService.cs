@@ -37,13 +37,19 @@ public static class ThemeService
 
         Mode = Enum.TryParse<ThemeMode>(Preferences.Default.Get(PreferenceKey, string.Empty), out var saved) ? saved : ThemeMode.System;
         Apply(app);
-        app.RequestedThemeChanged += (_, _) =>
+        app.RequestedThemeChanged += OnDeviceThemeChanged;
+    }
+
+    /// <summary>
+    /// A static method, not a lambda: MAUI holds this event's handlers weakly, so a lambda that captures a variable is
+    /// collected as garbage after a while, and the app would no longer follow the device.
+    /// </summary>
+    private static void OnDeviceThemeChanged(object? sender, AppThemeChangedEventArgs e)
+    {
+        if (Mode == ThemeMode.System && Application.Current is { } app)
         {
-            if (Mode == ThemeMode.System)
-            {
-                Paint(app);
-            }
-        };
+            Paint(app);
+        }
     }
 
     /// <summary>From the Settings page: applies the mode and remembers it.</summary>

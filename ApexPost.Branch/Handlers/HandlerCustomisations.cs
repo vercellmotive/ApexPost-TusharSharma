@@ -10,6 +10,7 @@ public static partial class HandlerCustomisations
     {
         RemoveNativeInputBorder();
         StyleNativeButton();
+        ThemeNativeParts();
         TintStatusBar();
         TintWindowButtons();
     }
@@ -22,6 +23,12 @@ public static partial class HandlerCustomisations
 
     /// <summary>Button: flat, with its text as written, on Android; an amber keyboard focus ring on Windows.</summary>
     static partial void StyleNativeButton();
+
+    /// <summary>
+    /// RadioButton and Stepper, both new in Week 9, Android only: the circle and the two buttons follow the app's theme. Android
+    /// colours them once, from the device's theme, so Dark chosen on a light device would leave dark circles on a dark card.
+    /// </summary>
+    static partial void ThemeNativeParts();
 
     /// <summary>
     /// Page, Android only: the bar behind the clock follows the theme, also above the flyout, and the clock and battery icons

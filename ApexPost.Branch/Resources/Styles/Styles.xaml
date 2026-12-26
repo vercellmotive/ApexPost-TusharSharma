@@ -17,7 +17,6 @@
     <x:Double x:Key="SpaceSmall">8</x:Double>
     <x:Double x:Key="SpaceMedium">12</x:Double>
     <x:Double x:Key="SpaceLarge">16</x:Double>
-    <x:Double x:Key="PhotoSize">72</x:Double>
     <!-- Room under a list or a page for the floating bottom bar, so it never covers the last row. -->
     <x:Double x:Key="BarRoom">84</x:Double>
 
@@ -170,6 +169,10 @@
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=32}" />
         <Setter Property="Margin" Value="{OnPlatform Android='0,0,16,0', WinUI='0,0,28,0'}" />
+    </Style>
+
+    <Style TargetType="Stepper">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Outline}" />
     </Style>
 
     <!-- Surfaces -->
