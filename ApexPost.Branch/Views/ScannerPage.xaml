@@ -141,6 +141,9 @@
                         <DataTrigger TargetType="Button" Binding="{Binding IsScanning}" Value="True">
                             <Setter Property="IsVisible" Value="False" />
                         </DataTrigger>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsBag}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
                         <DataTrigger TargetType="Button" Binding="{Binding HasCamera}" Value="False">
                             <Setter Property="IsVisible" Value="False" />
                         </DataTrigger>

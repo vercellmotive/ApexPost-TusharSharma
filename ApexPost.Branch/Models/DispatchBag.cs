@@ -26,6 +26,9 @@ public sealed record BagFill(int Count, int Limit)
 /// </summary>
 public sealed partial class DispatchBag(int limit) : ObservableObject
 {
+    private const string Duplicate = "Already in this bag";
+    private const string Unknown = "No shipment has this number";
+
     private readonly List<BagLine> _rejected = [];
 
     public int Limit { get; } = limit;
@@ -38,11 +41,9 @@ public sealed partial class DispatchBag(int limit) : ObservableObject
 
     public IReadOnlyList<BagLine> Rejected => _rejected;
 
-    [ObservableProperty]
-    public partial int DuplicatesRejected { get; private set; }
+    public int DuplicatesRejected => _rejected.Count(line => line.Detail == Duplicate);
 
-    [ObservableProperty]
-    public partial int UnknownRejected { get; private set; }
+    public int UnknownRejected => _rejected.Count(line => line.Detail == Unknown);
 
     public BagFill Fill => new(Items.Count, Limit);
 
@@ -68,17 +69,9 @@ public sealed partial class DispatchBag(int limit) : ObservableObject
         }
     }
 
-    public void RejectDuplicate(string trackingNumber)
-    {
-        Reject(trackingNumber, "Already in this bag");
-        DuplicatesRejected++;
-    }
+    public void RejectDuplicate(string trackingNumber) => Reject(trackingNumber, Duplicate);
 
-    public void RejectUnknown(string trackingNumber)
-    {
-        Reject(trackingNumber, "No shipment has this number");
-        UnknownRejected++;
-    }
+    public void RejectUnknown(string trackingNumber) => Reject(trackingNumber, Unknown);
 
     public void Close() => ClosedAt = DateTime.Now;
 
@@ -96,6 +89,10 @@ public sealed partial class DispatchBag(int limit) : ObservableObject
         }
     }
 
-    private void Reject(string trackingNumber, string reason) =>
+    /// <summary>One line for each label and reason, with the latest time: a label left in view may be read again and again.</summary>
+    private void Reject(string trackingNumber, string reason)
+    {
+        _rejected.RemoveAll(line => line.TrackingNumber == trackingNumber && line.Detail == reason);
         _rejected.Insert(0, new BagLine(trackingNumber, reason, 0, DateTime.Now, IsRejected: true));
+    }
 }

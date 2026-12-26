@@ -16,7 +16,7 @@ public sealed partial class ScannerViewModel(IShipmentDataService data, Permissi
     : ViewModelBase, IQueryAttributable
 {
     /// <summary>A label that stays in view is read many times a second. It counts again once it was out of view this long.</summary>
-    private static readonly TimeSpan OutOfView = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan OutOfView = TimeSpan.FromSeconds(3);
 
     private readonly Stopwatch _searching = new();
     private string? _lastValue;
@@ -266,6 +266,7 @@ public sealed partial class ScannerViewModel(IShipmentDataService data, Permissi
         }
 
         IsScanning = false;
+        Status = "Label read";
         await SignalAsync(ScanSignal.Accepted);
         await GuardAsync(() => Routes.GoToAsync("..", (Routes.Scanned, value)));
     }
