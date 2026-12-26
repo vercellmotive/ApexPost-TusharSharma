@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.DispatchBagPage"
+             x:Name="Page"
+             x:DataType="viewmodels:DispatchBagViewModel"
+             SafeAreaEdges="All"
+             Title="Dispatch bag">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource PagePadding}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+            <Border Style="{StaticResource Badge}" BackgroundColor="{Binding Bag.Fill, Converter={StaticResource BagFillColor}}">
+                <Label Style="{StaticResource BadgeText}" FontSize="22" AutomationId="BagCount">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0} of {1}">
+                            <Binding Path="Bag.Fill.Count" />
+                            <Binding Path="Bag.Fill.Limit" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="{Binding Bag.TotalWeightKg, StringFormat='{0:F2} kg'}" Style="{StaticResource Strong}" />
+                <Label Text="{Binding Bag.StartedAt, StringFormat='Started {0:d MMM, HH:mm}'}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="2" Text="Scan parcels" Command="{Binding ScanCommand}" AutomationId="ScanParcels" />
+        </Grid>
+
+        <controls:MessageBanner Grid.Row="1" Message="{Binding Message}" />
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" AutomationId="BagList">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:BagGroup">
+                    <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" Padding="0,8" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BagLine">
+                    <!-- The padding is the space between the cards: a grouped list has no spacing that spares its headers. -->
+                    <Grid Padding="0,0,0,8">
+                        <Border Style="{StaticResource Card}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsRejected}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                                <Label Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" />
+                                <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource Caption}" />
+                                <VerticalStackLayout Grid.Column="1" Grid.RowSpan="2" VerticalOptions="Center">
+                                    <Label Text="{Binding ScannedAt, StringFormat='{0:HH:mm:ss}'}" Style="{StaticResource Caption}" HorizontalOptions="End" />
+                                    <Button Text="Remove"
+                                            Style="{StaticResource ChipButton}"
+                                            IsVisible="{Binding IsRejected, Converter={StaticResource Not}}"
+                                            Command="{Binding RemoveCommand, Source={RelativeSource AncestorType={x:Type viewmodels:DispatchBagViewModel}}, x:DataType=viewmodels:DispatchBagViewModel}"
+                                            CommandParameter="{Binding}"
+                                            SemanticProperties.Description="{Binding TrackingNumber, StringFormat='Remove {0}'}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="6">
+                    <Label Text="The bag is empty" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
+                    <Label Text="Press Scan parcels and hold each label in front of the camera." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <HorizontalStackLayout Grid.Row="3" Spacing="{StaticResource SpaceMedium}">
+            <Button Text="Close bag" Command="{Binding CloseBagCommand}" AutomationId="CloseBag" />
+            <Button Text="Start again" Style="{StaticResource SecondaryButton}" Command="{Binding EmptyBagCommand}" AutomationId="EmptyBag" />
+        </HorizontalStackLayout>
+    </Grid>
+
+</ContentPage>
