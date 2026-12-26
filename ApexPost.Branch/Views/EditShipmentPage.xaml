@@ -3,12 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.EditShipmentPage"
+             x:Name="Page"
+             x:DataType="viewmodels:EditShipmentViewModel"
              SafeAreaEdges="All"
              Title="Edit shipment">
 
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
     <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16" MaximumWidthRequest="860">
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="860">
             <VerticalStackLayout>
                 <Label Text="{Binding TrackingNumber.Value}" Style="{StaticResource Headline}" />
                 <Label Text="{Binding OriginBranch.Value, StringFormat='From branch {0}'}" Style="{StaticResource Caption}" />

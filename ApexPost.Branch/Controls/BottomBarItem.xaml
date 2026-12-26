@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Controls.BottomBarItem"
+             x:DataType="controls:BottomBarItem"
              x:Name="Root">
 
-    <Grid WidthRequest="{OnIdiom Phone=100, Default=120}" HeightRequest="52">
+    <Grid WidthRequest="{OnIdiom Phone=84, Default=112}" HeightRequest="52">
         <Border StrokeThickness="0" BackgroundColor="Transparent">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="{OnPlatform Android=26, WinUI=6}" />

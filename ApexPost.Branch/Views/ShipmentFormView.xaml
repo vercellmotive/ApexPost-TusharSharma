@@ -1,21 +1,31 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-             x:Class="ApexPost.Branch.Views.ShipmentFormView">
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.ShipmentFormView"
+             x:DataType="viewmodels:ShipmentFormViewModel">
 
     <!-- The fields of the create and edit pages. Its BindingContext is a ShipmentFormViewModel. Name and phone share a row where there is room for both. -->
     <VerticalStackLayout Spacing="14">
 
         <Grid ColumnDefinitions="*,*" ColumnSpacing="14" IsVisible="{Binding IsNew}">
-            <controls:FormFieldView Title="Tracking number" Error="{Binding TrackingNumber.Error}">
+            <controls:FormFieldView Title="Tracking number"
+                                    Error="{Binding TrackingNumber.Error}"
+                                    Hint="APX- and eight digits"
+                                    IsInvalid="{Binding IsInvalid, Source={x:Reference NumberCheck}, x:DataType=behaviors:TrackingNumberBehavior}">
                 <Entry Text="{Binding TrackingNumber.Value}"
                        Placeholder="APX-12345678"
-                       MaxLength="12"
                        ReturnType="Next"
                        IsSpellCheckEnabled="False"
                        AutomationId="TrackingNumber"
-                       SemanticProperties.Description="Tracking number" />
+                       SemanticProperties.Description="Tracking number">
+                    <Entry.Behaviors>
+                        <behaviors:TrackingNumberBehavior x:Name="NumberCheck" />
+                    </Entry.Behaviors>
+                </Entry>
             </controls:FormFieldView>
             <controls:FormFieldView Grid.Column="1" Title="Origin branch" Error="{Binding OriginBranch.Error}">
                 <!-- The known branches, and a text field for any other one. The API checks the code either way. -->
@@ -52,8 +62,18 @@
             <controls:FormFieldView Title="City" Error="{Binding City.Error}">
                 <Entry Text="{Binding City.Value}" ReturnType="Next" AutomationId="City" SemanticProperties.Description="City" />
             </controls:FormFieldView>
-            <controls:FormFieldView Grid.Column="1" Title="Weight (kg)" Error="{Binding WeightKg.Error}">
-                <Entry Text="{Binding WeightKg.Value}" Keyboard="Numeric" ReturnType="Done" AutomationId="WeightKg" SemanticProperties.Description="Weight in kilograms" />
+            <controls:FormFieldView Grid.Column="1"
+                                    Title="Weight (kg)"
+                                    Error="{Binding WeightKg.Error}"
+                                    Hint="From 0.1 to 70 kg"
+                                    IsInvalid="{Binding IsInvalid, Source={x:Reference WeightCheck}, x:DataType=behaviors:NumericRangeBehavior}">
+                <Entry Text="{Binding WeightKg.Value}" Keyboard="Numeric" ReturnType="Done" AutomationId="WeightKg" SemanticProperties.Description="Weight in kilograms">
+                    <Entry.Behaviors>
+                        <behaviors:NumericRangeBehavior x:Name="WeightCheck"
+                                                        Minimum="{x:Static models:ShipmentRules.MinimumWeightKg}"
+                                                        Maximum="{x:Static models:ShipmentRules.MaximumWeightKg}" />
+                    </Entry.Behaviors>
+                </Entry>
             </controls:FormFieldView>
         </Grid>
     </VerticalStackLayout>

@@ -4,7 +4,10 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:local="clr-namespace:ApexPost.Branch"
        xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+       xmlns:views="clr-namespace:ApexPost.Branch.Views"
+       xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
        x:Class="ApexPost.Branch.AppShell"
+       x:DataType="viewmodels:AppShellViewModel"
        Title="ApexPost Branch"
        FlyoutBehavior="{OnIdiom Phone=Flyout, Tablet=Flyout, Desktop=Locked}"
        FlyoutWidth="{OnIdiom Phone=300, Default=260}"
@@ -19,7 +22,7 @@
     </Shell.FlyoutHeader>
 
     <Shell.ItemTemplate>
-        <DataTemplate>
+        <DataTemplate x:DataType="BaseShellItem">
             <Grid ColumnDefinitions="24,*" ColumnSpacing="16" Padding="16,12">
                 <VisualStateManager.VisualStateGroups>
                     <VisualStateGroup x:Name="CommonStates">
@@ -42,16 +45,16 @@
     </Shell.ItemTemplate>
 
     <FlyoutItem Title="Dashboard" Icon="nav_dashboard.png" Route="{x:Static local:Routes.Dashboard}">
-        <ShellContent x:Name="Dashboard" />
+        <ShellContent ContentTemplate="{DataTemplate views:DashboardPage}" />
     </FlyoutItem>
     <FlyoutItem Title="Shipments" Icon="nav_shipments.png" Route="{x:Static local:Routes.Shipments}">
-        <ShellContent x:Name="Shipments" />
+        <ShellContent ContentTemplate="{DataTemplate views:ShipmentsPage}" />
     </FlyoutItem>
     <FlyoutItem Title="New shipment" Icon="nav_new.png" Route="{x:Static local:Routes.NewShipment}">
-        <ShellContent x:Name="NewShipment" />
+        <ShellContent ContentTemplate="{DataTemplate views:CreateShipmentPage}" />
     </FlyoutItem>
     <FlyoutItem Title="Settings" Icon="nav_settings.png" Route="{x:Static local:Routes.Settings}">
-        <ShellContent x:Name="SettingsContent" />
+        <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>
 
 </Shell>
