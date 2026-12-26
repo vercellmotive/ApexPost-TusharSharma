@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.BranchFinderPage"
+             x:Name="Page"
+             x:DataType="viewmodels:BranchFinderViewModel"
+             SafeAreaEdges="All"
+             Title="Nearest branch">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource PagePadding}">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+            <VerticalStackLayout VerticalOptions="Center">
+                <Label Text="{Binding Here.Place, Converter={StaticResource Coordinates}, TargetNullValue='Your location is not known yet', FallbackValue='Your location is not known yet'}" Style="{StaticResource Strong}" AutomationId="Here" />
+                <Label Text="{Binding Here.AccuracyMetres, StringFormat='Accurate to {0:F0} m', FallbackValue='Sorted by city', TargetNullValue='Sorted by city'}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="Locate me" Style="{StaticResource SecondaryButton}" Command="{Binding LocateCommand}" AutomationId="Locate" />
+        </Grid>
+
+        <ContentView Grid.Row="1">
+            <controls:MessageBanner Message="{Binding Message}"
+                                    CanRetry="{Binding CanRetry}"
+                                    RetryCommand="{Binding RetryCommand}"
+                                    CanOpenSettings="{Binding CanOpenSettings}"
+                                    OpenSettingsCommand="{Binding OpenSettingsCommand}" />
+        </ContentView>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Branches}" SelectionMode="Single" SelectedItem="{Binding Selected}" AutomationId="BranchList">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BranchDistance">
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Branch.Name}" Style="{StaticResource Strong}" />
+                                <Label Text="{Binding Branch.City}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding Metres, Converter={StaticResource Distance}}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}" IsVisible="{Binding Selected, Converter={StaticResource IsNotNull}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                    <Label Text="{Binding Selected.Branch.Name}" Style="{StaticResource SectionTitle}" AutomationId="BranchName" />
+                    <Label Text="{Binding Selected.Branch.Code, StringFormat='Branch {0}'}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding Selected.Branch.Address}" />
+                    <Label Text="{Binding Selected.Branch.Hours}" />
+                    <Label Text="{Binding Selected.Branch.Place, Converter={StaticResource Coordinates}}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding Selected.Metres, Converter={StaticResource Distance}, StringFormat='{0} from here'}"
+                           IsVisible="{Binding Selected.Metres, Converter={StaticResource IsNotNull}}"
+                           Style="{StaticResource Strong}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Close" Style="{StaticResource ChipButton}" VerticalOptions="Start" Command="{Binding CloseDetailsCommand}" AutomationId="CloseBranch" />
+            </Grid>
+        </Border>
+    </Grid>
+
+</ContentPage>

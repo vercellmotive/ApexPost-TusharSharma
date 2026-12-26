@@ -1,0 +1,14 @@
+[
+  { "code": "B001", "name": "City North", "city": "Sydney", "address": "1 Example Street, Sydney NSW", "hours": "09:00 to 17:00", "latitude": -33.8651, "longitude": 151.2093 },
+  { "code": "B002", "name": "Harbour East", "city": "Newcastle", "address": "2 Example Street, Newcastle NSW", "hours": "08:30 to 16:30", "latitude": -32.9283, "longitude": 151.7817 },
+  { "code": "B003", "name": "Riverside", "city": "Brisbane", "address": "3 Example Street, Brisbane QLD", "hours": "09:30 to 18:00", "latitude": -27.4698, "longitude": 153.0251 },
+  { "code": "B004", "name": "Sunset South", "city": "Melbourne", "address": "4 Example Street, Melbourne VIC", "hours": "08:00 to 16:00", "latitude": -37.8136, "longitude": 144.9631 },
+  { "code": "B005", "name": "Desert West", "city": "Perth", "address": "5 Example Street, Perth WA", "hours": "09:00 to 17:30", "latitude": -31.9523, "longitude": 115.8613 },
+  { "code": "B006", "name": "Shaniwar Road", "city": "Pune", "address": "6 Example Road, Pune MH", "hours": "09:00 to 18:00", "latitude": 18.5195, "longitude": 73.8553 },
+  { "code": "B007", "name": "Hinjawadi Park", "city": "Pune", "address": "7 Example Road, Hinjawadi MH", "hours": "09:30 to 18:30", "latitude": 18.5913, "longitude": 73.7389 },
+  { "code": "B008", "name": "Harbour Gate", "city": "Mumbai", "address": "8 Example Road, Mumbai MH", "hours": "09:00 to 19:00", "latitude": 18.9388, "longitude": 72.8354 },
+  { "code": "B009", "name": "Garden City", "city": "Bengaluru", "address": "9 Example Road, Bengaluru KA", "hours": "09:00 to 18:00", "latitude": 12.9716, "longitude": 77.5946 },
+  { "code": "B010", "name": "Charminar", "city": "Hyderabad", "address": "10 Example Road, Hyderabad TS", "hours": "09:00 to 18:00", "latitude": 17.3850, "longitude": 78.4867 },
+  { "code": "B011", "name": "Connaught Circle", "city": "New Delhi", "address": "11 Example Road, New Delhi DL", "hours": "08:30 to 18:00", "latitude": 28.6315, "longitude": 77.2167 },
+  { "code": "B012", "name": "Marina", "city": "Chennai", "address": "12 Example Road, Chennai TN", "hours": "09:00 to 18:00", "latitude": 13.0827, "longitude": 80.2707 }
+]
