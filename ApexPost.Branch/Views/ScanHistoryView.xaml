@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:api="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-             x:Class="ApexPost.Branch.Views.ScanHistoryView">
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.ScanHistoryView"
+             x:DataType="viewmodels:ShipmentDetailsViewModel">
 
     <CollectionView ItemsSource="{Binding Scans}" SelectionMode="None" AutomationId="ScanList">
         <CollectionView.ItemsLayout>
             <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
         </CollectionView.ItemsLayout>
         <CollectionView.ItemTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="api:ScanResponse">
                 <Border Style="{StaticResource Card}">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="2">
                         <Label Text="{Binding Location}" Style="{StaticResource Strong}" />
                         <controls:StatusBadge Grid.Column="1" Status="{Binding ScanType}" />
                         <Label Grid.Row="1"
@@ -21,11 +24,11 @@
                         <Label Grid.Row="2"
                                Grid.ColumnSpan="2"
                                Text="{Binding Notes}"
-                               IsVisible="{Binding Notes, Converter={StaticResource HasValue}}" />
+                               IsVisible="{Binding Notes, Converter={StaticResource HasText}}" />
                         <Label Grid.Row="3"
                                Grid.ColumnSpan="2"
                                Text="{Binding RecipientSignatureName, StringFormat='Signed for by {0}'}"
-                               IsVisible="{Binding RecipientSignatureName, Converter={StaticResource HasValue}}" />
+                               IsVisible="{Binding RecipientSignatureName, Converter={StaticResource HasText}}" />
                     </Grid>
                 </Border>
             </DataTemplate>

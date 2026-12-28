@@ -6,9 +6,17 @@
              xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
              xmlns:ext="clr-namespace:ApexPost.Branch.MarkupExtensions"
              xmlns:api="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
-             controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.DashboardPage"
+             x:Name="Page"
+             x:DataType="viewmodels:DashboardViewModel"
              Title="Dashboard">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Refresh" Command="{Binding LoadCommand}" />
@@ -16,7 +24,7 @@
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}">
 
                 <Grid ColumnDefinitions="*,Auto">
                     <VerticalStackLayout>
@@ -34,8 +42,8 @@
                 <!-- Two cards a row on a phone or in a narrow window, three where there is room. -->
                 <controls:AdaptiveGrid MinimumColumnWidth="{OnIdiom Phone=140, Default=200}"
                                        MaximumColumns="3"
-                                       ColumnSpacing="12"
-                                       RowSpacing="12">
+                                       ColumnSpacing="{StaticResource SpaceMedium}"
+                                       RowSpacing="{StaticResource SpaceMedium}">
                     <controls:StatCard Title="Created today"
                                        Value="{Binding Summary.CreatedToday}"
                                        AccentColor="{StaticResource BrandAmber}"
@@ -79,15 +87,24 @@
                             CommandParameter="{x:Static api:ShipmentStatus.Failed}" />
                 </FlexLayout>
 
+                <Label Text="Counter tools" Style="{StaticResource SectionTitle}" />
+                <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                    <Button Text="Receive a parcel" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.Intake}" AutomationId="ToolIntake" />
+                    <Button Text="Dispatch bag" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.DispatchBag}" AutomationId="ToolBag" />
+                    <Button Text="Import CSV" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.CsvImport}" AutomationId="ToolImport" />
+                    <Button Text="Nearest branch" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.BranchFinder}" AutomationId="ToolFinder" />
+                    <Button Text="End-of-day report" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.DayReport}" AutomationId="ToolReport" />
+                </FlexLayout>
+
                 <Label Text="Latest shipments" Style="{StaticResource SectionTitle}" />
 
                 <!-- Five rows at most, so a stack and not a CollectionView, which must not sit in a ScrollView. -->
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Latest}" Spacing="10">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="api:ShipmentResponse">
                             <controls:ShipmentCard>
                                 <controls:ShipmentCard.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenShipmentCommand, Source={RelativeSource AncestorType={x:Type viewmodels:DashboardViewModel}}}"
+                                    <TapGestureRecognizer Command="{Binding OpenShipmentCommand, Source={RelativeSource AncestorType={x:Type viewmodels:DashboardViewModel}}, x:DataType=viewmodels:DashboardViewModel}"
                                                           CommandParameter="{Binding}" />
                                 </controls:ShipmentCard.GestureRecognizers>
                             </controls:ShipmentCard>
@@ -96,7 +113,7 @@
                 </VerticalStackLayout>
 
                 <!-- Room for the floating bar, so it never covers the last row. -->
-                <BoxView HeightRequest="84" Color="Transparent" />
+                <BoxView HeightRequest="{StaticResource BarRoom}" Color="Transparent" />
             </VerticalStackLayout>
         </ScrollView>
 

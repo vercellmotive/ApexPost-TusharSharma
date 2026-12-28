@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The emulator reaches the developer's machine as 10.0.2.2 and does not trust its development certificate, so the app
-  talks plain HTTP to that one address. Every other host must use HTTPS.
+  A device does not trust the development certificate of the developer's machine, so the app talks plain HTTP to it. The
+  emulator reaches it as 10.0.2.2, and a phone on a USB cable as localhost, after "adb reverse tcp:5180 tcp:5180". Neither
+  leaves the machine or the cable. Every other host must use HTTPS.
 -->
 <network-security-config>
 	<base-config cleartextTrafficPermitted="false" />
 	<domain-config cleartextTrafficPermitted="true">
 		<domain includeSubdomains="false">10.0.2.2</domain>
+		<domain includeSubdomains="false">localhost</domain>
 	</domain-config>
 </network-security-config>

@@ -1,57 +1,75 @@
 using System.Collections.ObjectModel;
+using ApexPost.Branch.Models;
 using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
-using ApexPost.Branch.Views;
 using ApexPost.Client;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>One shipment and its scans. It starts with the shipment from the list, then asks the API for the latest.</summary>
-public sealed class ShipmentDetailsViewModel : ViewModelBase
+/// <summary>
+/// One shipment, <c>shipment-details?trackingNumber=APX-12345678</c>: its details and scans from the API, its intake records
+/// from this device, and its label. It gets only the number and loads the rest, also when the person comes back to it.
+/// </summary>
+public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, IntakeStore intake) : ViewModelBase, IQueryAttributable
 {
-    private readonly IShipmentDataService _data;
+    [ObservableProperty]
+    public partial string? TrackingNumber { get; private set; }
 
-    public ShipmentDetailsViewModel(IShipmentDataService data, ShipmentResponse shipment)
-    {
-        _data = data;
-        Shipment = shipment;
-        LoadCommand = BusyCommand(() => RunAsync(LoadAsync));
-        ShowTabCommand = new RelayCommand(tab => SelectedTab = Convert.ToInt32(tab, System.Globalization.CultureInfo.InvariantCulture));
-        EditCommand = BusyCommand(() => Shell.Current.Navigation.PushAsync(new EditShipmentPage(new EditShipmentViewModel(_data, Shipment))));
-    }
-
-    public ShipmentResponse Shipment
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ReceiveCommand), nameof(OpenLabelCommand))]
+    public partial ShipmentResponse? Shipment { get; private set; }
 
     public ObservableCollection<ScanResponse> Scans { get; } = [];
 
-    /// <summary>0 for Overview, 1 for Scan history.</summary>
-    public int SelectedTab
+    /// <summary>The times this parcel was received at this counter, newest first.</summary>
+    public ObservableCollection<IntakeRecord> Intakes { get; } = [];
+
+    /// <summary>0 for Overview, 1 for Scan history, 2 for Intake, 3 for Label.</summary>
+    [ObservableProperty]
+    public partial int SelectedTab { get; private set; }
+
+    protected override IEnumerable<IRelayCommand> BusyCommands => [EditCommand, ReceiveCommand, OpenLabelCommand];
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query) =>
+        TrackingNumber = Routes.Text(query, Routes.TrackingNumber) ?? TrackingNumber;
+
+    [RelayCommand]
+    private Task AppearingAsync() => LoadOnAppearingAsync(async () =>
     {
-        get;
-        private set => SetProperty(ref field, value);
-    }
+        // From this device first: they show even when the API does not answer.
+        Fill(Intakes, await intake.ForShipmentAsync(TrackingNumber!));
 
-    public AsyncRelayCommand LoadCommand { get; }
-
-    public RelayCommand ShowTabCommand { get; }
-
-    public AsyncRelayCommand EditCommand { get; }
-
-    private async Task LoadAsync()
-    {
-        var shipment = _data.GetShipmentAsync(Shipment.TrackingNumber);
-        var scans = _data.GetScansAsync(Shipment.TrackingNumber);
+        var shipment = data.GetShipmentAsync(TrackingNumber!);
+        var scans = data.GetScansAsync(TrackingNumber!);
         await Task.WhenAll(shipment, scans);
-
         Shipment = await shipment;
-        Scans.Clear();
-        foreach (var scan in await scans)
+        Fill(Scans, await scans);
+    });
+
+    [RelayCommand]
+    private void ShowTab(string tab) => SelectedTab = int.Parse(tab, System.Globalization.CultureInfo.InvariantCulture);
+
+    private bool HasShipment() => IsIdle && Shipment is not null;
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task EditAsync() => OpenAsync(Routes.ShipmentEdit);
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task ReceiveAsync() => OpenAsync(Routes.Intake);
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task OpenLabelAsync() => OpenAsync(Routes.Label);
+
+    private Task OpenAsync(string route) => GuardAsync(() => Routes.GoToAsync(Routes.For(route, Routes.TrackingNumber, TrackingNumber!)));
+
+    private static void Fill<T>(ObservableCollection<T> target, IEnumerable<T> items)
+    {
+        target.Clear();
+        foreach (var item in items)
         {
-            Scans.Add(scan);
+            target.Add(item);
         }
     }
 }

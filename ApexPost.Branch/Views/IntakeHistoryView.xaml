@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The Intake tab of the details page: the times this parcel was received with this device. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.IntakeHistoryView"
+             x:DataType="viewmodels:ShipmentDetailsViewModel">
+
+    <CollectionView ItemsSource="{Binding Intakes}" SelectionMode="None" AutomationId="IntakeList">
+        <CollectionView.ItemsLayout>
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+        </CollectionView.ItemsLayout>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:IntakeRecord">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                        <Image Source="{Binding PhotoPath, Converter={StaticResource PhotoImage}}"
+                               HeightRequest="180"
+                               Aspect="AspectFit"
+                               SemanticProperties.Description="Photo taken at the counter" />
+                        <Label Text="{Binding ReceivedAt, Converter={StaticResource LocalTime}, StringFormat='Received {0:ddd d MMM yyyy, HH:mm}'}" Style="{StaticResource Strong}" />
+                        <Label Text="{Binding Condition, StringFormat='Condition: {0}'}" />
+                        <Label Text="{Binding Notes}" IsVisible="{Binding Notes, Converter={StaticResource HasText}}" />
+                        <Label Text="{Binding Place, Converter={StaticResource Coordinates}, TargetNullValue='No location recorded'}" />
+                        <Label Text="{Binding AccuracyMetres, StringFormat='Accurate to {0:F0} m'}"
+                               IsVisible="{Binding AccuracyMetres, Converter={StaticResource IsNotNull}}"
+                               Style="{StaticResource Caption}" />
+                        <Label Text="{Binding ReceivedBy, StringFormat='By {0}'}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+        <CollectionView.EmptyView>
+            <VerticalStackLayout Padding="24" Spacing="6">
+                <Label Text="Not received yet" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
+                <Label Text="Press Receive at counter when the parcel is handed in. The record stays on this device." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+    </CollectionView>
+
+</ContentView>

@@ -1,10 +1,12 @@
 using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>The sign-in page. App passes the method that puts the Shell on screen, to be called after a sign-in.</summary>
-public sealed class SignInViewModel : ViewModelBase
+/// <summary>The sign-in page. App passes the method that puts the Shell on screen, because before a sign-in there is no Shell to navigate with.</summary>
+public sealed partial class SignInViewModel : ViewModelBase
 {
     private readonly IShipmentDataService _data;
     private readonly Action _signedIn;
@@ -16,7 +18,6 @@ public sealed class SignInViewModel : ViewModelBase
         Notice = notice;
         Email = new FormField("email", RefreshCommands);
         Password = new FormField("password", RefreshCommands);
-        SignInCommand = BusyCommand(SignInAsync, () => Email.IsFilled && Password.IsFilled);
     }
 
     public FormField Email { get; }
@@ -24,13 +25,10 @@ public sealed class SignInViewModel : ViewModelBase
     public FormField Password { get; }
 
     /// <summary>Why the person is back here, such as "Session expired". Null on a normal start.</summary>
-    public string? Notice
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    }
+    [ObservableProperty]
+    public partial string? Notice { get; private set; }
 
-    public AsyncRelayCommand SignInCommand { get; }
+    protected override IEnumerable<IRelayCommand> BusyCommands => [SignInCommand];
 
     protected override void OnFailed(DataServiceException exception)
     {
@@ -39,6 +37,9 @@ public sealed class SignInViewModel : ViewModelBase
         base.OnFailed(exception);
     }
 
+    private bool CanSignIn() => IsIdle && Email.IsFilled && Password.IsFilled;
+
+    [RelayCommand(CanExecute = nameof(CanSignIn))]
     private Task SignInAsync() => RunAsync(async () =>
     {
         Notice = null;

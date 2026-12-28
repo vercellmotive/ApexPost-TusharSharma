@@ -30,12 +30,7 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
 
     public StaffSession? Session { get; private set; }
 
-    // The sample session never expires, so there is nothing to raise.
-    public event EventHandler? SessionExpired
-    {
-        add { }
-        remove { }
-    }
+    public event Action<bool>? SessionEnded;
 
     /// <summary>Any address and password sign in. "auditor@..." gets the read-only role, and the password "wrong" is refused.</summary>
     public Task SignInAsync(string email, string password) => AnswerAsync(() =>
@@ -50,7 +45,11 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
         return true;
     });
 
-    public void SignOut() => Session = null;
+    public void SignOut()
+    {
+        Session = null;
+        SessionEnded?.Invoke(false);
+    }
 
     public Task<DashboardSummary> GetDashboardAsync() => AnswerAsync(() => new DashboardSummary(
         _shipments.Count(shipment => shipment.CreatedAtUtc.LocalDateTime >= DateTime.Today),
@@ -80,6 +79,9 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
     });
 
     public Task<ShipmentResponse> GetShipmentAsync(string trackingNumber) => AnswerAsync(() => Find(trackingNumber));
+
+    public Task<ShipmentResponse?> FindShipmentAsync(string trackingNumber) =>
+        AnswerAsync(() => _shipments.Find(shipment => shipment.TrackingNumber == trackingNumber));
 
     public Task<IReadOnlyList<ScanResponse>> GetScansAsync(string trackingNumber) =>
         AnswerAsync<IReadOnlyList<ScanResponse>>(() => _scans.GetValueOrDefault(Find(trackingNumber).TrackingNumber, []));

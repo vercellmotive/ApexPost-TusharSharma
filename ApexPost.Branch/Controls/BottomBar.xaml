@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The floating bar for the three pages used most. It is a ContentView of our own, not a Shell TabBar. -->
+<!-- The floating bar for the three pages used most, and for the scanner. It is a ContentView of our own, not a Shell TabBar. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:ApexPost.Branch"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Controls.BottomBar"
+             x:DataType="controls:BottomBar"
              x:Name="Root"
              HorizontalOptions="Center"
              VerticalOptions="End"
@@ -29,6 +30,10 @@
                                     Route="{x:Static local:Routes.Shipments}"
                                     Command="{Binding GoCommand, Source={x:Reference Root}}"
                                     IconData="M12,2 L21,6.5 L12,11 L3,6.5 Z M3,8.5 L11,12.5 V22 L3,17.5 Z M21,8.5 L13,12.5 V22 L21,17.5 Z" />
+            <controls:BottomBarItem Text="Scan"
+                                    Route="{x:Static local:Routes.Scanner}"
+                                    Command="{Binding GoCommand, Source={x:Reference Root}}"
+                                    IconData="M2,2 H9 V5 H5 V9 H2 Z M15,2 H22 V9 H19 V5 H15 Z M2,15 H5 V19 H9 V22 H2 Z M19,15 H22 V22 H15 V19 H19 Z M6,10.5 H18 V13.5 H6 Z" />
             <controls:BottomBarItem Text="Settings"
                                     Route="{x:Static local:Routes.Settings}"
                                     Command="{Binding GoCommand, Source={x:Reference Root}}"

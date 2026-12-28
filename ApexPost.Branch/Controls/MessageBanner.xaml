@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Controls.MessageBanner"
+             x:DataType="controls:MessageBanner"
              x:Name="Root"
-             IsVisible="{Binding Message, Source={x:Reference Root}, Converter={StaticResource HasValue}}">
+             IsVisible="{Binding Message, Source={x:Reference Root}, Converter={StaticResource HasText}}">
 
-    <Border Style="{StaticResource Card}"
-            BackgroundColor="{DynamicResource ErrorSurface}"
-            Stroke="{DynamicResource ErrorText}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+    <Border Style="{StaticResource Banner}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
             <Label Text="{Binding Message, Source={x:Reference Root}}"
                    TextColor="{DynamicResource ErrorText}"
                    VerticalOptions="Center"
                    AutomationId="Message" />
-            <Button Grid.Column="1"
-                    Text="Retry"
-                    AutomationId="Retry"
-                    Style="{StaticResource ChipButton}"
-                    IsVisible="{Binding CanRetry, Source={x:Reference Root}}"
-                    Command="{Binding RetryCommand, Source={x:Reference Root}}" />
+            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpaceSmall}" VerticalOptions="Center">
+                <Button Text="Retry"
+                        AutomationId="Retry"
+                        Style="{StaticResource ChipButton}"
+                        IsVisible="{Binding CanRetry, Source={x:Reference Root}}"
+                        Command="{Binding RetryCommand, Source={x:Reference Root}}" />
+                <Button Text="Open settings"
+                        AutomationId="OpenSettings"
+                        Style="{StaticResource ChipButton}"
+                        IsVisible="{Binding CanOpenSettings, Source={x:Reference Root}}"
+                        Command="{Binding OpenSettingsCommand, Source={x:Reference Root}}" />
+            </VerticalStackLayout>
         </Grid>
     </Border>
 

@@ -658,7 +658,7 @@ The assignment names .NET MAUI, the Android emulator and Windows. Everything els
 | Mermaid | The diagrams in `MAUI-DESIGN.md`, drawn by GitHub | Yes |
 | Open Sans | The app's font, from the .NET MAUI project template | Yes |
 
-The app's only NuGet package is `Microsoft.Maui.Controls`: no MVVM toolkit, no DI container, no control library.
+In Weeks 7 and 8 the app's only NuGet package was `Microsoft.Maui.Controls`: no MVVM toolkit, no DI container, no control library.
 
 The existing test suite was rerun with the app in the solution (`dotnet test ApexPost.Backend.slnf`, 22 December 2026):
 **880 passed, 0 failed, 36 skipped**, the same as after Week 6. The skipped tests need `APEXPOST_TEST_SQLSERVER`.
@@ -693,6 +693,109 @@ at the student's request.
 - **What it did not do:** no back-end code was changed, and no real data, password or token is in the repository or the
   screenshots.
 
+## Week 9: the Branch Operations Toolkit
+
+The branch app gets the work at the counter: scan to find, counter intake with photo and location, a dispatch bag, labels, CSV
+import, the nearest branch and an end-of-day report. [`WEEK9-DESIGN.md`](WEEK9-DESIGN.md) explains the routes, the use cases,
+permissions, themes and what the API does not support. The screenshots are in [`docs/week9`](docs/week9/README.md).
+
+Start the API and the app as in "Weeks 7 and 8" above. The features are on the dashboard under **Counter tools**, **Scan** is in the
+bottom bar, and **Receive at counter** and **Label** are on a shipment's page.
+
+### Camera and location on an Android device
+
+1. On the phone, switch on *Developer options* and *USB debugging*, and connect it by USB to the computer that runs the API.
+2. Start the API for Android (HTTP on port 5180, see above), and let the phone reach it through the cable:
+
+```powershell
+adb reverse tcp:5180 tcp:5180
+```
+
+3. Install and start the app:
+
+```powershell
+dotnet build ApexPost.Branch -f net10.0-android -t:Run
+```
+
+`adb` is in the `platform-tools` folder of the Android SDK. The app asks for the camera and the location when a feature first needs them.
+
+### Camera and location on the Android emulator
+
+- **Camera:** in the virtual device's settings, set the back camera to *VirtualScene*. It shows a room with a picture on the wall.
+  Start the emulator with a picture of a label, which the app itself makes with *Save as picture* on a Windows computer:
+
+```powershell
+emulator -avd <name of the device> -virtualscene-poster wall=C:\path\to\label.png
+```
+
+  Then hold Alt and use the mouse and W, A, S, D to walk to the wall.
+- **Location:** the emulator has a made-up position. Set it under *Extended controls → Location*, or with longitude and latitude:
+
+```powershell
+adb emu geo fix 73.8567 18.5204
+```
+
+- **Memory:** the camera needs more than the usual 2 GB. `-memory 4096` made the emulator usable here.
+- **The API address** is `http://10.0.2.2:5180` there, and `adb reverse` is not needed.
+
+### What works on Windows
+
+| Feature | On Windows |
+|---|---|
+| Scan | No live scanning. Type the number, or open a picture of a label |
+| Intake photo | No camera. Choose a photo file |
+| Location, nearest branch | Work through the location service of Windows, when it is on |
+| Vibration, torch | Not there. The colour flash and the sign say the same |
+| Dispatch bag, label, CSV import, report, themes | The same as on Android |
+
+### A file to import
+
+[`samples/shipments.csv`](samples/shipments.csv) has 14 rows. The app finds six invalid, each for another reason, and sends eight.
+On a fresh database with the demo shipments the API creates six of them and refuses two: `APX-10000001` exists (409), and branch
+`B999` does not (400). A second import finds all numbers taken.
+
+### Packages (Week 9)
+
+These are the only packages besides MAUI itself, and all three are allowed by the assignment:
+
+| Package | Version | For |
+|---|---|---|
+| `CommunityToolkit.Mvvm` | 8.4.2 | Observable properties and commands |
+| `CommunityToolkit.Maui` | 16.0.0 | `EventToCommandBehavior`, converters, `FileSaver` |
+| `ZXing.Net.Maui.Controls` | 0.10.4 | Reading and encoding QR codes and Code 128 |
+
+### Tools used (Week 9)
+
+| Tool | Used for | In the repository? |
+|---|---|---|
+| Claude Code (model Claude Opus 5.6) | See "AI usage" below | Commits carry a `Co-Authored-By` trailer |
+| .NET SDK 10.0.405 with the `maui-android` and `maui-windows` workloads | Building the app | `global.json` |
+| Android SDK: emulator 35.5.10 with a Pixel 7, Android 16 image; `adb`; `uiautomator` | Running the app, tapping through the flows, a made-up position, and pictures of labels on the wall of the virtual camera's room | Screenshots only |
+| The emulator's gRPC interface, on this computer only | Placing the virtual camera, and taking the Android screenshots | Screenshots only |
+| Windows PowerShell 5.1 with UI Automation, `PrintWindow` and `System.Drawing` | Clicking through the flows on Windows, screenshots of the app's own window, and drawing the test labels | Screenshots only |
+| Node.js 24, Git Bash, curl | Small scripts for the steps above | No |
+| ZXing.Net 0.16, which comes with `ZXing.Net.Maui.Controls` | Encoding the test labels | No |
+| SQL Server LocalDB | The API's database | Already there |
+
+### AI usage (Week 9)
+
+Week 9 was done with **Claude Code**, Anthropic's coding agent (model Claude Opus 5.6), working in this repository at the student's
+request.
+
+- **What for:** it wrote the code of the app (routes, ViewModels, converters, behaviors, themes, the seven use cases and their
+  permissions), `samples/shipments.csv`, the branch list, `WEEK9-DESIGN.md`, this section and the index of screenshots. It built the
+  app, ran the use cases on Windows and on the Android emulator against the live API, took those screenshots and ran the test suite.
+- **What it did not write:** `DECISIONS.md` and the handwritten summary. The assignment does not allow AI for them. The values the
+  app starts with (photos of at most 1600 pixels with JPEG quality 80, 20 seconds for the location, 20 parcels in a bag, 200 rows in
+  a file, 30 days for intake records) are Claude Code's starting values in `AppSettings.cs`.
+- **What was changed after its first version:** the tests showed mistakes, which were then fixed. The camera did not start after it
+  was allowed in Android's settings. A message at the top of a scrolled form could not be seen. A refused label that stayed in view
+  was counted again and again. After some minutes the app no longer followed the device's theme. The dark theme left dark circles on
+  a light device. The QR code had fine white lines on Android, and a fourth item did not fit the bottom bar.
+- **What the student did:** gave the tool the brief, with its rules for AI. Claude Code pushes only after the student agrees, and the
+  student opens and merges the pull requests.
+- **What was not tested by it:** a real phone. The emulator has a camera picture, a made-up position and no vibration.
+
 ## Solution layout
 
 - `ApexPost.Domain`: entities, rules, events, enums, value objects. It references nothing.
@@ -710,7 +813,7 @@ at the student's request.
 - `ApexPost.Observability`: Week 6, the Serilog and OpenTelemetry set-up and the log masking shared by the API, the web app and the admin panel.
 - `ApexPost.Courier.Core`: Week 4 Part D, the courier app's logic: typed API client, handlers, resilience, JSON, sync and view models.
 - `ApexPost.Courier`: the .NET MAUI courier app (in `ApexPost.Mobile.slnx`, because it needs the MAUI workload).
-- `ApexPost.Branch`: Weeks 7 and 8, the .NET MAUI branch app for Android and Windows. It references only `ApexPost.Client`.
+- `ApexPost.Branch`: Weeks 7 to 9, the .NET MAUI branch app for Android and Windows. It references only `ApexPost.Client`.
 - `ApexPost.UnitTests`, `ApexPost.IntegrationTests`, `ApexPost.Specs`: the Week 5 test suites, by level (see "Tests" above and `TESTING-STRATEGY.md`).
 - `ApexPost.Testing`: test doubles and factories shared by the three test projects. It holds no tests.
 

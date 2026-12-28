@@ -1,10 +1,10 @@
-using ApexPost.Branch.Mvvm;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.Controls;
 
 /// <summary>
-/// The floating bottom bar. The page it is on says which page that is with <see cref="ActiveRoute"/>; that item is
-/// highlighted, and tapping it does nothing, because its page is already open.
+/// The floating bottom bar: three flyout pages, and Scan, which opens the scanner on top of the page it is on. That page says
+/// which one it is with <see cref="ActiveRoute"/>; its item is highlighted, and tapping it does nothing.
 /// </summary>
 public partial class BottomBar : ContentView
 {
@@ -13,11 +13,6 @@ public partial class BottomBar : ContentView
 
     public BottomBar()
     {
-        // Set before the XAML is loaded, because the items bind to it.
-        GoCommand = new AsyncRelayCommand(
-            route => Routes.GoToAsync((string)route!),
-            _ => Shell.Current.DisplayAlertAsync("Page not opened", "Something went wrong in the app. Try again.", "OK"),
-            route => route is string target && target != ActiveRoute);
         InitializeComponent();
         Highlight();
     }
@@ -28,8 +23,6 @@ public partial class BottomBar : ContentView
         set => SetValue(ActiveRouteProperty, value);
     }
 
-    public AsyncRelayCommand GoCommand { get; }
-
     private void Highlight()
     {
         foreach (var item in Items.Children.OfType<BottomBarItem>())
@@ -37,6 +30,23 @@ public partial class BottomBar : ContentView
             item.IsActive = item.Route == ActiveRoute;
         }
 
-        GoCommand.RaiseCanExecuteChanged();
+        GoCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanGo(string? route) => route is not null && route != ActiveRoute;
+
+    [RelayCommand(CanExecute = nameof(CanGo))]
+    private async Task GoAsync(string? route)
+    {
+        try
+        {
+            await Routes.GoToAsync(route == Routes.Scanner ? Routes.For(route, Routes.Purpose, "find") : $"//{route}");
+        }
+        catch (Exception exception)
+        {
+            // The bar has no ViewModel to show a message, and an error that leaves a command would close the app.
+            System.Diagnostics.Debug.WriteLine(exception);
+            await Shell.Current.DisplayAlertAsync("Page not opened", "Something went wrong in the app. Try again.", "OK");
+        }
     }
 }

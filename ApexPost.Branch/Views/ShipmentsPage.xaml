@@ -2,11 +2,21 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:ApexPost.Branch"
+             xmlns:api="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
-             controls:PageEvents.AppearingCommand="{Binding AppearingCommand}"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
+             x:Name="Page"
+             x:DataType="viewmodels:ShipmentsViewModel"
              Title="Shipments">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Refresh" Command="{Binding LoadCommand}" />
@@ -21,7 +31,7 @@
               RowSpacing="10"
               Padding="{StaticResource PagePadding}">
 
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
                 <controls:FormFieldView Title="City or tracking number">
                     <Entry Text="{Binding SearchText}"
                            Placeholder="Sydney or APX-10000001"
@@ -44,12 +54,12 @@
             <!-- FlexLayout: the chips wrap onto a second line on a phone and stay on one on a desktop. -->
             <FlexLayout Grid.Row="1" Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding StatusFilters}">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="models:StatusFilter">
                         <Button Text="{Binding Text}"
                                 Margin="0,0,8,8"
                                 Style="{StaticResource ChipButton}"
                                 AutomationId="{Binding Text, StringFormat='Filter-{0}'}"
-                                Command="{Binding SelectStatusCommand, Source={RelativeSource AncestorType={x:Type viewmodels:ShipmentsViewModel}}}"
+                                Command="{Binding SelectStatusCommand, Source={RelativeSource AncestorType={x:Type viewmodels:ShipmentsViewModel}}, x:DataType=viewmodels:ShipmentsViewModel}"
                                 CommandParameter="{Binding}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
@@ -72,18 +82,21 @@
                             ItemsSource="{Binding Shipments}"
                             SelectionMode="Single"
                             SelectedItem="{Binding SelectedShipment}"
-                            SelectionChangedCommand="{Binding OpenShipmentCommand}"
-                            SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}"
                             AutomationId="ShipmentList">
+                <CollectionView.Behaviors>
+                    <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                                    EventName="SelectionChanged"
+                                                    Command="{Binding OpenSelectedCommand}" />
+                </CollectionView.Behaviors>
                 <CollectionView.ItemsLayout>
                     <!-- One column on a phone or in a narrow window, two or three where there is room. -->
                     <GridItemsLayout Orientation="Vertical"
-                                     Span="{Binding Width, Source={x:Reference List}, Converter={StaticResource WidthToColumns}, ConverterParameter=330}"
+                                     Span="{Binding Width, Source={x:Reference List}, x:DataType=CollectionView, Converter={StaticResource WidthToColumns}, ConverterParameter=330}"
                                      HorizontalItemSpacing="10"
                                      VerticalItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="api:ShipmentResponse">
                         <controls:ShipmentCard AutomationId="{Binding TrackingNumber}" />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
@@ -97,7 +110,7 @@
                 </CollectionView.EmptyView>
             </CollectionView>
 
-            <HorizontalStackLayout Grid.Row="4" Spacing="8" Margin="0,0,0,84">
+            <HorizontalStackLayout Grid.Row="4" Spacing="{StaticResource SpaceSmall}" Margin="0,0,0,84">
                 <Button Text="‹" Style="{StaticResource ChipButton}" Command="{Binding PreviousPageCommand}" AutomationId="PreviousPage" SemanticProperties.Description="Previous page" />
                 <Button Text="›" Style="{StaticResource ChipButton}" Command="{Binding NextPageCommand}" AutomationId="NextPage" SemanticProperties.Description="Next page" />
                 <Label Text="{Binding PageText}" Style="{StaticResource Caption}" VerticalOptions="Center" AutomationId="PageText" />

@@ -2,14 +2,21 @@ using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
-using ApexPost.Branch.Views;
 using ApexPost.Client;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>The shipments list: search, status filter and paging. The API does all three; the app only asks.</summary>
-public sealed class ShipmentsViewModel : ViewModelBase
+/// <summary>
+/// The shipments list: search, status filter and paging. The API does all three; the app only asks. A dashboard card opens it
+/// with <c>//shipments?status=Failed</c>.
+/// </summary>
+public sealed partial class ShipmentsViewModel : ViewModelBase, IQueryAttributable
 {
+    /// <summary>The status parameter for the whole list.</summary>
+    public const string EveryStatus = "All";
+
     private const int PageSize = 10;
 
     private readonly IShipmentDataService _data;
@@ -25,28 +32,6 @@ public sealed class ShipmentsViewModel : ViewModelBase
     public ShipmentsViewModel(IShipmentDataService data)
     {
         _data = data;
-        LoadCommand = BusyCommand(() => LoadAsync(_page));
-        AppearingCommand = AppearingLoad(() => FetchAsync(_page));
-        SearchCommand = BusyCommand(() =>
-        {
-            _search = SearchText;
-            _page = 1;
-            return LoadAsync(1);
-        });
-        SelectStatusCommand = BusyCommand(chip =>
-        {
-            Filter(((StatusFilter)chip!).Status);
-            return LoadAsync(1);
-        });
-        ClearCommand = BusyCommand(() =>
-        {
-            Show(null);
-            return LoadAsync(1);
-        });
-        PreviousPageCommand = BusyCommand(() => LoadAsync(_page - 1), () => _page > 1);
-        NextPageCommand = BusyCommand(() => LoadAsync(_page + 1), () => _page < _totalPages);
-        OpenShipmentCommand = NavigationCommand(OpenShipmentAsync);
-        NewShipmentCommand = NavigationCommand(() => Routes.GoToAsync(Routes.NewShipment));
         Filter(null);
     }
 
@@ -56,46 +41,87 @@ public sealed class ShipmentsViewModel : ViewModelBase
         [new(null), .. Enum.GetValues<ShipmentStatus>().Select(status => new StatusFilter(status))];
 
     /// <summary>A city or a tracking number, bound two-way to the search box. It counts once Search is pressed.</summary>
-    public string? SearchText
-    {
-        get;
-        set => SetProperty(ref field, value);
-    }
+    [ObservableProperty]
+    public partial string? SearchText { get; set; }
 
     /// <summary>Bound two-way to the list. It is cleared after each tap, so the same shipment can be opened again.</summary>
-    public ShipmentResponse? SelectedShipment
-    {
-        get;
-        set => SetProperty(ref field, value);
-    }
+    [ObservableProperty]
+    public partial ShipmentResponse? SelectedShipment { get; set; }
 
     /// <summary>For example "Page 2 of 3 · 24 shipments".</summary>
-    public string? PageText
+    [ObservableProperty]
+    public partial string? PageText { get; private set; }
+
+    protected override IEnumerable<IRelayCommand> BusyCommands =>
+        [LoadCommand, SearchCommand, SelectStatusCommand, ClearCommand, PreviousPageCommand, NextPageCommand];
+
+    /// <summary>
+    /// Shell calls this before the page appears. The query is emptied afterwards, because Shell keeps it and would give it
+    /// again on the way back from a shipment, which would undo a search made since.
+    /// </summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        get;
-        private set => SetProperty(ref field, value);
+        if (Routes.Text(query, Routes.Status) is { } status)
+        {
+            Show(Enum.TryParse<ShipmentStatus>(status, out var chosen) ? chosen : null);
+            query.Clear();
+        }
     }
 
-    public AsyncRelayCommand LoadCommand { get; }
+    [RelayCommand]
+    private Task AppearingAsync() => LoadOnAppearingAsync(() => FetchAsync(_page));
 
-    public RelayCommand AppearingCommand { get; }
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task LoadAsync() => LoadPageAsync(_page);
 
-    public AsyncRelayCommand SearchCommand { get; }
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task SearchAsync()
+    {
+        _search = SearchText;
+        _page = 1;
+        return LoadPageAsync(1);
+    }
 
-    public AsyncRelayCommand SelectStatusCommand { get; }
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task SelectStatusAsync(StatusFilter chip)
+    {
+        Filter(chip.Status);
+        return LoadPageAsync(1);
+    }
 
-    public AsyncRelayCommand ClearCommand { get; }
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task ClearAsync()
+    {
+        Show(null);
+        return LoadPageAsync(1);
+    }
 
-    public AsyncRelayCommand PreviousPageCommand { get; }
+    private bool HasPreviousPage() => IsIdle && _page > 1;
 
-    public AsyncRelayCommand NextPageCommand { get; }
+    [RelayCommand(CanExecute = nameof(HasPreviousPage))]
+    private Task PreviousPageAsync() => LoadPageAsync(_page - 1);
 
-    public AsyncRelayCommand OpenShipmentCommand { get; }
+    private bool HasNextPage() => IsIdle && _page < _totalPages;
 
-    public AsyncRelayCommand NewShipmentCommand { get; }
+    [RelayCommand(CanExecute = nameof(HasNextPage))]
+    private Task NextPageAsync() => LoadPageAsync(_page + 1);
+
+    [RelayCommand]
+    private Task NewShipmentAsync() => GuardAsync(() => Routes.GoToAsync($"//{Routes.NewShipment}"));
+
+    /// <summary>From the list's SelectionChanged event, which also comes when the selection is cleared here.</summary>
+    [RelayCommand]
+    private Task OpenSelectedAsync() => GuardAsync(async () =>
+    {
+        if (SelectedShipment is { } shipment)
+        {
+            SelectedShipment = null;
+            await Routes.GoToAsync(Routes.For(Routes.ShipmentDetails, Routes.TrackingNumber, shipment.TrackingNumber));
+        }
+    });
 
     /// <summary>Starts again with one status, or all of them, and no search. The next load uses it.</summary>
-    public void Show(ShipmentStatus? status)
+    private void Show(ShipmentStatus? status)
     {
         _shown++;
         SearchText = null;
@@ -113,7 +139,7 @@ public sealed class ShipmentsViewModel : ViewModelBase
         }
     }
 
-    private Task LoadAsync(int page) => RunAsync(() => FetchAsync(page));
+    private Task LoadPageAsync(int page) => RunAsync(() => FetchAsync(page));
 
     private async Task FetchAsync(int page)
     {
@@ -144,17 +170,5 @@ public sealed class ShipmentsViewModel : ViewModelBase
         PageText = answer.TotalCount == 0
             ? "No shipments"
             : $"Page {_page} of {_totalPages} · {answer.TotalCount} {(answer.TotalCount == 1 ? "shipment" : "shipments")}";
-    }
-
-    private async Task OpenShipmentAsync(object? selected)
-    {
-        // Clearing the selection below raises the command again with nothing selected.
-        if (selected is not ShipmentResponse shipment)
-        {
-            return;
-        }
-
-        SelectedShipment = null;
-        await Shell.Current.Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(_data, shipment)));
     }
 }

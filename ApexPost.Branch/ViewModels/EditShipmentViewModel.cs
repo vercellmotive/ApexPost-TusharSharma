@@ -1,57 +1,44 @@
 using System.Globalization;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
 using ApexPost.Client;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>
-/// The edit page. The API has one endpoint for the details and another for the status, so Save calls the ones that are
+/// The edit page, <c>shipment-edit?trackingNumber=APX-12345678</c>. It loads the shipment itself, so an edit starts from what
+/// the API has now. The API has one endpoint for the details and another for the status, so Save calls the ones that are
 /// needed. Every button stays available whatever the role or status: the API decides, and its answer is shown.
 /// </summary>
-public sealed class EditShipmentViewModel : ShipmentFormViewModel
+public sealed partial class EditShipmentViewModel(IShipmentDataService data) : ShipmentFormViewModel(data), IQueryAttributable
 {
-    private ShipmentResponse _shipment;
-
-    public EditShipmentViewModel(IShipmentDataService data, ShipmentResponse shipment)
-        : base(data)
-    {
-        ArgumentNullException.ThrowIfNull(shipment);
-        _shipment = shipment;
-        TrackingNumber.Value = shipment.TrackingNumber;
-        OriginBranch.Value = shipment.OriginBranchCode;
-        RecipientName.Value = shipment.Recipient.Name;
-        RecipientPhone.Value = shipment.Recipient.Phone;
-        RecipientAddress.Value = shipment.Recipient.Address;
-        City.Value = shipment.Recipient.City;
-        WeightKg.Value = shipment.WeightKg.ToString(CultureInfo.CurrentCulture);
-        SelectedStatus = StatusNames.For(shipment.Status);
-        DeleteCommand = BusyCommand(DeleteAsync);
-    }
+    private string? _trackingNumber;
+    private ShipmentResponse? _shipment;
 
     public override bool IsNew => false;
 
-    public IReadOnlyList<string> Statuses { get; } = Enum.GetValues<ShipmentStatus>().Select(StatusNames.For).ToList();
+    public IReadOnlyList<string> Statuses { get; } = [.. Enum.GetValues<ShipmentStatus>().Select(StatusNames.For)];
 
-    public string SelectedStatus
+    [ObservableProperty]
+    public partial string? SelectedStatus { get; set; }
+
+    protected override IEnumerable<IRelayCommand> BusyCommands => [.. base.BusyCommands, DeleteCommand];
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query) =>
+        _trackingNumber = Routes.Text(query, Routes.TrackingNumber) ?? _trackingNumber;
+
+    protected override async Task SaveShipmentAsync()
     {
-        get;
-        set => SetProperty(ref field, value);
-    }
-
-    public AsyncRelayCommand DeleteCommand { get; }
-
-    protected override async Task SaveAsync()
-    {
-        if (ReadWeight() is not { } weight)
+        if (_shipment is null || ReadWeight() is not { } weight)
         {
             return;
         }
 
         var status = Enum.GetValues<ShipmentStatus>().First(value => StatusNames.For(value) == SelectedStatus);
         var statusChanged = status != _shipment.Status;
-        var saveDetails = !statusChanged || DetailsChanged(weight);
+        var saveDetails = !statusChanged || DetailsChanged(_shipment, weight);
         if (saveDetails)
         {
             _shipment = await Data.UpdateShipmentAsync(_shipment.TrackingNumber, new UpdateShipmentRequest
@@ -77,20 +64,42 @@ public sealed class EditShipmentViewModel : ShipmentFormViewModel
             }
         }
 
-        await Shell.Current.Navigation.PopAsync();
+        await LeaveAsync();
     }
 
-    protected override Task CancelAsync() => Shell.Current.Navigation.PopAsync();
+    protected override Task LeaveAsync() => Routes.GoToAsync("..");
 
-    private bool DetailsChanged(double weight) =>
-        RecipientName.Text != _shipment.Recipient.Name
-        || RecipientPhone.Text != _shipment.Recipient.Phone
-        || RecipientAddress.Text != _shipment.Recipient.Address
-        || City.Text != _shipment.Recipient.City
-        || Math.Abs(weight - _shipment.WeightKg) > 0.0005;
+    [RelayCommand]
+    private Task AppearingAsync() => _shipment is null ? LoadOnAppearingAsync(LoadAsync) : Task.CompletedTask;
 
-    private async Task DeleteAsync()
+    private async Task LoadAsync()
     {
+        _shipment = await Data.GetShipmentAsync(_trackingNumber!);
+        TrackingNumber.Value = _shipment.TrackingNumber;
+        OriginBranch.Value = _shipment.OriginBranchCode;
+        RecipientName.Value = _shipment.Recipient.Name;
+        RecipientPhone.Value = _shipment.Recipient.Phone;
+        RecipientAddress.Value = _shipment.Recipient.Address;
+        City.Value = _shipment.Recipient.City;
+        WeightKg.Value = _shipment.WeightKg.ToString(CultureInfo.CurrentCulture);
+        SelectedStatus = StatusNames.For(_shipment.Status);
+    }
+
+    private bool DetailsChanged(ShipmentResponse shipment, double weight) =>
+        RecipientName.Text != shipment.Recipient.Name
+        || RecipientPhone.Text != shipment.Recipient.Phone
+        || RecipientAddress.Text != shipment.Recipient.Address
+        || City.Text != shipment.Recipient.City
+        || Math.Abs(weight - shipment.WeightKg) > 0.0005;
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task DeleteAsync() => GuardAsync(async () =>
+    {
+        if (_shipment is null)
+        {
+            return;
+        }
+
         var confirmed = await Shell.Current.DisplayAlertAsync(
             "Delete shipment?",
             $"{_shipment.TrackingNumber} for {_shipment.Recipient.Name} will be deleted. This cannot be undone.",
@@ -102,9 +111,9 @@ public sealed class EditShipmentViewModel : ShipmentFormViewModel
             {
                 await Data.DeleteShipmentAsync(_shipment.TrackingNumber);
 
-                // The details page below is about a shipment that is gone, so skip it.
-                await Shell.Current.Navigation.PopToRootAsync();
+                // The details page below is about a shipment that is gone, so go back past it.
+                await Routes.GoToAsync("../..");
             });
         }
-    }
+    });
 }

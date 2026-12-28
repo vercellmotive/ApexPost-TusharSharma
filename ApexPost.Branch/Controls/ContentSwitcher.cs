@@ -1,6 +1,6 @@
 namespace ApexPost.Branch.Controls;
 
-/// <summary>Shows one of its views at a time: the one at <see cref="SelectedIndex"/>. The details page's two halves use it.</summary>
+/// <summary>Shows one of its views at a time: the one at <see cref="SelectedIndex"/>. The tabs of the details page use it.</summary>
 [ContentProperty(nameof(Views))]
 public sealed class ContentSwitcher : ContentView
 {

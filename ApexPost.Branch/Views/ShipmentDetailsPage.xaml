@@ -3,21 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:views="clr-namespace:ApexPost.Branch.Views"
-             controls:PageEvents.AppearingCommand="{Binding LoadCommand}"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             x:Name="Page"
+             x:DataType="viewmodels:ShipmentDetailsViewModel"
              Title="Shipment details">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Padding="{StaticResource PagePadding}">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
 
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <VerticalStackLayout Spacing="4">
-                <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Headline}" AutomationId="DetailsTitle" />
-                <controls:StatusBadge Status="{Binding Shipment.Status}" />
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource PagePadding}">
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                <Label Text="{Binding TrackingNumber}" Style="{StaticResource Headline}" AutomationId="DetailsTitle" />
+                <controls:StatusBadge Status="{Binding Shipment.Status}" IsVisible="{Binding Shipment, Converter={StaticResource IsNotNull}}" />
             </VerticalStackLayout>
-            <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-                <Button Text="Edit" Command="{Binding EditCommand}" AutomationId="Edit" />
-            </HorizontalStackLayout>
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" />
         </Grid>
 
         <controls:MessageBanner Grid.Row="1"
@@ -25,29 +31,59 @@
                                 CanRetry="{Binding CanRetry}"
                                 RetryCommand="{Binding RetryCommand}" />
 
-        <!-- The two halves of the page. Only the content below changes; the page and its shipment stay. -->
-        <HorizontalStackLayout Grid.Row="2" Spacing="8">
-            <Button Text="Overview" Style="{StaticResource ChipButton}" Command="{Binding ShowTabCommand}" CommandParameter="0" AutomationId="TabOverview">
-                <Button.Triggers>
-                    <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="0">
-                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
-                        <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
-                    </DataTrigger>
-                </Button.Triggers>
-            </Button>
-            <Button Text="Scan history" Style="{StaticResource ChipButton}" Command="{Binding ShowTabCommand}" CommandParameter="1" AutomationId="TabScans">
-                <Button.Triggers>
-                    <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="1">
-                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
-                        <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
-                    </DataTrigger>
-                </Button.Triggers>
-            </Button>
+        <HorizontalStackLayout Grid.Row="2" Spacing="{StaticResource SpaceSmall}">
+            <Button Text="Receive at counter" Command="{Binding ReceiveCommand}" AutomationId="Receive" />
+            <Button Text="Edit" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" AutomationId="Edit" />
         </HorizontalStackLayout>
 
-        <controls:ContentSwitcher Grid.Row="3" SelectedIndex="{Binding SelectedTab}">
+        <!-- The parts of the page. Only the content below changes; the page and its shipment stay. A narrow phone scrolls the row. -->
+        <ScrollView Grid.Row="3" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="{StaticResource SpaceSmall}">
+                <Button Text="Overview" Style="{StaticResource ChipButton}" Command="{Binding ShowTabCommand}" CommandParameter="0" AutomationId="TabOverview">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="0">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                            <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="Scan history" Style="{StaticResource ChipButton}" Command="{Binding ShowTabCommand}" CommandParameter="1" AutomationId="TabScans">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="1">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                            <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="Intake" Style="{StaticResource ChipButton}" Command="{Binding ShowTabCommand}" CommandParameter="2" AutomationId="TabIntake">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="2">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                            <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="Label" Style="{StaticResource ChipButton}" Command="{Binding ShowTabCommand}" CommandParameter="3" AutomationId="TabLabel">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="3">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                            <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <controls:ContentSwitcher Grid.Row="4" SelectedIndex="{Binding SelectedTab}">
             <views:ShipmentOverviewView />
             <views:ScanHistoryView />
+            <views:IntakeHistoryView />
+            <ScrollView>
+                <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
+                    <controls:LabelView BindingContext="{Binding Shipment}" />
+                    <Button Text="Open the label alone" Style="{StaticResource SecondaryButton}" HorizontalOptions="Center" Command="{Binding OpenLabelCommand}" AutomationId="OpenLabel" />
+                </VerticalStackLayout>
+            </ScrollView>
         </controls:ContentSwitcher>
     </Grid>
 

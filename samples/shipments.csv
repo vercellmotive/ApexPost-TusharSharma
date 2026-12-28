@@ -1,0 +1,15 @@
+trackingNumber,recipientName,recipientPhone,recipientAddress,city,weightKg,originBranchCode
+APX-90000001,Asha Example,+91 20 5550 1001,"12 Sample Road, Kothrud",Pune,1.25,B001
+APX-90000002,Ben Fictional,+61 2 5550 1002,4 Demo Lane,Sydney,0.8,B002
+APX-90000003,Chitra Sample,+91 22 5550 1003,"Flat 7, Placeholder House",Mumbai,12.4,B003
+APX-10000001,Dev Duplicate,+61 2 5550 1004,1 Example Street,Sydney,2,B001
+APX-90000004,Ella Placeholder,+61 3 5550 1005,88 Invented Avenue,Melbourne,5.5,B002
+APX-1234,Farid Short,+61 7 5550 1006,3 Made Up Street,Brisbane,1,B001
+APX-90000005,Gita Heavy,+91 80 5550 1007,9 Nowhere Cross,Bengaluru,120,B004
+APX-90000006,Hugo Nophone,12345,17 Fiction Close,Perth,3.1,B005
+APX-90000007,,+61 8 5550 1008,21 Unnamed Way,Adelaide,2.2,B003
+APX-90000002,Ivy Repeated,+61 2 5550 1009,6 Second Row,Sydney,0.9,B002
+APX-90000008,Jai Weightless,+91 11 5550 1010,30 Sample Marg,Delhi,heavy,B001
+APX-90000009,Kira Unknown,+61 2 5550 1011,14 Wrong Branch Road,Hobart,1.7,B999
+APX-90000010,Leo Example,+61 2 5550 1012,52 Demo Parade,Canberra,0.35,B004
+APX-90000011,Mina Fictional,+91 40 5550 1013,"8 Sample Colony, Block C",Hyderabad,7.05,B005

@@ -15,8 +15,11 @@ public interface IShipmentDataService
     /// <summary>The signed-in member of staff, or null.</summary>
     StaffSession? Session { get; }
 
-    /// <summary>The API answered 401 to a signed-in call. The session is already cleared when this is raised.</summary>
-    event EventHandler? SessionExpired;
+    /// <summary>
+    /// The session is over: signed out, or a signed-in call got a 401. It is already cleared when this is raised, and the
+    /// argument is true when it expired.
+    /// </summary>
+    event Action<bool>? SessionEnded;
 
     Task SignInAsync(string email, string password);
 
@@ -28,6 +31,9 @@ public interface IShipmentDataService
     Task<PagedResponseOfShipmentResponse> GetShipmentsAsync(ShipmentQuery query);
 
     Task<ShipmentResponse> GetShipmentAsync(string trackingNumber);
+
+    /// <summary>The shipment, or null when none has this number. For a scan, where that is an answer and not a failure.</summary>
+    Task<ShipmentResponse?> FindShipmentAsync(string trackingNumber);
 
     /// <summary>The scan history, oldest first.</summary>
     Task<IReadOnlyList<ScanResponse>> GetScansAsync(string trackingNumber);

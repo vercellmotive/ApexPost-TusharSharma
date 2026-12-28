@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.CsvImportPage"
+             x:Name="Page"
+             x:DataType="viewmodels:CsvImportViewModel"
+             SafeAreaEdges="All"
+             Title="Import CSV">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource PagePadding}">
+        <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+            <Label Text="{Binding FileName, TargetNullValue='Choose a customer&#x2019;s file with shipments'}" Style="{StaticResource SectionTitle}" LineBreakMode="MiddleTruncation" AutomationId="FileName" />
+            <HorizontalStackLayout Spacing="{StaticResource SpaceMedium}">
+                <Button Text="Choose file" Style="{StaticResource SecondaryButton}" Command="{Binding PickCommand}" AutomationId="PickFile" />
+                <Button Text="Import" Command="{Binding ImportCommand}" AutomationId="Import" IsVisible="{Binding IsImporting, Converter={StaticResource Not}}" />
+                <Button Text="Cancel" Style="{StaticResource DangerButton}" Command="{Binding ImportCancelCommand}" AutomationId="CancelImport" IsVisible="{Binding IsImporting}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <controls:MessageBanner Grid.Row="1" Message="{Binding Message}" />
+
+        <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource SpaceTiny}">
+            <VerticalStackLayout.Triggers>
+                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Total}" Value="0">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
+            </VerticalStackLayout.Triggers>
+            <ProgressBar Progress="{Binding Progress}" SemanticProperties.Description="Import progress" />
+            <Label AutomationId="ImportProgress">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0} of {1} imported">
+                        <Binding Path="Imported" />
+                        <Binding Path="Total" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+            <Label Text="{Binding Result}" IsVisible="{Binding Result, Converter={StaticResource HasText}}" Style="{StaticResource Strong}" AutomationId="ImportResult" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" AutomationId="CsvRows">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:CsvRowGroup">
+                    <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" Padding="0,8" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CsvRow">
+                    <Grid Padding="0,0,0,8">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="2">
+                                <Label Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" />
+                                <Border Grid.Column="1" Style="{StaticResource Badge}" BackgroundColor="{Binding State, Converter={StaticResource CsvRowStateColor}}">
+                                    <Label Text="{Binding StateText}" Style="{StaticResource BadgeText}" />
+                                </Border>
+                                <Label Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Line, StringFormat='Line {0}'}" Style="{StaticResource Caption}" HorizontalOptions="End" />
+                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Reason}" IsVisible="{Binding Reason, Converter={StaticResource HasText}}" Style="{StaticResource FieldError}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="6">
+                    <Label Text="No file chosen" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
+                    <Label Text="The first line of the file names the columns: trackingNumber, recipientName, recipientPhone, recipientAddress, city, weightKg, originBranchCode."
+                           Style="{StaticResource Caption}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+
+</ContentPage>
