@@ -22,6 +22,9 @@ public enum CsvRowState
 
     /// <summary>The import was cancelled, or stopped, before this row. It can still be sent.</summary>
     NotSent,
+
+    /// <summary>Sent, but no answer came. The API may have created it. It can be sent again: a second one gets a 409.</summary>
+    NoAnswer,
 }
 
 /// <summary>One row of the file: what it says, and what became of it.</summary>
@@ -50,10 +53,11 @@ public sealed partial class CsvRow(int line, string trackingNumber, string summa
         CsvRowState.Sending => "Sending",
         CsvRowState.Duplicate => "Already exists",
         CsvRowState.NotSent => "Not sent",
+        CsvRowState.NoAnswer => "No answer",
         _ => State.ToString(),
     };
 
-    public bool CanBeSent => State is CsvRowState.Ready or CsvRowState.NotSent;
+    public bool CanBeSent => State is CsvRowState.Ready or CsvRowState.NotSent or CsvRowState.NoAnswer;
 }
 
 /// <summary>A heading of the preview and the rows under it.</summary>

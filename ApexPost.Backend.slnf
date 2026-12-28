@@ -5,6 +5,7 @@
       "ApexPost.Admin\\ApexPost.Admin.csproj",
       "ApexPost.Api\\ApexPost.Api.csproj",
       "ApexPost.Application\\ApexPost.Application.csproj",
+      "ApexPost.Branch.Core\\ApexPost.Branch.Core.csproj",
       "ApexPost.Client.Consumer\\ApexPost.Client.Consumer.csproj",
       "ApexPost.Client\\ApexPost.Client.csproj",
       "ApexPost.Courier.Core\\ApexPost.Courier.Core.csproj",

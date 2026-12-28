@@ -14,11 +14,18 @@ public static partial class ShipmentRules
     public const double MinimumWeightKg = 0.1;
     public const double MaximumWeightKg = 70;
 
+    /// <summary>The shortest and longest text the API takes, by the name of the column.</summary>
+    public static readonly IReadOnlyList<(string Column, int Minimum, int Maximum)> TextLengths =
+        [("RecipientName", 2, 100), ("RecipientAddress", 3, 200), ("City", 2, 100), ("OriginBranchCode", 1, 10)];
+
     public static bool IsTrackingNumber(string? text) => text is not null && TrackingNumber().IsMatch(text);
 
-    /// <summary>8 to 15 digits, and otherwise only the signs people put between them.</summary>
+    /// <summary>The API's rule: 8 to 15 digits, a + only at the start, and single spaces, hyphens or brackets between them.</summary>
     public static bool IsPhoneNumber(string text) =>
-        text.Length <= 20 && text.Count(char.IsAsciiDigit) is >= 8 and <= 15 && text.All(sign => char.IsAsciiDigit(sign) || "+ -().".Contains(sign, StringComparison.Ordinal));
+        text.Length <= 20 && PhoneNumber().IsMatch(text) && text.Count(char.IsAsciiDigit) is >= 8 and <= 15;
+
+    /// <summary>A real number in the API's range. "NaN" and "Infinity" can be read as a double, but are no weight.</summary>
+    public static bool IsWeight(double weightKg) => double.IsFinite(weightKg) && weightKg is >= MinimumWeightKg and <= MaximumWeightKg;
 
     /// <summary>
     /// The text as far as it can be the start of a tracking number: upper case, APX-, then at most eight digits. Digits typed
@@ -45,4 +52,7 @@ public static partial class ShipmentRules
     // \z and [0-9], because $ would let a line break through and \d digits of other scripts.
     [GeneratedRegex(@"\AAPX-[0-9]{8}\z", RegexOptions.CultureInvariant)]
     private static partial Regex TrackingNumber();
+
+    [GeneratedRegex(@"\A\+?(?:[0-9]+|\([0-9]+\))(?:[ -]?(?:[0-9]+|\([0-9]+\)))*\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex PhoneNumber();
 }

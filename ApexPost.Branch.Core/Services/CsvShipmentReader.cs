@@ -16,8 +16,9 @@ public static class CsvShipmentReader
         ["TrackingNumber", "OriginBranchCode", "RecipientName", "RecipientPhone", "RecipientAddress", "City", "WeightKg"];
 
     /// <exception cref="FormatException">The file as a whole cannot be used. The message says why.</exception>
-    public static IReadOnlyList<CsvRow> Read(string text)
+    public static IReadOnlyList<CsvRow> Read(string text, int maximumRows)
     {
+        ArgumentNullException.ThrowIfNull(text);
         var records = Split(text).Where(record => record.Values.Exists(value => value.Length > 0)).ToList();
         if (records.Count == 0)
         {
@@ -37,9 +38,9 @@ public static class CsvShipmentReader
             throw new FormatException("The file has a header row but no shipments.");
         }
 
-        if (records.Count - 1 > AppSettings.ImportMaximumRows)
+        if (records.Count - 1 > maximumRows)
         {
-            throw new FormatException($"The file has {records.Count - 1} rows. At most {AppSettings.ImportMaximumRows} can be imported at once, so split it.");
+            throw new FormatException($"The file has {records.Count - 1} rows. At most {maximumRows} can be imported at once, so split it.");
         }
 
         var seen = new Dictionary<string, int>();
@@ -53,17 +54,19 @@ public static class CsvShipmentReader
         var tracking = Value("TrackingNumber").ToUpperInvariant();
         var summary = string.Join(" · ", new[] { Value("RecipientName"), Value("City") }.Where(value => value.Length > 0));
         var weightText = Value("WeightKg");
-        var hasWeight = double.TryParse(weightText, NumberStyles.Float, CultureInfo.InvariantCulture, out var weight);
+        var hasWeight = double.TryParse(weightText, NumberStyles.Float, CultureInfo.InvariantCulture, out var weight) && double.IsFinite(weight);
         var empty = Columns.FirstOrDefault(column => Value(column).Length == 0);
+        var badLength = ShipmentRules.TextLengths.FirstOrDefault(rule => Value(rule.Column).Length < rule.Minimum || Value(rule.Column).Length > rule.Maximum);
 
         var problem =
             values.Count != columns ? $"Has {values.Count} values, but the header names {columns}. A value with a comma needs quotes."
             : empty is not null ? $"{empty} is empty."
             : !ShipmentRules.IsTrackingNumber(tracking) ? "The tracking number must be APX- and 8 digits."
             : seen.TryGetValue(tracking, out var first) ? $"The same tracking number is on line {first}."
-            : !ShipmentRules.IsPhoneNumber(Value("RecipientPhone")) ? "The phone number must have 8 to 15 digits."
+            : badLength.Column is not null ? $"{badLength.Column} must have {badLength.Minimum} to {badLength.Maximum} characters."
+            : !ShipmentRules.IsPhoneNumber(Value("RecipientPhone")) ? "The phone number must have 8 to 15 digits, with only spaces, hyphens or brackets between them."
             : !hasWeight ? $"The weight \"{weightText}\" is not a number. Use a point, as in 2.5."
-            : weight is < ShipmentRules.MinimumWeightKg or > ShipmentRules.MaximumWeightKg ? $"The weight must be {ShipmentRules.MinimumWeightKg} to {ShipmentRules.MaximumWeightKg} kg."
+            : !ShipmentRules.IsWeight(weight) ? $"The weight must be {ShipmentRules.MinimumWeightKg} to {ShipmentRules.MaximumWeightKg} kg."
             : null;
         seen.TryAdd(tracking, line);
 
