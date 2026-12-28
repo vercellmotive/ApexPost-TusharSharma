@@ -28,6 +28,13 @@ public sealed class AppSettings
         set => Preferences.Default.Set("bag-limit", (int)Math.Clamp(value, SmallestBag, LargestBag));
     }
 
+    /// <summary>Whether an import ends at the first row that is not valid or that the API refuses. Otherwise it goes on with the next.</summary>
+    public bool StopImportAtFirstError
+    {
+        get => Preferences.Default.Get("import-stop", false);
+        set => Preferences.Default.Set("import-stop", value);
+    }
+
     /// <summary>High uses GPS; Medium mostly Wi-Fi and mobile masts, which is faster and works better indoors.</summary>
     public bool UseHighAccuracy
     {

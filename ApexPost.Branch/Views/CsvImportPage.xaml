@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models;assembly=ApexPost.Branch.Core"
              xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.CsvImportPage"
              x:Name="Page"
@@ -19,6 +19,18 @@
                 <Button Text="Import" Command="{Binding ImportCommand}" AutomationId="Import" IsVisible="{Binding IsImporting, Converter={StaticResource Not}}" />
                 <Button Text="Cancel" Style="{StaticResource DangerButton}" Command="{Binding ImportCancelCommand}" AutomationId="CancelImport" IsVisible="{Binding IsImporting}" />
             </HorizontalStackLayout>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                <VerticalStackLayout>
+                    <Label Text="Stop at the first error" Style="{StaticResource Strong}" />
+                    <Label Text="When off, a row with an error does not stop the others." Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1"
+                        IsToggled="{Binding StopAtFirstError, Mode=TwoWay}"
+                        IsEnabled="{Binding IsImporting, Converter={StaticResource Not}}"
+                        VerticalOptions="Center"
+                        AutomationId="StopAtFirstError"
+                        SemanticProperties.Description="Stop at the first error" />
+            </Grid>
         </VerticalStackLayout>
 
         <controls:MessageBanner Grid.Row="1" Message="{Binding Message}" />
@@ -44,14 +56,14 @@
         <CollectionView Grid.Row="3" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" AutomationId="CsvRows">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="models:CsvRowGroup">
-                    <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" Padding="0,8" />
+                    <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" Padding="{StaticResource HeadingPadding}" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:CsvRow">
-                    <Grid Padding="0,0,0,8">
+                    <Grid Padding="{StaticResource RowGap}">
                         <Border Style="{StaticResource Card}">
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="2">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceHair}">
                                 <Label Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" />
                                 <Border Grid.Column="1" Style="{StaticResource Badge}" BackgroundColor="{Binding State, Converter={StaticResource CsvRowStateColor}}">
                                     <Label Text="{Binding StateText}" Style="{StaticResource BadgeText}" />
@@ -65,7 +77,7 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
             <CollectionView.EmptyView>
-                <VerticalStackLayout Padding="24" Spacing="6">
+                <VerticalStackLayout Style="{StaticResource EmptyState}">
                     <Label Text="No file chosen" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
                     <Label Text="The first line of the file names the columns: trackingNumber, recipientName, recipientPhone, recipientAddress, city, weightKg, originBranchCode."
                            Style="{StaticResource Caption}"

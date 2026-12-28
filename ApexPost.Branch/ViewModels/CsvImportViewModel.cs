@@ -11,17 +11,20 @@ namespace ApexPost.Branch.ViewModels;
 /// UC5: a customer's CSV file into shipments. First a preview of the valid and invalid rows, then the valid ones go to the
 /// API one after the other, and every answer is shown at its row.
 /// </summary>
-public sealed partial class CsvImportViewModel(IShipmentDataService data) : ViewModelBase
+public sealed partial class CsvImportViewModel(IShipmentDataService data, AppSettings settings) : ViewModelBase
 {
     private const long LargestFile = 1024 * 1024;
 
-    /// <summary>Android goes by the type of the file and Windows by its extension. Some Android apps call a CSV plain text.</summary>
+    /// <summary>
+    /// Android goes by the type of the file and Windows by its extension. Some Android apps call a CSV plain text, and those that
+    /// know it from Excel call it an Excel file. The name is checked after the choice, so a real .xls is still refused.
+    /// </summary>
     private static readonly PickOptions CsvFiles = new()
     {
         PickerTitle = "Shipments (.csv)",
         FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
         {
-            [DevicePlatform.Android] = ["text/csv", "text/comma-separated-values", "application/csv", "text/plain"],
+            [DevicePlatform.Android] = ["text/csv", "text/comma-separated-values", "application/csv", "application/vnd.ms-excel", "text/plain"],
             [DevicePlatform.WinUI] = [".csv"],
         }),
     };
@@ -46,6 +49,10 @@ public sealed partial class CsvImportViewModel(IShipmentDataService data) : View
 
     [ObservableProperty]
     public partial bool IsImporting { get; private set; }
+
+    /// <summary>Bound two-way to the switch, and remembered for the next file.</summary>
+    [ObservableProperty]
+    public partial bool StopAtFirstError { get; set; } = settings.StopImportAtFirstError;
 
     /// <summary>What became of the file, once an import has ended.</summary>
     [ObservableProperty]
@@ -79,7 +86,7 @@ public sealed partial class CsvImportViewModel(IShipmentDataService data) : View
         using var reader = new StreamReader(stream);
         try
         {
-            Show(file.FileName, CsvShipmentReader.Read(await reader.ReadToEndAsync()));
+            Show(file.FileName, CsvShipmentReader.Read(await reader.ReadToEndAsync(), AppSettings.ImportMaximumRows));
         }
         catch (FormatException exception)
         {
@@ -89,64 +96,33 @@ public sealed partial class CsvImportViewModel(IShipmentDataService data) : View
 
     private bool CanImport() => IsIdle && Rows.Any(row => row.CanBeSent);
 
+    partial void OnStopAtFirstErrorChanged(bool value) => settings.StopImportAtFirstError = value;
+
     /// <summary>
-    /// Sends the rows that can be sent. Cancel works between two rows: the row on its way is finished first, so nobody has to
-    /// guess whether it was created. A row the API refuses does not stop the others; a server that is gone does.
+    /// Sends the rows that can be sent. Cancel also breaks off the call that is on its way, so nobody waits for a slow server.
+    /// That row then says that no answer came. What an error does to the other rows is the choice of the switch.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanImport), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
     private Task ImportAsync(CancellationToken cancellationToken) => RunAsync(async () =>
     {
-        var rows = Rows.Where(row => row.CanBeSent).ToList();
-        (Sent, Imported, Total, Result, IsImporting) = (0, 0, rows.Count, null, true);
+        var rows = Rows.ToList();
+        (Sent, Imported, Total, Result, IsImporting) = (0, 0, rows.Count(row => row.CanBeSent), null, true);
+        ImportResult? end = null;
         try
         {
-            foreach (var row in rows)
-            {
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    break;
-                }
-
-                await SendAsync(row);
-                Sent++;
-                Imported += row.State == CsvRowState.Imported ? 1 : 0;
-            }
+            end = await ShipmentImporter.RunAsync(rows, StopAtFirstError, data.CreateShipmentAsync, CountAnswer, cancellationToken);
         }
         finally
         {
-            foreach (var row in rows.Where(row => row.State == CsvRowState.Ready))
-            {
-                row.State = CsvRowState.NotSent;
-            }
-
             IsImporting = false;
-            Result = Summary(cancellationToken.IsCancellationRequested && Sent < Total);
+            Result = Summary(end);
         }
     });
 
-    private async Task SendAsync(CsvRow row)
+    private void CountAnswer(CsvRow row)
     {
-        row.State = CsvRowState.Sending;
-        try
-        {
-            await data.CreateShipmentAsync(row.Request!);
-            (row.State, row.Reason) = (CsvRowState.Imported, null);
-        }
-        catch (DataServiceException exception) when (exception.Kind == ServiceErrorKind.Conflict)
-        {
-            (row.State, row.Reason) = (CsvRowState.Duplicate, exception.Message);
-        }
-        catch (DataServiceException exception) when (exception.Kind is ServiceErrorKind.Validation or ServiceErrorKind.Forbidden)
-        {
-            var details = string.Join(" ", exception.FieldErrors.Values);
-            (row.State, row.Reason) = (CsvRowState.Refused, details.Length > 0 ? details : exception.Message);
-        }
-        catch (DataServiceException exception)
-        {
-            // No answer, so nobody knows whether this row arrived. Sending it again is safe: a second one would get a 409.
-            (row.State, row.Reason) = (CsvRowState.NotSent, exception.Message);
-            throw;
-        }
+        Sent++;
+        Imported += row.State == CsvRowState.Imported ? 1 : 0;
     }
 
     private void Show(string name, IReadOnlyList<CsvRow> rows)
@@ -167,7 +143,8 @@ public sealed partial class CsvImportViewModel(IShipmentDataService data) : View
         }
     }
 
-    private string Summary(bool cancelled)
+    /// <param name="end">Null when the server was gone. The message above the list then says so.</param>
+    private string Summary(ImportResult? end)
     {
         int Count(CsvRowState state) => Rows.Count(row => row.State == state);
 
@@ -182,8 +159,15 @@ public sealed partial class CsvImportViewModel(IShipmentDataService data) : View
 
         Add(CsvRowState.Duplicate, "already existed");
         Add(CsvRowState.Refused, "refused");
+        Add(CsvRowState.NoAnswer, "without an answer");
         Add(CsvRowState.NotSent, "not sent");
         Add(CsvRowState.Invalid, "not valid");
-        return (cancelled ? "Cancelled: " : string.Empty) + string.Join(", ", parts);
+        var ending = end?.Ending switch
+        {
+            ImportEnding.Cancelled => "Cancelled: ",
+            ImportEnding.Stopped => $"Stopped at line {end.Line}: ",
+            _ => string.Empty,
+        };
+        return ending + string.Join(", ", parts);
     }
 }
