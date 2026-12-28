@@ -1,12 +1,13 @@
 using Windows.Graphics.Imaging;
 using Windows.Storage;
+using Windows.Storage.FileProperties;
 using Windows.Storage.Streams;
 
 namespace ApexPost.Branch.Services;
 
 public sealed partial class PhotoStore
 {
-    private static partial async Task<(int Width, int Height)> ShrinkAsync(string source, string target, int maximumSide, int quality)
+    private static partial async Task<(int Width, int Height, bool IsSamePicture)> ShrinkAsync(string source, string target, int maximumSide, int quality)
     {
         var file = await StorageFile.GetFileFromPathAsync(source);
         using var input = await file.OpenReadAsync();
@@ -29,6 +30,7 @@ public sealed partial class PhotoStore
 
         await using var stream = File.Create(target);
         await output.AsStreamForRead().CopyToAsync(stream);
-        return (bitmap.PixelWidth, bitmap.PixelHeight);
+        var isUpright = (await file.Properties.GetImagePropertiesAsync()).Orientation is PhotoOrientation.Normal or PhotoOrientation.Unspecified;
+        return (bitmap.PixelWidth, bitmap.PixelHeight, scale >= 1 && isUpright);
     }
 }

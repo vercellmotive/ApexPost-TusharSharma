@@ -25,6 +25,11 @@ public sealed partial class IntakeViewModel(IShipmentDataService data, IntakeSto
     [ObservableProperty]
     public partial string? LabelCheck { get; private set; }
 
+    /// <summary>True when the parcel in hand is another one. It cannot be saved as this shipment until the right label is scanned.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial bool IsWrongLabel { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PhotoButton))]
     [NotifyCanExecuteChangedFor(nameof(RemovePhotoCommand))]
@@ -65,10 +70,11 @@ public sealed partial class IntakeViewModel(IShipmentDataService data, IntakeSto
         TrackingNumber ??= Routes.Text(query, Routes.TrackingNumber);
         if (query.TryGetValue(Routes.Scanned, out var value) && value is string scanned)
         {
-            LabelCheck = TrackingNumber is null || TrackingNumber == scanned
-                ? "The label on the parcel is right"
-                : $"This parcel's label is {scanned}, not {TrackingNumber}";
             TrackingNumber ??= scanned;
+            IsWrongLabel = TrackingNumber != scanned;
+            LabelCheck = IsWrongLabel
+                ? $"This parcel's label is {scanned}, not {TrackingNumber}. Scan the right one before you save."
+                : "The label on the parcel is right";
         }
     }
 
@@ -109,7 +115,7 @@ public sealed partial class IntakeViewModel(IShipmentDataService data, IntakeSto
         Fix = await location.GetAsync();
     });
 
-    private bool CanSave() => IsIdle && Shipment is not null && ReceivedAt is not null;
+    private bool CanSave() => IsIdle && Shipment is not null && ReceivedAt is not null && !IsWrongLabel;
 
     [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
     private Task SaveAsync() => RunAsync(async () =>
