@@ -1,8 +1,8 @@
 namespace ApexPost.Branch.Services;
 
 /// <summary>
-/// What a branch can set for itself, kept with Preferences. The first values are starting points: DECISIONS.md is the place
-/// for the branch's own choice and the measurements behind it.
+/// What a branch can set for itself, kept with Preferences. DECISIONS.md has the reasons for the first values, and the
+/// measurements behind them.
 /// </summary>
 public sealed class AppSettings
 {

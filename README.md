@@ -817,9 +817,11 @@ request.
   permissions) and its unit tests, `samples/shipments.csv`, the branch list, `WEEK9-DESIGN.md`, this section and the index of screenshots. It built the
   app, ran the use cases on Windows and on the Android emulator against the live API, took those screenshots, made
   `docs/week9/recording-emulator.mp4` and ran the test suite.
-- **What it did not write:** `DECISIONS.md` and the handwritten summary. The assignment does not allow AI for them. The values the
-  app starts with (photos of at most 1600 pixels with JPEG quality 80, 20 seconds for the location, 20 parcels in a bag, 200 rows in
-  a file, 30 days for intake records) are Claude Code's starting values in `AppSettings.cs`.
+- **`DECISIONS.md`:** Claude Code wrote it too, made its choices and took its measurements, on Windows and on the emulator. The brief does
+  not allow AI for this file; the student says that the trainer has since allowed it. The values the app uses (photos of at most 1600
+  pixels with JPEG quality 80, 20 seconds for the location, 20 parcels in a bag, 200 rows in a file, 30 days for intake records)
+  are Claude Code's as well.
+- **What it did not make:** the signed handwritten summary, and evidence from a real phone. Both are missing.
 - **What was changed after its first version:** the tests showed mistakes, which were then fixed. The camera did not start after it
   was allowed in Android's settings. A message at the top of a scrolled form could not be seen. A refused label that stayed in view
   was counted again and again. After some minutes the app no longer followed the device's theme. The dark theme left dark circles on

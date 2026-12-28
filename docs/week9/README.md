@@ -89,3 +89,17 @@ The dashboard with the counter tools: [dark](android/dark-dashboard.png).
 | Report | The same | [open](windows/light-uc7-report.png) | [open](windows/dark-uc7-report.png) |
 | Settings | The same | [open](windows/light-settings.png) | [open](windows/dark-settings.png) |
 | Dashboard and details | The counter tools, and the buttons on a shipment | [dashboard](windows/light-dashboard.png), [details](windows/light-details.png) | |
+
+## For the decisions
+
+Taken for [`DECISIONS.md`](../../DECISIONS.md) on 28 December 2026. The Windows pictures are of the app against the live API.
+
+| Decision | Picture |
+|---|---|
+| D1 | [Three readings of the same label](decisions/d1-three-readings.jpg) on the emulator, with the sample data build |
+| D2 | [The size of a photo before and after](decisions/d2-photo-size.png). The photo is a wallpaper of Windows and is covered |
+| D3 | [A position with *Exact location* off](decisions/d3-emulator-medium.jpg) on the emulator. The position is made up |
+| D5 | [Stop at the first error](decisions/d5-stop-at-first-error.png), then [the same file with the switch off](decisions/d5-go-on.png) |
+| D7 | [A full bag at a limit of 2](decisions/d7-bag-full.png) |
+
+The other decisions link to pictures from the tables above. The six shipments that these imports created were deleted again.
