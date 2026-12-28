@@ -28,7 +28,12 @@
 		<WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0025</WarningsAsErrors>
 		<NoWarn>$(NoWarn);MAUI1001</NoWarn>
 
+		<!-- "-p:SampleData=true" builds the app with the fictional shipments of Week 7 instead of the live API, to try the camera and
+		     the location on a phone that cannot reach the API. The title and the Settings page say so. -->
+		<DefineConstants Condition="'$(SampleData)' == 'true'">$(DefineConstants);SAMPLE_DATA</DefineConstants>
+
 		<ApplicationTitle>ApexPost Branch</ApplicationTitle>
+		<ApplicationTitle Condition="'$(SampleData)' == 'true'">ApexPost Sample</ApplicationTitle>
 		<ApplicationId>com.apexpost.example.branch</ApplicationId>
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
