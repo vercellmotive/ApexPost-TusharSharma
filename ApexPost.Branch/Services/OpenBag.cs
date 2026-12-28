@@ -7,8 +7,16 @@ public sealed class OpenBag(AppSettings settings)
 {
     private DispatchBag? _bag;
 
-    /// <summary>The open bag, or a new one with the limit that is in Settings now.</summary>
-    public DispatchBag Current => _bag ??= new DispatchBag(settings.BagLimit);
+    /// <summary>The open bag, or a new one. While nothing is in it, it takes the limit that is in Settings now.</summary>
+    public DispatchBag Current
+    {
+        get
+        {
+            _bag ??= new DispatchBag(settings.BagLimit);
+            _bag.UseLimit(settings.BagLimit);
+            return _bag;
+        }
+    }
 
     public void Forget() => _bag = null;
 }

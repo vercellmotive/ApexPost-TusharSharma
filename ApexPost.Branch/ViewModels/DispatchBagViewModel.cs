@@ -27,6 +27,7 @@ public sealed partial class DispatchBagViewModel(OpenBag open) : ViewModelBase, 
     [RelayCommand]
     private void Appearing()
     {
+        Bag = open.Current; // The same bag as before, with the limit as it is in Settings now.
         Groups.Clear();
         foreach (var group in Bag.Groups())
         {
