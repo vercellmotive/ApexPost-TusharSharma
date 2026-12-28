@@ -19,6 +19,7 @@ Screenshots are in [`docs/week9`](docs/week9/README.md). The student's own choic
 | [9. Themes](#9-themes) | E |
 | [10. Layout, handlers and platform styles](#10-layout-handlers-and-platform-styles) | F |
 | [11. What the API does not support](#11-what-the-api-does-not-support) | D |
+| [12. Tests](#12-tests) | D |
 
 ## 1. Data binding
 
@@ -26,8 +27,8 @@ Screenshots are in [`docs/week9`](docs/week9/README.md). The student's own choic
   `XC0022` (a binding without a type) and `XC0025` (a binding with a `Source` that cannot be compiled) into errors, and sets
   `MauiEnableXamlCBindingWithSourceCompilation`. A wrong name in any page fails the build.
 - **Two-way.** Every form, the Settings page (`RadioButtonGroup.SelectedValue`, `Stepper.Value`, `Switch.IsToggled`), the intake
-  page (condition, notes), the report's date and the typed tracking number are bound two-way. The import page has nothing to type:
-  its rows change through `[ObservableProperty]` while the import runs.
+  page (condition, notes), the import page (*Stop at the first error*), the report's date and the typed tracking number are bound
+  two-way. The rows of an import change through `[ObservableProperty]` while it runs.
 - **StringFormat** for weights (`{0:F2} kg`), local dates and times, accuracy (`Accurate to {0:F0} m`), distances
   (`{0} from here`) and progress (`{0} of {1} imported`, a `MultiBinding`).
 
@@ -35,7 +36,9 @@ Screenshots are in [`docs/week9`](docs/week9/README.md). The student's own choic
 
 The four flyout pages are Shell content. The other ten are registered in [`Routes.cs`](ApexPost.Branch/Routes.cs) with
 `Routing.RegisterRoute`. No page gets anything through a constructor except its ViewModel, and no ViewModel gets anything
-except services: both come from the container in [`MauiProgram.cs`](ApexPost.Branch/MauiProgram.cs).
+except services: both come from the container in [`MauiProgram.cs`](ApexPost.Branch/MauiProgram.cs). This holds for the sign-in page
+and the Shell too, which have no route because one replaces the other: the data service says that a session started or ended, and
+`App` puts the right one in the window. Who signed in, and whether a session expired, their ViewModels read from the service.
 
 | Route | Page | Parameters | Opened from | URI |
 |---|---|---|---|---|
@@ -68,7 +71,7 @@ Three details matter:
 ## 3. Passing a complex object
 
 The dispatch bag is in no database, so there is no ID to pass. `Routes.GoToAsync` puts the
-[`DispatchBag`](ApexPost.Branch/Models/DispatchBag.cs) itself in `ShellNavigationQueryParameters`:
+[`DispatchBag`](ApexPost.Branch.Core/Models/DispatchBag.cs) itself in `ShellNavigationQueryParameters`:
 
 ```csharp
 Bag.Close();
@@ -147,7 +150,7 @@ The old ViewModel made a page. The new one knows a route. The property and the c
 | `[NotifyCanExecuteChangedFor]` | `IntakeViewModel.ReceivedAt`, `ScannerViewModel.TypedNumber` and others |
 | `[NotifyPropertyChangedFor]` | `CsvImportViewModel.Sent` for `Progress`, `ScannerViewModel.Purpose` for `Title` and `Hint` |
 | `AllowConcurrentExecutions = false` | Save of a shipment and of an intake, Import, Save as CSV |
-| `IncludeCancelCommand` and a `CancellationToken` | `CsvImportViewModel.ImportAsync` |
+| `IncludeCancelCommand` and a `CancellationToken` | `CsvImportViewModel.ImportAsync`. The token goes through `IShipmentDataService` to the HTTP call |
 
 One difference needs care: the Toolkit's async command throws an error on, and in a MAUI app that closes the app. So each command
 does its work inside `RunAsync` (a call, with the busy flag) or `GuardAsync` (a step to another page). Both turn an error into a message.
@@ -179,10 +182,10 @@ The Toolkit's behaviors do not inherit the `BindingContext`, so it is bound to t
 | Use case | Flow | What the code decides |
 |---|---|---|
 | **UC1 Scan to find** | Scan in the bottom bar → the camera reads a QR code or Code 128 → the shipment opens, or *Create shipment* with the number filled in | The page always shows the text that was read, also when it is no tracking number, and how long the reading took |
-| **UC2 Counter intake** | *Receive at counter* on the details page → photo, condition, notes, *Mark received here*, Save → the Intake tab | The photo is scaled to 1600 pixels at JPEG quality 80, and its metadata goes. A missing location does not stop the intake |
-| **UC3 Dispatch bag** | *Scan parcels* → each label is checked with the API → *Close bag* → summary | A label that stays in view counts once, until it was out of view for 3 seconds. Each refused label has one line per reason. The open bag keeps its limit when Settings change |
+| **UC2 Counter intake** | *Receive at counter* on the details page → photo, condition, notes, *Mark received here*, Save → the Intake tab | The photo is scaled to 1600 pixels at JPEG quality 80, and its metadata goes. A small photo that would grow that way keeps its own bytes, without the metadata. A missing location does not stop the intake; the label of another parcel does, until the right one is scanned. *Save photo* on the Intake tab saves a copy with `FileSaver` |
+| **UC3 Dispatch bag** | *Scan parcels* → each label is checked with the API → *Close bag* → summary | A label that stays in view counts once, until it was out of view for 3 seconds. Each refused label has one line per reason, with how many times it was refused. The bag starts with its first scan, not when the page is opened. While it is empty it takes a new limit from Settings; with parcels in it, it keeps its own |
 | **UC4 Label** | The Label tab, or the label on a page of its own → *Save as picture* for printing | Black on white in both themes. Every module is a whole number of pixels |
-| **UC5 CSV import** | *Choose file* → valid and invalid rows with the reason → *Import* → the API's answer at each row | A row the API refuses does not stop the others. A server that is gone stops the import, and the rest can be sent again |
+| **UC5 CSV import** | *Choose file* → valid and invalid rows with the reason → *Import* → the API's answer at each row | *Stop at the first error* decides whether a row that is not valid, or that the API refuses, stops the rows after it. A server that is gone always stops the import, and the rest can be sent again |
 | **UC6 Nearest branch** | The list by city → the device's place → the list by distance → tap for the details | The list is there before the location, and stays when none is found |
 | **UC7 End-of-day report** | The day → counts by condition → *Save as CSV* | The file is UTF-8 with a byte order mark, which Excel needs. It holds no typed text, so no cell can act as a formula |
 
@@ -190,10 +193,17 @@ The Toolkit's behaviors do not inherit the `BindingContext`, so it is bound to t
 `allowBackup` is off. Records and photos are deleted after 30 days, and photos without a record when the app starts.
 
 **The CSV file** needs a header row with the seven column names, in any order. Values may be in double quotes. A file has at most
-200 rows and 1 MB. The app checks what it can know (the number's shape, weight, phone, missing values, a number twice in the
-file); the API checks everything again. *Cancel* works between two rows: the row on its way is finished first, so nobody has to
-guess whether it was created. [`samples/shipments.csv`](samples/shipments.csv) has 14 rows: six invalid ones with six different
+200 rows and 1 MB. The app checks what it can know (the number's shape, weight, phone, length of each text, missing values, a number
+twice in the file); the API checks everything again. The app's limits are a copy of the API's, and a test holds the two together.
+[`samples/shipments.csv`](samples/shipments.csv) has 14 rows: six invalid ones with six different
 reasons, one with an existing number (409) and one with an unknown branch (400).
+
+**Cancel** breaks off the call that is on its way. Before, it waited for the answer, which could take the whole timeout of 30 seconds.
+Now nobody can know whether that row was created, so it says *No answer*, and why. Sending it again is safe, because the API
+refuses a second shipment with the same number (409). The rows after it say *Not sent*. *Import* goes on with all of them.
+
+**Stop at the first error** is off at first and is remembered. When it is on, the rows go in the order of the file until the first
+one that is not valid or that the API refuses, and the result names its line. *Import* then goes on after that line.
 
 **The codes on the label** are encoded by ZXing and drawn by [`BarcodeView`](ApexPost.Branch/Controls/BarcodeView.cs). The library's
 own `BarcodeGeneratorView` was tried first. On Windows it threw an error for a Code 128 while the view had no size yet, and drew
@@ -210,9 +220,14 @@ feature → already allowed? ── yes ─────────────�
               ├─ refused before? → say why the app needs it
               └─ Android's question ── allowed ─────────────────→ go on
                         │ refused
-                        ├─ can be asked again → message, Retry, Open settings
-                        └─ blocked for good   → message, Open settings
+                        ├─ closed without an answer → message, Retry, Open settings
+                        ├─ can be asked again       → message, Retry, Open settings
+                        └─ blocked for good         → message, Open settings
 ```
+
+Android reports "denied" for all three. It wants the app to explain itself only after a refusal, and no more after a refusal for
+good. So without an explanation wanted, an earlier refusal decides: the app remembers that there was one. Without it, the question was only
+closed ([`PermissionRefusals`](ApexPost.Branch.Core/Models/PermissionRefusal.cs)).
 
 | Feature | Permission | Without it |
 |---|---|---|
@@ -247,7 +262,8 @@ The camera view is made only once the camera may be used, so on Windows it does 
 `App.xaml` merges `Colors.xaml`, `Styles.xaml`, `DarkTheme.xaml` and `LightTheme.xaml`. The two themes have the same keys, and in a
 list of merged dictionaries the last one counts. `ThemeService` moves the chosen one to the end.
 
-- **`StaticResource`** for what never changes: spacing, sizes, corner radius, brand and status colours, the styles themselves.
+- **`StaticResource`** for what never changes: spacing, padding, text sizes, widths, corner radius, brand and status colours, the
+  styles themselves. All of them are in `Styles.xaml`, under names that say what they are for. No page or control types such a number.
 - **`DynamicResource`** for every colour of a theme, so all open pages repaint at once.
 - **`AppThemeBinding`** for one value that belongs to neither: the edge of the paper label, black on the light page and white on the dark one.
 - **Implicit styles** for labels, buttons, inputs, radio buttons, the stepper, progress bars and pages; **`BasedOn`** for the variants, such as
@@ -289,3 +305,21 @@ The API could not change, so this data stays on the device, and each gap is reco
 | Import of many shipments | `POST /shipments` takes one | One call per row, one after the other, below the limit of 600 calls a minute |
 | Branches with their places | No branch endpoint | `branches.json` in the app. B001 to B005 are the codes the API knows; B006 to B012 are examples, and the API refuses them for a new shipment |
 | The day's report for the whole branch | Nothing about intakes | The report covers this device only, and says so by what it lists |
+
+## 12. Tests
+
+What the app decides without a screen or a device is in a plain .NET library, [`ApexPost.Branch.Core`](ApexPost.Branch.Core), so it is
+tested without the MAUI workload. The 65 tests are in [`ApexPost.UnitTests/BranchApp`](ApexPost.UnitTests/BranchApp):
+
+| Tests | What they hold |
+|---|---|
+| `DispatchBagTests` | When a bag starts and how long it took, the limit of an empty and of a filled bag, duplicates and how often they were refused |
+| `CsvShipmentReaderTests` | Quotes, line breaks and the order of columns, each reason for a bad row, the sample file, and that the app and the API's own validation agree on every limit |
+| `ShipmentImporterTests` | The order of the rows, the two settings of the switch, Cancel during a call, and what a lost server leaves behind |
+| `IntakeTests` | The shape of a tracking number, a photo without its metadata, the three meanings of a refused permission, and the report on a device in another language |
+
+```powershell
+dotnet test ApexPost.UnitTests --filter "FullyQualifiedName~BranchApp"
+```
+
+The camera, the location, the file dialogs and the pages have no automated tests. They were tried on the Android emulator and on Windows.

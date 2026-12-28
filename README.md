@@ -631,8 +631,8 @@ see the API refuse a change (403). The API gives no token to the clerk and manag
 The first sign-in after starting the API also wakes the database. If the app says it cannot reach the server, press
 **Retry**.
 
-**Without the API:** `App.xaml.cs` creates the data service in one line. Change it to
-`new InMemoryShipmentDataService()` for sample data; no page or ViewModel changes.
+**Without the API:** build with `-p:SampleData=true`. `MauiProgram.cs` then registers `InMemoryShipmentDataService` instead of the
+live one; no page or ViewModel changes. See "On a phone that cannot reach the API" under Week 9.
 
 ### Building the solution with and without MAUI
 
@@ -719,6 +719,19 @@ dotnet build ApexPost.Branch -f net10.0-android -t:Run
 
 `adb` is in the `platform-tools` folder of the Android SDK. The app asks for the camera and the location when a feature first needs them.
 
+### On a phone that cannot reach the API
+
+The camera, the location and the bag can also be tried without a cable and without a server. This builds an app file (APK) with the
+fictional shipments of Week 7, `APX-20000001` to `APX-20000024`, and any email and password sign in:
+
+```powershell
+dotnet build ApexPost.Branch -c Release -f net10.0-android -r android-arm64 -p:SampleData=true -p:AndroidPackageFormat=apk -p:AndroidEnableProfiledAot=false
+```
+
+The file is `ApexPost.Branch\bin\Release\net10.0-android\android-arm64\com.apexpost.example.branch-Signed.apk`. Copy it to the
+phone and open it there. This build is called **ApexPost Sample**, and Settings says "Sample data (no API)". What is created in it is
+gone when the app closes, but intake records and photos stay on the phone.
+
 ### Camera and location on the Android emulator
 
 - **Camera:** in the virtual device's settings, set the back camera to *VirtualScene*. It shows a room with a picture on the wall.
@@ -754,6 +767,23 @@ adb emu geo fix 73.8567 18.5204
 On a fresh database with the demo shipments the API creates six of them and refuses two: `APX-10000001` exists (409), and branch
 `B999` does not (400). A second import finds all numbers taken.
 
+With **Stop at the first error** switched on, the import ends at line 5, the existing number, with three shipments created. Press
+*Import* again to go on after that line.
+
+### Saving an intake photo
+
+An intake photo stays in the app's own folder, which no other app can open. To get a copy, open the shipment, choose the **Intake**
+tab and press **Save photo**. Save the intake first: a photo without a saved intake is deleted when the app starts again.
+
+### Tests (Week 9)
+
+The rules of the bag, the CSV file, the import, the photo's metadata, the permissions and the report are in `ApexPost.Branch.Core`, a
+plain library. Its tests need neither the MAUI workload nor a device, and they run with the back end's tests:
+
+```powershell
+dotnet test ApexPost.UnitTests --filter "FullyQualifiedName~BranchApp"
+```
+
 ### Packages (Week 9)
 
 These are the only packages besides MAUI itself, and all three are allowed by the assignment:
@@ -771,7 +801,8 @@ These are the only packages besides MAUI itself, and all three are allowed by th
 | Claude Code (model Claude Opus 5.6) | See "AI usage" below | Commits carry a `Co-Authored-By` trailer |
 | .NET SDK 10.0.405 with the `maui-android` and `maui-windows` workloads | Building the app | `global.json` |
 | Android SDK: emulator 35.5.10 with a Pixel 7, Android 16 image; `adb`; `uiautomator` | Running the app, tapping through the flows, a made-up position, and pictures of labels on the wall of the virtual camera's room | Screenshots only |
-| The emulator's gRPC interface, on this computer only | Placing the virtual camera, and taking the Android screenshots | Screenshots only |
+| The emulator's gRPC interface, on this computer only | Placing the virtual camera, and taking the Android screenshots and the pictures of the recording | Screenshots and recording only |
+| `Windows.Media.Editing`, a part of Windows, from a small .NET program | Joining the pictures of the recording into one MP4 file | The recording only |
 | Windows PowerShell 5.1 with UI Automation, `PrintWindow` and `System.Drawing` | Clicking through the flows on Windows, screenshots of the app's own window, and drawing the test labels | Screenshots only |
 | Node.js 24, Git Bash, curl | Small scripts for the steps above | No |
 | ZXing.Net 0.16, which comes with `ZXing.Net.Maui.Controls` | Encoding the test labels | No |
@@ -783,8 +814,9 @@ Week 9 was done with **Claude Code**, Anthropic's coding agent (model Claude Opu
 request.
 
 - **What for:** it wrote the code of the app (routes, ViewModels, converters, behaviors, themes, the seven use cases and their
-  permissions), `samples/shipments.csv`, the branch list, `WEEK9-DESIGN.md`, this section and the index of screenshots. It built the
-  app, ran the use cases on Windows and on the Android emulator against the live API, took those screenshots and ran the test suite.
+  permissions) and its unit tests, `samples/shipments.csv`, the branch list, `WEEK9-DESIGN.md`, this section and the index of screenshots. It built the
+  app, ran the use cases on Windows and on the Android emulator against the live API, took those screenshots, made
+  `docs/week9/recording-emulator.mp4` and ran the test suite.
 - **What it did not write:** `DECISIONS.md` and the handwritten summary. The assignment does not allow AI for them. The values the
   app starts with (photos of at most 1600 pixels with JPEG quality 80, 20 seconds for the location, 20 parcels in a bag, 200 rows in
   a file, 30 days for intake records) are Claude Code's starting values in `AppSettings.cs`.
@@ -792,6 +824,10 @@ request.
   was allowed in Android's settings. A message at the top of a scrolled form could not be seen. A refused label that stayed in view
   was counted again and again. After some minutes the app no longer followed the device's theme. The dark theme left dark circles on
   a light device. The QR code had fine white lines on Android, and a fourth item did not fit the bottom bar.
+- **What was changed after the review of 28 December 2026:** the student gave the tool the review, and it fixed the points in the code:
+  Cancel during a call, the start time and limit of the bag, the CSV checks that were less strict than the API's, the switch on the
+  import page, a wrong label at intake, small photos that grew, a permission question that was closed, sizes typed in the pages, and
+  the missing tests. [`docs/GIT-HISTORY.md`](docs/GIT-HISTORY.md) lists the commits.
 - **What the student did:** gave the tool the brief, with its rules for AI. Claude Code pushes only after the student agrees, and the
   student opens and merges the pull requests.
 - **What was not tested by it:** a real phone. The emulator has a camera picture, a made-up position and no vibration.
@@ -813,7 +849,8 @@ request.
 - `ApexPost.Observability`: Week 6, the Serilog and OpenTelemetry set-up and the log masking shared by the API, the web app and the admin panel.
 - `ApexPost.Courier.Core`: Week 4 Part D, the courier app's logic: typed API client, handlers, resilience, JSON, sync and view models.
 - `ApexPost.Courier`: the .NET MAUI courier app (in `ApexPost.Mobile.slnx`, because it needs the MAUI workload).
-- `ApexPost.Branch`: Weeks 7 to 9, the .NET MAUI branch app for Android and Windows. It references only `ApexPost.Client`.
+- `ApexPost.Branch`: Weeks 7 to 9, the .NET MAUI branch app for Android and Windows. It references only `ApexPost.Branch.Core` and `ApexPost.Client`.
+- `ApexPost.Branch.Core`: Week 9, what the branch app decides without a screen or a device: the bag, the CSV file and its import, tracking numbers and the report.
 - `ApexPost.UnitTests`, `ApexPost.IntegrationTests`, `ApexPost.Specs`: the Week 5 test suites, by level (see "Tests" above and `TESTING-STRATEGY.md`).
 - `ApexPost.Testing`: test doubles and factories shared by the three test projects. It holds no tests.
 
