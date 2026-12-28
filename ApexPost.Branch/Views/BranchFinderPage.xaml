@@ -36,7 +36,7 @@
 
         <CollectionView Grid.Row="2" ItemsSource="{Binding Branches}" SelectionMode="Single" SelectedItem="{Binding Selected}" AutomationId="BranchList">
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSmall}" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:BranchDistance">

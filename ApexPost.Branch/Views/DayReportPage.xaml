@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models;assembly=ApexPost.Branch.Core"
              xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.DayReportPage"
              x:Name="Page"
@@ -18,7 +18,7 @@
     </ContentPage.Behaviors>
 
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource PagePadding}">
-        <controls:FormFieldView Title="Day" HorizontalOptions="Start" MinimumWidthRequest="200">
+        <controls:FormFieldView Title="Day" HorizontalOptions="Start" MinimumWidthRequest="{StaticResource DateWidth}">
             <DatePicker Date="{Binding Day}" MaximumDate="{Binding Today}" Format="d MMM yyyy" AutomationId="ReportDay" SemanticProperties.Description="Day" />
         </controls:FormFieldView>
 
@@ -51,7 +51,7 @@
         <CollectionView Grid.Row="3" ItemsSource="{Binding Records}" SelectionMode="None" AutomationId="ReportList">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:IntakeRecord">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceMedium}" Padding="4,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource RowPadding}">
                         <Label Text="{Binding ReceivedAt, Converter={StaticResource LocalTime}, StringFormat='{0:HH:mm}'}" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" VerticalOptions="Center" />
                         <Label Grid.Column="2" Text="{Binding Condition}" VerticalOptions="Center" />
@@ -59,7 +59,7 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
             <CollectionView.EmptyView>
-                <VerticalStackLayout Padding="24" Spacing="6">
+                <VerticalStackLayout Style="{StaticResource EmptyState}">
                     <Label Text="Nothing received on this day" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
                     <Label Text="Parcels appear here when they are received at the counter with this device." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>

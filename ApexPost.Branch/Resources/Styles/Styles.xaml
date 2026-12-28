@@ -13,12 +13,78 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Fixed values, the same in both themes, so StaticResource. A page never writes these numbers itself. -->
+    <!-- Space between things -->
+    <x:Double x:Key="SpaceLine">1</x:Double>
+    <x:Double x:Key="SpaceHair">2</x:Double>
     <x:Double x:Key="SpaceTiny">4</x:Double>
+    <x:Double x:Key="SpaceMini">6</x:Double>
     <x:Double x:Key="SpaceSmall">8</x:Double>
+    <x:Double x:Key="SpaceList">10</x:Double>
     <x:Double x:Key="SpaceMedium">12</x:Double>
+    <x:Double x:Key="SpaceField">14</x:Double>
     <x:Double x:Key="SpaceLarge">16</x:Double>
-    <!-- Room under a list or a page for the floating bottom bar, so it never covers the last row. -->
+
+    <!-- Space around things. The gaps on one or two sides are for lists and rows that wrap, which have no spacing of their own. -->
+    <Thickness x:Key="EmptyPadding">24</Thickness>
+    <Thickness x:Key="HeadingPadding">0,8</Thickness>
+    <Thickness x:Key="RowPadding">4,8</Thickness>
+    <Thickness x:Key="RowGap">0,0,0,8</Thickness>
+    <Thickness x:Key="WrapGap">0,0,12,12</Thickness>
+    <Thickness x:Key="ChipGap">0,0,8,8</Thickness>
+    <Thickness x:Key="MessageMargin">16,16,16,0</Thickness>
+    <Thickness x:Key="OverlayMargin">16</Thickness>
+    <!-- A button beside a field starts below the field's title. -->
+    <Thickness x:Key="BesideField">0,22,0,0</Thickness>
+    <!-- A button over a whole card takes the card's own padding back. -->
+    <Thickness x:Key="WholeCard">-12</Thickness>
+
+    <!-- The menu and the floating bottom bar. BarRoom under a list or a page keeps the bar from covering the last row. -->
+    <Thickness x:Key="MenuPadding">16,12</Thickness>
+    <Thickness x:Key="MenuHeaderPadding">16,20</Thickness>
+    <x:Double x:Key="MenuIcon">22</x:Double>
+    <x:Double x:Key="Avatar">48</x:Double>
+    <CornerRadius x:Key="AvatarCorners">24</CornerRadius>
+    <Thickness x:Key="BarPadding">6</Thickness>
+    <Thickness x:Key="BarMargin">0,0,0,16</Thickness>
+    <x:Double x:Key="BarHeight">52</x:Double>
+    <x:Double x:Key="BarIcon">20</x:Double>
+    <OnIdiom x:Key="BarItemWidth" x:TypeArguments="x:Double" Phone="78" Tablet="112" Desktop="112" />
     <x:Double x:Key="BarRoom">84</x:Double>
+    <Thickness x:Key="AboveBar">0,0,0,84</Thickness>
+    <Thickness x:Key="AboveBarRight">0,0,16,92</Thickness>
+
+    <!-- Text sizes. BodySize is below, with what differs between the platforms. -->
+    <x:Double x:Key="TinyText">12</x:Double>
+    <x:Double x:Key="CaptionText">13</x:Double>
+    <x:Double x:Key="InputText">16</x:Double>
+    <x:Double x:Key="TitleText">18</x:Double>
+    <x:Double x:Key="CounterText">22</x:Double>
+    <x:Double x:Key="NumberText">24</x:Double>
+    <x:Double x:Key="SignText">96</x:Double>
+    <OnIdiom x:Key="StatText" x:TypeArguments="x:Double" Phone="28" Tablet="30" Desktop="30" />
+
+    <!-- Lines, and the coloured stripe of a card -->
+    <x:Double x:Key="LineWidth">1</x:Double>
+    <x:Double x:Key="LineWidthError">2</x:Double>
+    <x:Double x:Key="StripeWidth">4</x:Double>
+    <CornerRadius x:Key="StripeCorners">2</CornerRadius>
+
+    <!-- How wide a page may get on a desktop, and how narrow a field -->
+    <x:Double x:Key="FormWidth">860</x:Double>
+    <x:Double x:Key="IntakeWidth">720</x:Double>
+    <x:Double x:Key="SettingsWidth">640</x:Double>
+    <x:Double x:Key="SignInWidth">420</x:Double>
+    <x:Double x:Key="PanelWidth">300</x:Double>
+    <x:Double x:Key="FieldWidth">240</x:Double>
+    <x:Double x:Key="DateWidth">200</x:Double>
+
+    <!-- Pictures, and the codes on the paper label, which must be large enough to scan from another device -->
+    <x:Double x:Key="LogoHeight">88</x:Double>
+    <x:Double x:Key="PhotoHeight">220</x:Double>
+    <x:Double x:Key="PhotoHeightInList">180</x:Double>
+    <x:Double x:Key="PaperQrCode">290</x:Double>
+    <x:Double x:Key="PaperBarcodeWidth">310</x:Double>
+    <x:Double x:Key="PaperBarcodeHeight">90</x:Double>
 
     <!-- Platform differences -->
     <OnPlatform x:Key="ButtonCornerRadius" x:TypeArguments="x:Int32">
@@ -40,6 +106,23 @@
     <OnPlatform x:Key="FieldCorners" x:TypeArguments="CornerRadius">
         <On Platform="Android" Value="12" />
         <On Platform="WinUI" Value="4" />
+    </OnPlatform>
+    <OnPlatform x:Key="FieldPadding" x:TypeArguments="Thickness">
+        <On Platform="Android" Value="12,0" />
+        <On Platform="WinUI" Value="6,2" />
+    </OnPlatform>
+    <OnPlatform x:Key="BarCorners" x:TypeArguments="CornerRadius">
+        <On Platform="Android" Value="32" />
+        <On Platform="WinUI" Value="10" />
+    </OnPlatform>
+    <OnPlatform x:Key="BarItemCorners" x:TypeArguments="CornerRadius">
+        <On Platform="Android" Value="26" />
+        <On Platform="WinUI" Value="6" />
+    </OnPlatform>
+    <!-- A finger needs a taller target than a mouse. -->
+    <OnPlatform x:Key="TouchHeight" x:TypeArguments="x:Double">
+        <On Platform="Android" Value="48" />
+        <On Platform="WinUI" Value="36" />
     </OnPlatform>
     <OnPlatform x:Key="BodySize" x:TypeArguments="x:Double">
         <On Platform="Android" Value="15" />
@@ -70,11 +153,11 @@
         <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
     </Style>
     <Style x:Key="SectionTitle" TargetType="Label" BasedOn="{StaticResource Strong}">
-        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontSize" Value="{StaticResource TitleText}" />
         <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
     </Style>
     <Style x:Key="Caption" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontSize" Value="{StaticResource CaptionText}" />
         <Setter Property="TextColor" Value="{DynamicResource SecondaryText}" />
     </Style>
     <Style x:Key="FieldError" TargetType="Label" BasedOn="{StaticResource Caption}">
@@ -87,7 +170,7 @@
         <Setter Property="FontSize" Value="{StaticResource BodySize}" />
         <Setter Property="CornerRadius" Value="{StaticResource ButtonCornerRadius}" />
         <Setter Property="Padding" Value="{StaticResource ButtonPadding}" />
-        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchHeight}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
         <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -121,7 +204,7 @@
 
     <!-- A filter chip or a tab: filled while it is the selected one. The page sets the trigger's condition. -->
     <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontSize" Value="{StaticResource CaptionText}" />
         <Setter Property="Padding" Value="14,6" />
         <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=40, WinUI=32}" />
         <Setter Property="CornerRadius" Value="{OnPlatform Android=20, WinUI=4}" />
@@ -130,24 +213,24 @@
     <!-- Inputs. The border around them is drawn by FormFieldView, so the native one is removed (see Handlers). -->
     <Style TargetType="Entry">
         <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="{StaticResource InputText}" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
         <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchHeight}" />
     </Style>
     <Style TargetType="Picker">
         <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="{StaticResource InputText}" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
         <Setter Property="TitleColor" Value="{DynamicResource SecondaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchHeight}" />
     </Style>
 
     <Style TargetType="Editor">
         <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="{StaticResource InputText}" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
         <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
@@ -155,10 +238,10 @@
     </Style>
     <Style TargetType="DatePicker">
         <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="{StaticResource InputText}" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="MinimumHeightRequest" Value="{OnPlatform Android=48, WinUI=36}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchHeight}" />
     </Style>
 
     <!-- A choice of one out of a few. A finger needs a taller target than a mouse, and Windows leaves room for its own text. -->
@@ -175,11 +258,17 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource Outline}" />
     </Style>
 
+    <!-- What a list says while it is empty -->
+    <Style x:Key="EmptyState" TargetType="VerticalStackLayout">
+        <Setter Property="Padding" Value="{StaticResource EmptyPadding}" />
+        <Setter Property="Spacing" Value="{StaticResource SpaceMini}" />
+    </Style>
+
     <!-- Surfaces -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
         <Setter Property="Stroke" Value="{DynamicResource Outline}" />
-        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeThickness" Value="{StaticResource LineWidth}" />
         <Setter Property="StrokeShape">
             <RoundRectangle CornerRadius="{StaticResource CardCorners}" />
         </Setter>
@@ -201,7 +290,7 @@
     </Style>
     <Style x:Key="BadgeText" TargetType="Label">
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="{StaticResource TinyText}" />
         <Setter Property="TextColor" Value="{StaticResource OnBrand}" />
     </Style>
 
@@ -220,7 +309,7 @@
     <Style x:Key="PaperLabel" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Ink}, Dark={StaticResource Paper}}" />
-        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeThickness" Value="{StaticResource LineWidth}" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="WidthRequest" Value="350" />
         <Setter Property="HorizontalOptions" Value="Center" />
@@ -242,6 +331,7 @@
     </Style>
     <Style TargetType="Switch">
         <Setter Property="OnColor" Value="{DynamicResource Accent}" />
+        <Setter Property="OffColor" Value="{DynamicResource Outline}" />
     </Style>
 
 </ResourceDictionary>

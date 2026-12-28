@@ -42,11 +42,11 @@
             <!-- Without a live scanner: Windows, or a phone without a camera. -->
             <VerticalStackLayout IsVisible="{Binding CanReadPicture}"
                                  Spacing="{StaticResource SpaceMedium}"
-                                 Padding="24"
+                                 Padding="{StaticResource EmptyPadding}"
                                  VerticalOptions="Center"
                                  HorizontalOptions="Center">
                 <Label Text="Live scanning is not available on this device"
-                       FontSize="18"
+                       FontSize="{StaticResource TitleText}"
                        TextColor="{StaticResource OnBrand}"
                        HorizontalTextAlignment="Center"
                        AutomationId="NoScanner" />
@@ -60,11 +60,11 @@
             <AbsoluteLayout InputTransparent="True" CascadeInputTransparent="False">
                 <Border AbsoluteLayout.LayoutBounds="0,0,AutoSize,AutoSize"
                         AbsoluteLayout.LayoutFlags="PositionProportional"
-                        Margin="16"
+                        Margin="{StaticResource OverlayMargin}"
                         Style="{StaticResource Badge}"
                         IsVisible="{Binding IsBag}"
                         BackgroundColor="{Binding Bag.Fill, Converter={StaticResource BagFillColor}}">
-                    <Label Style="{StaticResource BadgeText}" FontSize="22" AutomationId="BagCounter">
+                    <Label Style="{StaticResource BadgeText}" FontSize="{StaticResource CounterText}" AutomationId="BagCounter">
                         <Label.Text>
                             <MultiBinding StringFormat="{}{0} of {1}">
                                 <Binding Path="Bag.Fill.Count" />
@@ -75,7 +75,7 @@
                 </Border>
                 <Button AbsoluteLayout.LayoutBounds="1,0,AutoSize,AutoSize"
                         AbsoluteLayout.LayoutFlags="PositionProportional"
-                        Margin="16"
+                        Margin="{StaticResource OverlayMargin}"
                         Text="Torch on"
                         IsVisible="{Binding HasCamera}"
                         Command="{Binding ToggleTorchCommand}"
@@ -102,7 +102,7 @@
                         <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
                     </DataTrigger>
                 </Grid.Triggers>
-                <Label Text="✕" FontSize="96" TextColor="{StaticResource OnBrand}" HorizontalOptions="Center" VerticalOptions="Center">
+                <Label Text="✕" FontSize="{StaticResource SignText}" TextColor="{StaticResource OnBrand}" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label.Triggers>
                         <DataTrigger TargetType="Label" Binding="{Binding Signal}" Value="{x:Static models:ScanSignal.Accepted}">
                             <Setter Property="Text" Value="✓" />
@@ -119,7 +119,7 @@
                                     CanOpenSettings="{Binding CanOpenSettings}"
                                     OpenSettingsCommand="{Binding OpenSettingsCommand}" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
-                <VerticalStackLayout Spacing="2">
+                <VerticalStackLayout Spacing="{StaticResource SpaceHair}">
                     <Label Text="{Binding Status}" Style="{StaticResource Strong}" AutomationId="ScanStatus" />
                     <Label Text="{Binding ScannedValue, StringFormat='Read: {0}'}"
                            IsVisible="{Binding ScannedValue, Converter={StaticResource HasText}}"
@@ -167,7 +167,7 @@
                         </Entry.Behaviors>
                     </Entry>
                 </controls:FormFieldView>
-                <Button Grid.Column="1" Text="Use" Margin="0,22,0,0" VerticalOptions="Start" Command="{Binding UseTypedCommand}" AutomationId="UseTyped" />
+                <Button Grid.Column="1" Text="Use" Margin="{StaticResource BesideField}" VerticalOptions="Start" Command="{Binding UseTypedCommand}" AutomationId="UseTyped" />
             </Grid>
         </VerticalStackLayout>
     </Grid>
