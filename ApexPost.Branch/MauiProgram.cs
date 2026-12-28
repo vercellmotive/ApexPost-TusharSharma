@@ -47,6 +47,8 @@ public static class MauiProgram
         services.AddSingleton<OpenBag>();
         services.AddSingleton(FileSaver.Default);
 
+        services.AddTransient<SignInPage>().AddTransient<SignInViewModel>();
+        services.AddTransient<AppShell>().AddTransient<AppShellViewModel>();
         services.AddTransient<DashboardPage>().AddTransient<DashboardViewModel>();
         services.AddTransient<ShipmentsPage>().AddTransient<ShipmentsViewModel>();
         services.AddTransient<CreateShipmentPage>().AddTransient<CreateShipmentViewModel>();

@@ -11,10 +11,10 @@
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource PagePadding}"
                              Spacing="{StaticResource SpaceLarge}"
-                             MaximumWidthRequest="420"
+                             MaximumWidthRequest="{StaticResource SignInWidth}"
                              VerticalOptions="Center">
 
-            <Image Source="logo.png" HeightRequest="88" HorizontalOptions="Center" SemanticProperties.Description="ApexPost" />
+            <Image Source="logo.png" HeightRequest="{StaticResource LogoHeight}" HorizontalOptions="Center" SemanticProperties.Description="ApexPost" />
             <Label Text="ApexPost Branch" Style="{StaticResource Headline}" HorizontalOptions="Center" />
             <Label Text="Sign in with your staff account" Style="{StaticResource Caption}" HorizontalOptions="Center" />
 
@@ -26,7 +26,7 @@
             </Border>
 
             <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="14">
+                <VerticalStackLayout Spacing="{StaticResource SpaceField}">
                     <controls:FormFieldView Title="Email" Error="{Binding Email.Error}">
                         <Entry Text="{Binding Email.Value}"
                                Placeholder="name@apexpost.com"
