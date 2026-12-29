@@ -1,7 +1,6 @@
 # Week 9: decisions
 
-**Who wrote this:** Claude Code (Anthropic's coding agent, model Claude Opus 5.6) wrote this file on 28 December 2026, made the choices in it and
-took the measurements. The Week 9 brief does not allow AI for this file. The student says that the trainer has since allowed it.
+Written on 28 December 2026. Who wrote it, and with which tools, is in the README under [Tools used (Week 9)](README.md#tools-used-week-9).
 
 **Where the figures come from:** the student's Windows 11 computer, and the Android emulator on it (Pixel 7, Android 16). **Nothing here was
 measured on a real phone.** Each decision says what is still missing because of that. Where no picture is linked, the figure was read from the app or from

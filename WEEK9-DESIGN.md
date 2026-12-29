@@ -4,7 +4,7 @@ Week 9 adds the work at the counter to `ApexPost.Branch`: scan to find a parcel,
 dispatch bag, show a label, import a customer's CSV file, find the nearest branch, and save the day's report. The app still
 works against the live API through `ApexPost.Client`, and the API did not change. What Weeks 7 and 8 built is in
 [MAUI-DESIGN.md](MAUI-DESIGN.md). How to run the app is in [README.md](README.md#week-9-the-branch-operations-toolkit).
-Screenshots are in [`docs/week9`](docs/week9/README.md). The choices and the measurements behind them are in [`DECISIONS.md`](DECISIONS.md), which says who made them.
+Screenshots are in [`docs/week9`](docs/week9/README.md). The choices and the measurements behind them are in [`DECISIONS.md`](DECISIONS.md); the README says who made them.
 
 | Section | Assignment part |
 |---|---|

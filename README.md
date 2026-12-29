@@ -818,7 +818,8 @@ request.
   app, ran the use cases on Windows and on the Android emulator against the live API, took those screenshots, made
   `docs/week9/recording-emulator.mp4` and ran the test suite.
 - **`DECISIONS.md`:** Claude Code wrote it too, made its choices and took its measurements, on Windows and on the emulator. The brief does
-  not allow AI for this file; the student says that the trainer has since allowed it. The values the app uses (photos of at most 1600
+  not allow AI for this file; the student says that the trainer has since allowed it, and asked for this note to be here and not in
+  the file itself. The values the app uses (photos of at most 1600
   pixels with JPEG quality 80, 20 seconds for the location, 20 parcels in a bag, 200 rows in a file, 30 days for intake records)
   are Claude Code's as well.
 - **What it did not make:** the signed handwritten summary, and evidence from a real phone. Both are missing.
