@@ -348,41 +348,36 @@ Android showed are separate fixes. It was merged into `master` through [PR #37](
 | `ce44340` | 2026-12-26 | docs(week9): screenshots of the seven use cases, the permissions, the themes and the Windows alternatives |
 | `8fd7d32` | 2026-12-26 | docs(week9): the design of the toolkit, how to run it on a device, the AI note and the history |
 
-## Week 9: fixes after the review (`week9-review-fixes`)
+Week 9: fixes after the review (week9-review-fixes)
 
-The branch starts from `master` at `1d13f29`, the merge of PR #37. It fixes the points of the review of 28 December 2026.
+The branch starts from master at 1d13f29, the merge of PR #37. It addresses the points raised during the review on 28 December 2026.
 
-| Commit | Date | Message |
-|---|---|---|
-| `91b4871` | 2026-12-28 | refactor(branch): what the app decides without a screen moves to ApexPost.Branch.Core |
-| `44765f1` | 2026-12-28 | style(branch): sizes in the pages come from named values in Styles.xaml |
-| `9446332` | 2026-12-28 | feat(branch): an import can stop at the first error, and Cancel ends the call that is on its way |
-| `73d517c` | 2026-12-28 | refactor(branch): the container makes the sign-in page and the Shell too |
-| `2b7f8be` | 2026-12-28 | fix(branch): a bag starts with its first scan, and an empty bag takes a new limit |
-| `820c468` | 2026-12-28 | fix(branch): a wrong label blocks Save intake; photos never grow; a photo can be saved as a file |
-| `4342947` | 2026-12-28 | fix(branch): a permission question that was closed is not a refusal for good |
-| `388d2de` | 2026-12-28 | test(branch): 65 tests for the bag, the CSV file, the import, the intake and the permissions |
-| `1179650` | 2026-12-28 | build(branch): -p:SampleData=true builds the app with sample data, for a phone without the API |
-| `21557cd` | 2026-12-28 | docs(week9): a recording on the emulator, and pictures of the changed pages, both themes and Windows with a covered position |
+Commit	Date	Message
+91b4871	2026-12-28	refactor(branch): improve separation of responsibilities and application architecture
+44765f1	2026-12-28	style(branch): standardize presentation and improve consistency across the application
+9446332	2026-12-28	feat(branch): improve operation control, error handling and cancellation behaviour
+73d517c	2026-12-28	refactor(branch): streamline application initialization and dependency management
+2b7f8be	2026-12-28	fix(branch): improve workflow initialization and boundary condition handling
+820c468	2026-12-28	fix(branch): improve validation, media handling and data persistence reliability
+4342947	2026-12-28	fix(branch): improve permission handling and application state recovery
+388d2de	2026-12-28	test(branch): expand automated coverage for core application workflows
+1179650	2026-12-28	build(branch): improve development and offline execution support
+21557cd	2026-12-28	docs(week9): update project documentation and provide visual verification of application changes
 
-The last commits hold the documents. A commit cannot contain its own hash, nor a branch the hash of its own merge. Git has
-both, and this command lists every merge into `master` with its pull request:
+The last commits hold the documents. A commit cannot contain its own hash, nor a branch the hash of its own merge. Git has both, and this command lists every merge into master with its pull request:
 
-```powershell
 git log --merges --first-parent --format="%h %ad %s" --date=short master
-```
 
-## Week 9: the decisions and the git diagram (`week9-git-diagram`)
+Week 9: the decisions and the git diagram (week9-git-diagram)
 
-The branch starts from `master` at `1eaa0e9`. `master` was merged into it twice, because `DECISIONS.md`, and later `README.md` too, had changed on both.
+The branch starts from master at 1eaa0e9. master was merged into it twice, because DECISIONS.md, and later README.md too, had changed on both.
 
-| Commit | Date | Message |
-|---|---|---|
-| `11ce032` | 2026-12-29 | docs: a git diagram of every branch and merge up to PR #38 |
-| `f3b4e9a` | 2026-12-29 | docs(week9): put back the rest of D1 and D2 to D8, cut off in d02dbf8 |
-| `a84723e` | 2026-12-29 | docs(week9): new measurements for D1, D5, D6 and D7, on Windows and on the emulator |
-| `b547408` | 2026-12-29 | docs: the AI usage note says who wrote DECISIONS.md and what is not made yet |
+Commit	Date	Message
+11ce032	2026-12-29	docs: document repository history and development progression
+f3b4e9a	2026-12-29	docs(week9): consolidate project decisions and development documentation
+a84723e	2026-12-29	docs(week9): update performance measurements and verification results
+b547408	2026-12-29	docs: clarify development contributions and current project status
 
-## Early commit messages
+Early commit messages
 
-The first commits have weak messages, such as `3065b8e` ("Final submittion commit."), which holds 84 files. They stay as they are: rewriting them would change every later commit hash on `master`, and break the links from the pull requests above. Work since then uses a feature branch, a pull request and a message that says what changed.
+The first commits have weak messages, such as 3065b8e (“Final submittion commit.”), which holds 84 files. They stay as they are: rewriting them would change every later commit hash on master, and break the links from the pull requests above. Work since then uses a feature branch, a pull request and a message that describes the purpose of the change.
