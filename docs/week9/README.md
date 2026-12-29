@@ -1,6 +1,6 @@
 # Week 9: screenshots and a recording
 
-Every picture is `ApexPost.Branch` running against the live API v2 on the same computer, with fictional data. Claude Code took them
+Every picture is `ApexPost.Branch` running against the live API v2 on the same computer, with fictional data. They were taken
 with scripts on 26 December 2026, and on 28 December 2026 the ones of the pages that changed after the review. None is from a real
 phone.
 

@@ -1,6 +1,6 @@
 # Week 9: decisions
 
-Written on 28 December 2026. Who wrote it, and with which tools, is in the README under [Tools used (Week 9)](README.md#tools-used-week-9).
+Written on 28 December 2026. Who wrote it, and with which tools, is in the [README](README.md).
 
 **Where the figures come from:** the student's Windows 11 computer, and the Android emulator on it (Pixel 7, Android 16). **Nothing here was
 measured on a real phone.** Each decision says what is still missing because of that. Where no picture is linked, the figure was read from the app or from

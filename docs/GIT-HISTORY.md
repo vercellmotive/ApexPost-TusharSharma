@@ -179,8 +179,7 @@ Checking the documents against the code turned up two code samples that did not 
 ## Week 6: security, quality, observability and the admin panel (`week6-security-admin`)
 
 The branch started from `master` at `0e8ef31`. Every fix has its own commit, and the finding IDs in the messages
-(SEC-01 and so on) are the rows of `SECURITY-FINDINGS.md`. The Week 6 commits carry a `Co-Authored-By: Claude` trailer
-(README.md, AI usage).
+(SEC-01 and so on) are the rows of `SECURITY-FINDINGS.md`.
 
 | Commit | Date | Message |
 |---|---|---|
