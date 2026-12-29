@@ -3,7 +3,11 @@ using ApexPost.Client;
 
 namespace ApexPost.Branch.Services;
 
-/// <summary>The live data service: every call goes to ApexPost API v2 through the Week 4 typed client.</summary>
+/// <summary>
+/// The live data service: every call goes over HTTP to ApexPost.Api, version 2, through the typed client in ApexPost.Client.
+/// The routes are POST api/v2/auth/token (AuthController), GET, POST, PUT, PATCH and DELETE under api/v2/shipments
+/// (ShipmentsController), and GET api/v2/shipments/{trackingNumber}/scans (ShipmentScansController).
+/// </summary>
 public sealed class ApiShipmentDataService : IShipmentDataService
 {
     /// <summary>The largest page the API returns.</summary>
