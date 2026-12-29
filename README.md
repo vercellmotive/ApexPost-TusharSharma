@@ -257,7 +257,7 @@ sqlcmd -d ApexPostDb -Q "SELECT TOP (50) * FROM dbo.AuditEntries ORDER BY Timest
 
 ## Git workflow
 
-Use a short-lived feature branch for each coherent assignment change, push it, and open a pull request with a scope-specific title. Require a warning-free build and passing tests before merge, and never include user-secrets or runtime audit logs. [`docs/GIT-HISTORY.md`](docs/GIT-HISTORY.md) lists the pull requests and their status.
+Use a short-lived feature branch for each coherent assignment change, push it, and open a pull request with a scope-specific title. Require a warning-free build and passing tests before merge, and never include user-secrets or runtime audit logs. [`docs/GIT-HISTORY.md`](docs/GIT-HISTORY.md) lists the pull requests and their status, and [`docs/GIT-DIAGRAM.md`](docs/GIT-DIAGRAM.md) draws every branch and merge.
 
 Example local sequence:
 

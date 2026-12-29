@@ -2,6 +2,8 @@
 
 Repository: <https://github.com/vercellmotive/ApexPost-TusharSharma> (earlier pull requests were opened as `vercellmotive/ApexPost`, and the old address redirects, so their links still work). A zip leaves out `.git`, so this snapshot shows how the work was done: Weeks 2 and 3 up to PR #15, and Week 4 in the last section. It can't list the commit that updates it, so GitHub is the full record.
 
+[`GIT-DIAGRAM.md`](GIT-DIAGRAM.md) draws the branches and merges.
+
 ## Pull requests
 
 | PR | Title | State |
