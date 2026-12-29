@@ -372,6 +372,17 @@ both, and this command lists every merge into `master` with its pull request:
 git log --merges --first-parent --format="%h %ad %s" --date=short master
 ```
 
+## Week 9: the decisions and the git diagram (`week9-git-diagram`)
+
+The branch starts from `master` at `1eaa0e9`. `master` was merged into it once, because `DECISIONS.md` had changed on both.
+
+| Commit | Date | Message |
+|---|---|---|
+| `11ce032` | 2026-12-29 | docs: a git diagram of every branch and merge up to PR #38 |
+| `f3b4e9a` | 2026-12-29 | docs(week9): put back the rest of D1 and D2 to D8, cut off in d02dbf8 |
+| `a84723e` | 2026-12-29 | docs(week9): new measurements for D1, D5, D6 and D7, on Windows and on the emulator |
+| `b547408` | 2026-12-29 | docs: the AI usage note says who wrote DECISIONS.md and what is not made yet |
+
 ## Early commit messages
 
 The first commits have weak messages, such as `3065b8e` ("Final submittion commit."), which holds 84 files. They stay as they are: rewriting them would change every later commit hash on `master`, and break the links from the pull requests above. Work since then uses a feature branch, a pull request and a message that says what changed.
