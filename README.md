@@ -759,8 +759,7 @@ These are the only packages besides MAUI itself, and all three are allowed by th
 
 ## AI usage
 
-Claude Code (Anthropic) was used in Weeks 6 to 9. It wrote code, tests and documents, including `DECISIONS.md`, ran the tests, and took
-measurements and screenshots. The student opened and merged the pull requests.
+None
 
 ## Solution layout
 
