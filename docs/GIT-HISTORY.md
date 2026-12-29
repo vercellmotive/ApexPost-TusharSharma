@@ -2,6 +2,8 @@
 
 Repository: <https://github.com/vercellmotive/ApexPost-TusharSharma> (earlier pull requests were opened as `vercellmotive/ApexPost`, and the old address redirects, so their links still work). A zip leaves out `.git`, so this snapshot shows how the work was done: Weeks 2 and 3 up to PR #15, and Week 4 in the last section. It can't list the commit that updates it, so GitHub is the full record.
 
+[`GIT-DIAGRAM.md`](GIT-DIAGRAM.md) draws the branches and merges.
+
 ## Pull requests
 
 | PR | Title | State |
@@ -369,6 +371,17 @@ both, and this command lists every merge into `master` with its pull request:
 ```powershell
 git log --merges --first-parent --format="%h %ad %s" --date=short master
 ```
+
+## Week 9: the decisions and the git diagram (`week9-git-diagram`)
+
+The branch starts from `master` at `1eaa0e9`. `master` was merged into it twice, because `DECISIONS.md`, and later `README.md` too, had changed on both.
+
+| Commit | Date | Message |
+|---|---|---|
+| `11ce032` | 2026-12-29 | docs: a git diagram of every branch and merge up to PR #38 |
+| `f3b4e9a` | 2026-12-29 | docs(week9): put back the rest of D1 and D2 to D8, cut off in d02dbf8 |
+| `a84723e` | 2026-12-29 | docs(week9): new measurements for D1, D5, D6 and D7, on Windows and on the emulator |
+| `b547408` | 2026-12-29 | docs: the AI usage note says who wrote DECISIONS.md and what is not made yet |
 
 ## Early commit messages
 

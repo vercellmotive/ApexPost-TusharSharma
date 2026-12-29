@@ -257,7 +257,7 @@ sqlcmd -d ApexPostDb -Q "SELECT TOP (50) * FROM dbo.AuditEntries ORDER BY Timest
 
 ## Git workflow
 
-Use a short-lived feature branch for each coherent assignment change, push it, and open a pull request with a scope-specific title. Require a warning-free build and passing tests before merge, and never include user-secrets or runtime audit logs. [`docs/GIT-HISTORY.md`](docs/GIT-HISTORY.md) lists the pull requests and their status.
+Use a short-lived feature branch for each coherent assignment change, push it, and open a pull request with a scope-specific title. Require a warning-free build and passing tests before merge, and never include user-secrets or runtime audit logs. [`docs/GIT-HISTORY.md`](docs/GIT-HISTORY.md) lists the pull requests and their status, and [`docs/GIT-DIAGRAM.md`](docs/GIT-DIAGRAM.md) draws every branch and merge.
 
 Example local sequence:
 
@@ -759,7 +759,15 @@ These are the only packages besides MAUI itself, and all three are allowed by th
 
 ## AI usage
 
-None
+Claude Code (Anthropic) was used in Weeks 6 to 9. It wrote code, tests and documents, ran the tests, and took measurements and screenshots.
+The student opened and merged the pull requests.
+
+**`DECISIONS.md`** was written by Claude Code too. It proposed the choices, and took the measurements on 28 and 29 December 2026 on the
+student's computer: in the Windows app, and on the Android emulator. The short version that was in the file on 29 December came from
+Claude Code as well, as text for the handwritten page. The brief does not allow AI for this file. The student says that the trainer has since
+allowed it, and pictures from the emulator too.
+
+**Not made yet:** the signed handwritten page, and the evidence from the student's own phone.
 
 ## Solution layout
 
