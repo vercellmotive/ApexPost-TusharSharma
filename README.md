@@ -759,8 +759,15 @@ These are the only packages besides MAUI itself, and all three are allowed by th
 
 ## AI usage
 
-Claude Code (Anthropic) was used in Weeks 6 to 9. It wrote code, tests and documents, including `DECISIONS.md`, ran the tests, and took
-measurements and screenshots. The student opened and merged the pull requests.
+Claude Code (Anthropic) was used in Weeks 6 to 9. It wrote code, tests and documents, ran the tests, and took measurements and screenshots.
+The student opened and merged the pull requests.
+
+**`DECISIONS.md`** was written by Claude Code too. It proposed the choices, and took the measurements on 28 and 29 December 2026 on the
+student's computer: in the Windows app, and on the Android emulator. The short version that was in the file on 29 December came from
+Claude Code as well, as text for the handwritten page. The brief does not allow AI for this file. The student says that the trainer has since
+allowed it, and pictures from the emulator too.
+
+**Not made yet:** the signed handwritten page, and the evidence from the student's own phone.
 
 ## Solution layout
 
