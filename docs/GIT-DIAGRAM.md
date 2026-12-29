@@ -242,4 +242,5 @@ gitGraph LR:
   merge "week9-review-fixes" id: "b2fac1b" tag: "PR #38"
 ```
 
-After PR #38, `master` has three more commits, `d02dbf8`, `1eaa0e9` and `f4d7f9d`, which edit `DECISIONS.md`.
+After PR #38, `master` has six more commits, made directly on it: `d02dbf8`, `1eaa0e9`, `f4d7f9d`, `f481180` and `ad1dcf2` edit `DECISIONS.md`,
+and `8a99fa9` edits `README.md`.

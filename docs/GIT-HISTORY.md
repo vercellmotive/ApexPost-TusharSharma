@@ -374,7 +374,7 @@ git log --merges --first-parent --format="%h %ad %s" --date=short master
 
 ## Week 9: the decisions and the git diagram (`week9-git-diagram`)
 
-The branch starts from `master` at `1eaa0e9`. `master` was merged into it once, because `DECISIONS.md` had changed on both.
+The branch starts from `master` at `1eaa0e9`. `master` was merged into it twice, because `DECISIONS.md`, and later `README.md` too, had changed on both.
 
 | Commit | Date | Message |
 |---|---|---|
