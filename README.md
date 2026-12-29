@@ -4,6 +4,49 @@ ApexPost is a .NET 10 / C# 14 ASP.NET Core MVC counter platform for branch retai
 
 **Repository:** <https://github.com/vercellmotive/ApexPost-TusharSharma> (it was `vercellmotive/ApexPost`, and the old address redirects). A zip has no Git history, so [`docs/GIT-HISTORY.md`](docs/GIT-HISTORY.md) lists the commits and pull requests.
 
+## Architecture
+
+Both mobile apps and the admin panel are clients of one Web API, `ApexPost.Api`. They reach it over HTTP and never open the database. The
+MVC counter website works on the same SQL Server database directly.
+
+```mermaid
+flowchart TB
+    subgraph clients["Clients of the API"]
+        Branch["ApexPost.Branch<br/>branch app, .NET MAUI<br/>Android and Windows"]
+        Admin["ApexPost.Admin<br/>admin panel, Blazor"]
+        Courier["ApexPost.Courier<br/>courier app, .NET MAUI"]
+    end
+    Client["ApexPost.Client<br/>typed client of API v2"]
+    CourierCore["ApexPost.Courier.Core<br/>ApexApiClient and scan sync"]
+    Offline[("Courier's offline store<br/>on the device")]
+    Api["ApexPost.Api<br/>Web API: sign-in, shipments, scans"]
+    Tracking["ApexPost.Tracking<br/>ShipmentService"]
+    Web["ApexPost.Web<br/>counter website, MVC"]
+    Db[("SQL Server<br/>ApexPostDb")]
+    Branch --> Client
+    Admin --> Client
+    Client -- "HTTP, /api/v2" --> Api
+    Courier --> CourierCore
+    CourierCore --> Offline
+    CourierCore -- "HTTP, /api/v2" --> Api
+    Api --> Tracking
+    Tracking -- "EF Core" --> Db
+    Web -- "EF Core" --> Db
+```
+
+**From a tap in the branch app to the database:**
+
+| Step | File |
+|---|---|
+| 1. A ViewModel asks the data service | [`IShipmentDataService.cs`](ApexPost.Branch/Services/IShipmentDataService.cs) |
+| 2. The live data service calls the typed client | [`ApiShipmentDataService.cs`](ApexPost.Branch/Services/ApiShipmentDataService.cs), with the address from [`ApiEnvironment.cs`](ApexPost.Branch/Services/ApiEnvironment.cs) |
+| 3. The client sends the HTTP request | [`ApexPostClient.cs`](ApexPost.Client/ApexPostClient.cs) and its [generated half](ApexPost.Client/Generated/ApexPostClient.g.cs) |
+| 4. The API answers | [`AuthController.cs`](ApexPost.Api/Controllers/V2/AuthController.cs), [`ShipmentsController.cs`](ApexPost.Api/Controllers/V2/ShipmentsController.cs), [`ShipmentScansController.cs`](ApexPost.Api/Controllers/ShipmentScansController.cs) |
+| 5. The rules and the database | [`ShipmentService`](ApexPost.Tracking) and [`TrackingDbContext.cs`](ApexPost.Tracking.Infrastructure/TrackingDbContext.cs) |
+
+The app has no project reference to the API, on purpose: the two only share the contract in [`contracts/v2.json`](contracts/v2.json), from which
+the client is generated. A tool that follows only references between files can therefore show them as separate.
+
 ## Requirements and run
 
 **Run order for the Week 4 API:** (1) create the Week 3 database with steps 1 to 3 below, then run `ApexPost.Web` once (step 5) so it seeds the branches, because creating a shipment checks its origin branch against them (the migrations alone add no branches), (2) set the API's secrets (the JWT signing key and a partner key, shown under Week 4 Part D), (3) start the API with `dotnet run --project ApexPost.Api --launch-profile https`, then open `https://localhost:7180/swagger`. The courier app comes after that (see Part D).
