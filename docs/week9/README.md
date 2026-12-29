@@ -92,14 +92,17 @@ The dashboard with the counter tools: [dark](android/dark-dashboard.png).
 
 ## For the decisions
 
-Taken for [`DECISIONS.md`](../../DECISIONS.md) on 28 December 2026. The Windows pictures are of the app against the live API.
+Taken for [`DECISIONS.md`](../../DECISIONS.md) on 28 and 29 December 2026. The pictures are of the app against the live API, except where the table says otherwise.
 
 | Decision | Picture |
 |---|---|
-| D1 | [Three readings of the same label](decisions/d1-three-readings.jpg) on the emulator, with the sample data build |
+| D1 | [A label in the Windows app](decisions/d1-label-from-windows.png), and [the emulator's camera reading that label four times](decisions/d1-own-label.jpg), the last time up to the details page. The label hung on the wall of the virtual camera's room |
+| D1 | [Three readings of another label](decisions/d1-three-readings.jpg) on the emulator, with the sample data build |
 | D2 | [The size of a photo before and after](decisions/d2-photo-size.png). The photo is a wallpaper of Windows and is covered |
 | D3 | [A position with *Exact location* off](decisions/d3-emulator-medium.jpg) on the emulator. The position is made up |
 | D5 | [Stop at the first error](decisions/d5-stop-at-first-error.png), then [the same file with the switch off](decisions/d5-go-on.png) |
-| D7 | [A full bag at a limit of 2](decisions/d7-bag-full.png) |
+| D5 | [200 rows imported](decisions/d5-200-rows.png), and [a file of 201 rows refused](decisions/d5-201-rows.png) |
+| D6 | [A list with the old city, and the details page with the new one](decisions/d6-list-and-details.jpg), on the emulator |
+| D7 | [A full bag at a limit of 2](decisions/d7-bag-full.png), and [at the limit of 20](decisions/d7-bag-full-20.png) |
 
-The other decisions link to pictures from the tables above. The six shipments that these imports created were deleted again.
+The other decisions link to pictures from the tables above. The shipments made for these tests were deleted again.

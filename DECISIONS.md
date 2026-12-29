@@ -1,9 +1,10 @@
-
 # Week 9: decisions
 
-Written on 28 December 2026. The [README](README.md) says who wrote this and which tools were used.
+Student: Tushar Sharma. Measured on 28 and 29 December 2026. The [README](README.md) says who wrote this file and which tools were used.
 
-**Where the figures come from:** the student's Windows 11 computer and the Android emulator running on it (Pixel 7, Android 16). **Nothing was measured on a real phone.** Each decision notes what information is still missing because of that. If there's no picture link, the figure was read in the app or from the API log during testing.
+**Where the figures come from:** the student's Windows 11 computer and the Android emulator running on it (Pixel 7, Android 16). **Nothing was
+measured on a real phone.** Each decision says what is still missing because of that. If there is no picture link, the figure was read in the app or
+from the API's log during the test.
 
 | | Decision | Choice |
 |---|---|---|
@@ -22,9 +23,12 @@ Written on 28 December 2026. The [README](README.md) says who wrote this and whi
 
 **Measured:**
 
-| The app's camera scanner on the emulator, label `APX-99999999` | Try 1 | Try 2 | Try 3 |
-|---|---|---|---|
-| "Read in", on the page ([pictures](docs/week9/decisions/d1-three-readings.jpg)) | 41.62 s | 2.42 s | 3.63 s |
+| The app's camera scanner on the emulator, "Read in" on the page | Try 1 | Try 2 | Try 3 | Try 4 |
+|---|---|---|---|---|
+| Label `APX-10000001`, [made in the Windows app](docs/week9/decisions/d1-label-from-windows.png) ([pictures](docs/week9/decisions/d1-own-label.jpg)) | 16.05 s | 6.74 s | 11.86 s | 8.57 s |
+| Label `APX-99999999`, the day before ([pictures](docs/week9/decisions/d1-three-readings.jpg)) | 41.62 s | 2.42 s | 3.63 s | not tried |
+
+All of them were read from the QR code, and every number was right. The first try of each day was the slowest.
 
 | Decoding only, ZXing.Net on the computer, a 1000 × 1000 picture | Try 1 | Try 2 | Try 3 |
 |---|---|---|---|
@@ -32,7 +36,8 @@ Written on 28 December 2026. The [README](README.md) says who wrote this and whi
 | Code 128, the same label | 7 ms | 7 ms | 6 ms |
 
 Decoding takes a few hundredths of a second (151 ms for the very first picture, while the library loads). So most of the seconds in the first
-table are probably the emulator's: it draws the camera's picture without a graphics card. They say nothing about a phone.
+table are probably the emulator's: it draws the camera's picture without a graphics card, and it was slower on the second day. They say
+nothing about a phone.
 
 On Windows the app read the label from a picture file in three of three tries.
 
@@ -140,18 +145,22 @@ branch that does not exist.
 |---|---|
 | Stop at the first error: on | [Stopped at line 5: 3 imported, 1 already existed, 4 not sent, 6 not valid](docs/week9/decisions/d5-stop-at-first-error.png) |
 | The same file again, switch off | [6 imported, 1 already existed, 1 refused, 6 not valid](docs/week9/decisions/d5-go-on.png) |
+| [200 valid rows](docs/week9/decisions/d5-200-rows.png), made for this test | 200 imported, in about 40 s |
+| [201 rows](docs/week9/decisions/d5-201-rows.png) | "The file has 201 rows. At most 200 can be imported at once, so split it." Nothing was sent |
 
-The second line counts the whole file, so its 6 include the 3 from the first test. The API answered the eight calls in 6 to 52 ms each, except the first one, which took 695 ms.
+The second line counts the whole file, so its 6 include the 3 from the first test. The API answered those eight calls in 6 to 52 ms each, except
+the first one, which took 695 ms. With 200 rows an answer took 167 ms in the middle and 1.6 s at most, while the emulator was starting on the
+same computer.
 
 **Choice:** go on with the next row. One wrong phone number should not hold up the other parcels, and each row shows its own reason. The switch is there for a file
 that must be complete. A 409 is shown as "Already exists" and not as a refusal: after a broken import, sending the file again is safe. A number that is twice in the file is not valid the second time.
-A file may have 200 rows.
+A file may have 200 rows: that is under a minute of waiting, and still a list that one person can look through.
 
 **Trade-off:** part of a file can be in the system while the rest is not. The person has to read the result and repair the rest.
 
 **With more time:** save the rows that failed as a new CSV file, ready to be corrected.
 
-**Still missing:** a test with 200 real rows. The limit of 200 is an estimate of what one person can still check on a phone.
+**Still missing:** a file from a real customer, and the time over a mobile network.
 
 ## D6. Pass the object or pass an ID
 
@@ -165,7 +174,11 @@ A file may have 200 rows.
 | A dispatch bag | Scanner, bag page, summary | The object | It is in no database, so there is no ID to load it with |
 | A label that was read | Scanner → intake | Text | It is only a text |
 
-What loading again costs: the API answered three calls for one shipment in 57, 16 and 8 ms (the second was a 404), here on the same computer.
+**Measured** on the emulator: the list was loaded, and then the shipment was changed from Pune to Mumbai through the API. The
+[list still said Pune, and the details page said Mumbai](docs/week9/decisions/d6-list-and-details.jpg). With the object from the list, the counter
+would have seen the old address.
+
+What loading again costs: the API answered three calls for one shipment in 57, 16 and 8 ms on Windows (the second was a 404), and in 15 ms in the test above.
 
 **Choice:** the ID, whenever the API can answer for it. The object only for the bag. [`WEEK9-DESIGN.md`](WEEK9-DESIGN.md) shows the code in sections 2 and 3.
 
@@ -189,6 +202,9 @@ What loading again costs: the API answered three calls for one shipment in 57, 1
 | `APX-10000002` | Added, for Melbourne | 2 of 2 |
 | `APX-10000003` | [The bag is full (2). Close it and start another.](docs/week9/decisions/d7-bag-full.png) | 2 of 2 |
 
+At the limit of 20 the bag was filled with 20 different parcels, by typing their numbers. The 21st was refused:
+["The bag is full (20). Close it and start another."](docs/week9/decisions/d7-bag-full-20.png) The counter turns red.
+
 On Android the camera's frame also flashes in another colour: [a duplicate](docs/week9/android/light-uc3-duplicate.jpg),
 [an unknown number](docs/week9/android/light-uc3-unknown.jpg).
 
@@ -199,7 +215,7 @@ that the system does not know cannot be followed after it left. Duplicates and u
 
 **With more time:** a limit by weight as well. The summary adds up the weight already.
 
-**Still missing:** 20 is an estimate. Nobody has filled a real bag with it.
+**Still missing:** a real bag. That 20 parcels fit into one, and are not too heavy to carry, is an estimate.
 
 ## D8. Windows
 
