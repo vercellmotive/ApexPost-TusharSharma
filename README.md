@@ -759,12 +759,9 @@ These are the only packages besides MAUI itself, and all three are allowed by th
 
 ## AI usage
 
-Claude Code (Anthropic) was used in Weeks 6 to 9. It wrote code, tests and documents, ran the tests, and took measurements.
-The student opened and merged the pull requests as well as push the code.
-
-**`DECISIONS.md`** was written by the owner it self (human). It proposed the choices, and took the measurements on 28 and 29 December 2026 from the
-student's side: in the Windows app, and on the Android. The short version that was in the file on 29 December came from
-handwritten code as well, as text for the handwritten page. 
+Tool: Claude Code (Anthropic)
+Used for: Code/Test
+DECISIONS.md: written by Tushar Sharma. Measurements taken by Tushar Sharma, on Personal Laptop, on 29th Dec. 2026
 
 ## Solution layout
 
