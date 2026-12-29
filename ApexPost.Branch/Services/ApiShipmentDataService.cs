@@ -26,7 +26,11 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
     public StaffSession? Session { get; private set; }
 
-    public event Action<bool>? SessionEnded;
+    public bool HasExpired { get; private set; }
+
+    public event Action? SessionStarted;
+
+    public event Action? SessionEnded;
 
     public async Task SignInAsync(string email, string password)
     {
@@ -35,6 +39,8 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         var answer = await CallAsync(() => _client.SignInAsync(new SignInRequest { Email = email, Password = password }), signingIn: true);
         _token.Token = answer.AccessToken;
         Session = new StaffSession(answer.DisplayName, email, string.Join(", ", answer.Roles), answer.ExpiresAtUtc);
+        HasExpired = false;
+        SessionStarted?.Invoke();
     }
 
     public void SignOut() => EndSession(expired: false);
@@ -80,8 +86,8 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         return latest.Items.Select(shipment => shipment.OriginBranchCode).Distinct().Order(StringComparer.Ordinal).ToList();
     });
 
-    public Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request) =>
-        CallAsync(() => _client.CreateShipmentAsync(request));
+    public Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request, CancellationToken cancellationToken = default) =>
+        CallAsync(() => _client.CreateShipmentAsync(request, cancellationToken), cancellationToken: cancellationToken);
 
     public Task<ShipmentResponse> UpdateShipmentAsync(string trackingNumber, UpdateShipmentRequest request) =>
         CallAsync(() => _client.UpdateShipmentAsync(trackingNumber, request));
@@ -124,12 +130,19 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         return new PagedResponseOfShipmentResponse { Items = items, Page = 1, PageSize = query.PageSize, TotalCount = items.Length, TotalPages = items.Length };
     }
 
-    /// <summary>The one way out to the API: it maps every failure, and ends the session on a 401.</summary>
-    private async Task<T> CallAsync<T>(Func<Task<T>> call, bool signingIn = false)
+    /// <summary>
+    /// The one way out to the API: it maps every failure, and ends the session on a 401. Only a call that the person cancelled
+    /// is no failure. Without that check it would look like a timeout, and on Android like a broken connection.
+    /// </summary>
+    private async Task<T> CallAsync<T>(Func<Task<T>> call, bool signingIn = false, CancellationToken cancellationToken = default)
     {
         try
         {
             return await call();
+        }
+        catch (Exception exception) when (cancellationToken.IsCancellationRequested && exception is not ApexPostApiException)
+        {
+            throw new OperationCanceledException("The call was cancelled.", exception, cancellationToken);
         }
         catch (Exception exception)
         {
@@ -154,6 +167,7 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
         _token.Token = null;
         Session = null;
-        SessionEnded?.Invoke(expired);
+        HasExpired = expired;
+        SessionEnded?.Invoke();
     }
 }

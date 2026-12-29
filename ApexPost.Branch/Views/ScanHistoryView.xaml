@@ -9,12 +9,12 @@
 
     <CollectionView ItemsSource="{Binding Scans}" SelectionMode="None" AutomationId="ScanList">
         <CollectionView.ItemsLayout>
-            <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceList}" />
         </CollectionView.ItemsLayout>
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="api:ScanResponse">
                 <Border Style="{StaticResource Card}">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="2">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceHair}">
                         <Label Text="{Binding Location}" Style="{StaticResource Strong}" />
                         <controls:StatusBadge Grid.Column="1" Status="{Binding ScanType}" />
                         <Label Grid.Row="1"
@@ -34,7 +34,7 @@
             </DataTemplate>
         </CollectionView.ItemTemplate>
         <CollectionView.EmptyView>
-            <VerticalStackLayout Padding="24" Spacing="6">
+            <VerticalStackLayout Style="{StaticResource EmptyState}">
                 <Label Text="No scans yet" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
                 <Label Text="The first one appears when a courier picks the parcel up." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>

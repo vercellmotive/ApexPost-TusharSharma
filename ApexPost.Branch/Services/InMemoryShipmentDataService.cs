@@ -30,7 +30,12 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
 
     public StaffSession? Session { get; private set; }
 
-    public event Action<bool>? SessionEnded;
+    /// <summary>A session of the sample data does not expire.</summary>
+    public bool HasExpired => false;
+
+    public event Action? SessionStarted;
+
+    public event Action? SessionEnded;
 
     /// <summary>Any address and password sign in. "auditor@..." gets the read-only role, and the password "wrong" is refused.</summary>
     public Task SignInAsync(string email, string password) => AnswerAsync(() =>
@@ -42,13 +47,14 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
 
         var role = email.StartsWith("auditor", StringComparison.OrdinalIgnoreCase) ? "Auditor" : "Admin";
         Session = new StaffSession($"Sample {role}", email, role, DateTimeOffset.UtcNow.AddMinutes(30));
+        SessionStarted?.Invoke();
         return true;
     });
 
     public void SignOut()
     {
         Session = null;
-        SessionEnded?.Invoke(false);
+        SessionEnded?.Invoke();
     }
 
     public Task<DashboardSummary> GetDashboardAsync() => AnswerAsync(() => new DashboardSummary(
@@ -88,8 +94,9 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
 
     public Task<IReadOnlyList<string>> GetBranchCodesAsync() => AnswerAsync<IReadOnlyList<string>>(() => Branches);
 
-    public Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request) => AnswerAsync(() =>
+    public Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request, CancellationToken cancellationToken = default) => AnswerAsync(() =>
     {
+        cancellationToken.ThrowIfCancellationRequested();
         RequireAdmin();
         RequireWeight(request.WeightKg);
         if (_shipments.Exists(shipment => shipment.TrackingNumber == request.TrackingNumber))

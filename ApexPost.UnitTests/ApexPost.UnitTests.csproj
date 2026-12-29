@@ -28,6 +28,7 @@
     <ProjectReference Include="..\ApexPost.Application\ApexPost.Application.csproj" />
     <ProjectReference Include="..\ApexPost.Infrastructure\ApexPost.Infrastructure.csproj" />
     <ProjectReference Include="..\ApexPost.Tracking\ApexPost.Tracking.csproj" />
+    <ProjectReference Include="..\ApexPost.Branch.Core\ApexPost.Branch.Core.csproj" Aliases="branch" />
     <ProjectReference Include="..\ApexPost.Courier.Offline\ApexPost.Courier.Offline.csproj" />
     <ProjectReference Include="..\ApexPost.Courier.Core\ApexPost.Courier.Core.csproj" />
     <ProjectReference Include="..\ApexPost.Web\ApexPost.Web.csproj" Aliases="global,web" />

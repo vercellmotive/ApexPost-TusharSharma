@@ -2,16 +2,16 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
-             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models;assembly=ApexPost.Branch.Core"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:viewmodels="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.ShipmentFormView"
              x:DataType="viewmodels:ShipmentFormViewModel">
 
     <!-- The fields of the create and edit pages. Its BindingContext is a ShipmentFormViewModel. Name and phone share a row where there is room for both. -->
-    <VerticalStackLayout Spacing="14">
+    <VerticalStackLayout Spacing="{StaticResource SpaceField}">
 
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="14" IsVisible="{Binding IsNew}">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceField}" IsVisible="{Binding IsNew}">
             <controls:FormFieldView Title="Tracking number"
                                     Error="{Binding TrackingNumber.Error}"
                                     Hint="APX- and eight digits"
@@ -45,7 +45,7 @@
             </controls:FormFieldView>
         </Grid>
 
-        <controls:AdaptiveGrid MinimumColumnWidth="240" ColumnSpacing="14" RowSpacing="14">
+        <controls:AdaptiveGrid MinimumColumnWidth="{StaticResource FieldWidth}" ColumnSpacing="{StaticResource SpaceField}" RowSpacing="{StaticResource SpaceField}">
             <controls:FormFieldView Title="Recipient name" Error="{Binding RecipientName.Error}">
                 <Entry Text="{Binding RecipientName.Value}" ReturnType="Next" AutomationId="RecipientName" SemanticProperties.Description="Recipient name" />
             </controls:FormFieldView>
@@ -58,7 +58,7 @@
             <Entry Text="{Binding RecipientAddress.Value}" ReturnType="Next" AutomationId="RecipientAddress" SemanticProperties.Description="Address" />
         </controls:FormFieldView>
 
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceField}">
             <controls:FormFieldView Title="City" Error="{Binding City.Error}">
                 <Entry Text="{Binding City.Value}" ReturnType="Next" AutomationId="City" SemanticProperties.Description="City" />
             </controls:FormFieldView>

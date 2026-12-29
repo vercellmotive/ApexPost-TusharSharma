@@ -34,8 +34,12 @@ public static class MauiProgram
     /// </summary>
     private static void AddServices(IServiceCollection services)
     {
-        // The one line that chooses the data: InMemoryShipmentDataService() for sample data, or the live API.
+        // The one place that chooses the data: the live API, or sample data in a build with -p:SampleData=true.
+#if SAMPLE_DATA
+        services.AddSingleton<IShipmentDataService, InMemoryShipmentDataService>();
+#else
         services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(ApiEnvironment.BaseAddress));
+#endif
         services.AddSingleton<AppSettings>();
         services.AddSingleton<PermissionService>();
         services.AddSingleton<LocationService>();
@@ -47,6 +51,8 @@ public static class MauiProgram
         services.AddSingleton<OpenBag>();
         services.AddSingleton(FileSaver.Default);
 
+        services.AddTransient<SignInPage>().AddTransient<SignInViewModel>();
+        services.AddTransient<AppShell>().AddTransient<AppShellViewModel>();
         services.AddTransient<DashboardPage>().AddTransient<DashboardViewModel>();
         services.AddTransient<ShipmentsPage>().AddTransient<ShipmentsViewModel>();
         services.AddTransient<CreateShipmentPage>().AddTransient<CreateShipmentViewModel>();

@@ -8,10 +8,10 @@
 
     <ScrollView>
         <!-- Two label and value tables: side by side where both fit, otherwise one above the other. -->
-        <controls:AdaptiveGrid MinimumColumnWidth="300" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceMedium}">
+        <controls:AdaptiveGrid MinimumColumnWidth="{StaticResource PanelWidth}" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceMedium}">
 
             <Border Style="{StaticResource Card}" VerticalOptions="Start">
-                <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="10">
+                <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceList}">
                     <Label Grid.ColumnSpan="2" Text="Recipient" Style="{StaticResource SectionTitle}" />
                     <Label Grid.Row="1" Text="Name" Style="{StaticResource Caption}" />
                     <Label Grid.Row="1" Grid.Column="1" Text="{Binding Shipment.Recipient.Name}" />
@@ -25,7 +25,7 @@
             </Border>
 
             <Border Style="{StaticResource Card}" VerticalOptions="Start">
-                <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="10">
+                <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceList}">
                     <Label Grid.ColumnSpan="2" Text="Parcel" Style="{StaticResource SectionTitle}" />
                     <Label Grid.Row="1" Text="Weight" Style="{StaticResource Caption}" />
                     <Label Grid.Row="1" Grid.Column="1" Text="{Binding Shipment.WeightKg, StringFormat='{0:F2} kg'}" />

@@ -6,10 +6,10 @@
              x:DataType="controls:BottomBarItem"
              x:Name="Root">
 
-    <Grid WidthRequest="{OnIdiom Phone=78, Default=112}" HeightRequest="52">
+    <Grid WidthRequest="{StaticResource BarItemWidth}" HeightRequest="{StaticResource BarHeight}">
         <Border StrokeThickness="0" BackgroundColor="Transparent">
             <Border.StrokeShape>
-                <RoundRectangle CornerRadius="{OnPlatform Android=26, WinUI=6}" />
+                <RoundRectangle CornerRadius="{StaticResource BarItemCorners}" />
             </Border.StrokeShape>
             <Border.Triggers>
                 <DataTrigger TargetType="Border" Binding="{Binding IsActive, Source={x:Reference Root}}" Value="True">
@@ -17,10 +17,10 @@
                 </DataTrigger>
             </Border.Triggers>
         </Border>
-        <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True">
+        <VerticalStackLayout Spacing="{StaticResource SpaceHair}" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True">
             <Path Data="{Binding IconData, Source={x:Reference Root}}"
-                  WidthRequest="20"
-                  HeightRequest="20"
+                  WidthRequest="{StaticResource BarIcon}"
+                  HeightRequest="{StaticResource BarIcon}"
                   Aspect="Uniform"
                   HorizontalOptions="Center"
                   Fill="{StaticResource OnBrand}">
@@ -32,7 +32,7 @@
             </Path>
             <Label Text="{Binding Text, Source={x:Reference Root}}"
                    FontFamily="OpenSansSemibold"
-                   FontSize="12"
+                   FontSize="{StaticResource TinyText}"
                    HorizontalOptions="Center"
                    TextColor="{StaticResource OnBrand}">
                 <Label.Triggers>

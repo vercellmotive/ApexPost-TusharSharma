@@ -28,7 +28,7 @@
         <Grid AbsoluteLayout.LayoutBounds="0,0,1,1"
               AbsoluteLayout.LayoutFlags="All"
               RowDefinitions="Auto,Auto,Auto,*,Auto"
-              RowSpacing="10"
+              RowSpacing="{StaticResource SpaceList}"
               Padding="{StaticResource PagePadding}">
 
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
@@ -56,7 +56,7 @@
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:StatusFilter">
                         <Button Text="{Binding Text}"
-                                Margin="0,0,8,8"
+                                Margin="{StaticResource ChipGap}"
                                 Style="{StaticResource ChipButton}"
                                 AutomationId="{Binding Text, StringFormat='Filter-{0}'}"
                                 Command="{Binding SelectStatusCommand, Source={RelativeSource AncestorType={x:Type viewmodels:ShipmentsViewModel}}, x:DataType=viewmodels:ShipmentsViewModel}"
@@ -92,8 +92,8 @@
                     <!-- One column on a phone or in a narrow window, two or three where there is room. -->
                     <GridItemsLayout Orientation="Vertical"
                                      Span="{Binding Width, Source={x:Reference List}, x:DataType=CollectionView, Converter={StaticResource WidthToColumns}, ConverterParameter=330}"
-                                     HorizontalItemSpacing="10"
-                                     VerticalItemSpacing="10" />
+                                     HorizontalItemSpacing="{StaticResource SpaceList}"
+                                     VerticalItemSpacing="{StaticResource SpaceList}" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="api:ShipmentResponse">
@@ -101,7 +101,7 @@
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
                 <CollectionView.EmptyView>
-                    <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                    <VerticalStackLayout Style="{StaticResource EmptyState}" HorizontalOptions="Center" VerticalOptions="Center">
                         <Label Text="No shipments to show" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
                         <Label Text="Try another status, a whole city name, or a full tracking number."
                                Style="{StaticResource Caption}"
@@ -110,7 +110,7 @@
                 </CollectionView.EmptyView>
             </CollectionView>
 
-            <HorizontalStackLayout Grid.Row="4" Spacing="{StaticResource SpaceSmall}" Margin="0,0,0,84">
+            <HorizontalStackLayout Grid.Row="4" Spacing="{StaticResource SpaceSmall}" Margin="{StaticResource AboveBar}">
                 <Button Text="‹" Style="{StaticResource ChipButton}" Command="{Binding PreviousPageCommand}" AutomationId="PreviousPage" SemanticProperties.Description="Previous page" />
                 <Button Text="›" Style="{StaticResource ChipButton}" Command="{Binding NextPageCommand}" AutomationId="NextPage" SemanticProperties.Description="Next page" />
                 <Label Text="{Binding PageText}" Style="{StaticResource Caption}" VerticalOptions="Center" AutomationId="PageText" />
@@ -124,7 +124,7 @@
 
         <Button AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
                 AbsoluteLayout.LayoutFlags="PositionProportional"
-                Margin="0,0,16,92"
+                Margin="{StaticResource AboveBarRight}"
                 Text="+ New"
                 BackgroundColor="{StaticResource BrandAmber}"
                 TextColor="{StaticResource BrandNavy}"

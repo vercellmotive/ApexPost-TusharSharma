@@ -11,7 +11,7 @@
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="640">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceLarge}" MaximumWidthRequest="{StaticResource SettingsWidth}">
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
@@ -30,7 +30,7 @@
                         <Label Grid.ColumnSpan="2" Text="Counter tools" Style="{StaticResource SectionTitle}" />
                         <VerticalStackLayout Grid.Row="1">
                             <Label Text="{Binding BagLimit, StringFormat='Bag limit: {0:F0} parcels'}" Style="{StaticResource Strong}" AutomationId="BagLimitText" />
-                            <Label Text="For the next bag. The open one keeps its limit." Style="{StaticResource Caption}" />
+                            <Label Text="A bag with parcels in it keeps the limit it has." Style="{StaticResource Caption}" />
                         </VerticalStackLayout>
                         <Stepper Grid.Row="1"
                                  Grid.Column="1"

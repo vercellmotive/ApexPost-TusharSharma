@@ -23,7 +23,7 @@
 
     <Shell.ItemTemplate>
         <DataTemplate x:DataType="BaseShellItem">
-            <Grid ColumnDefinitions="24,*" ColumnSpacing="16" Padding="16,12">
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="{StaticResource SpaceLarge}" Padding="{StaticResource MenuPadding}">
                 <VisualStateManager.VisualStateGroups>
                     <VisualStateGroup x:Name="CommonStates">
                         <VisualState x:Name="Normal">
@@ -38,7 +38,7 @@
                         </VisualState>
                     </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
-                <Image Source="{Binding FlyoutIcon}" HeightRequest="22" WidthRequest="22" VerticalOptions="Center" />
+                <Image Source="{Binding FlyoutIcon}" HeightRequest="{StaticResource MenuIcon}" WidthRequest="{StaticResource MenuIcon}" VerticalOptions="Center" />
                 <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource Strong}" VerticalOptions="Center" />
             </Grid>
         </DataTemplate>

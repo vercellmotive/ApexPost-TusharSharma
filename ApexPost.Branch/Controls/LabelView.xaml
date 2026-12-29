@@ -21,21 +21,21 @@
             </Grid>
             <controls:BarcodeView Value="{Binding TrackingNumber}"
                                   IsQrCode="True"
-                                  WidthRequest="290"
-                                  HeightRequest="290"
+                                  WidthRequest="{StaticResource PaperQrCode}"
+                                  HeightRequest="{StaticResource PaperQrCode}"
                                   HorizontalOptions="Center"
                                   AutomationId="LabelQr"
                                   SemanticProperties.Description="{Binding TrackingNumber, StringFormat='QR code of {0}'}" />
             <controls:BarcodeView Value="{Binding TrackingNumber}"
-                                  WidthRequest="310"
-                                  HeightRequest="90"
+                                  WidthRequest="{StaticResource PaperBarcodeWidth}"
+                                  HeightRequest="{StaticResource PaperBarcodeHeight}"
                                   HorizontalOptions="Center"
                                   AutomationId="LabelBarcode"
                                   SemanticProperties.Description="{Binding TrackingNumber, StringFormat='Code 128 barcode of {0}'}" />
-            <Label Text="{Binding TrackingNumber}" Style="{StaticResource PaperStrong}" FontSize="24" HorizontalOptions="Center" />
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource PaperStrong}" FontSize="{StaticResource NumberText}" HorizontalOptions="Center" />
             <Grid ColumnDefinitions="*,Auto">
-                <Label Text="{Binding Recipient.City, StringFormat='To {0}'}" Style="{StaticResource PaperStrong}" FontSize="18" />
-                <Label Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:F2} kg'}" Style="{StaticResource PaperStrong}" FontSize="18" />
+                <Label Text="{Binding Recipient.City, StringFormat='To {0}'}" Style="{StaticResource PaperStrong}" FontSize="{StaticResource TitleText}" />
+                <Label Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:F2} kg'}" Style="{StaticResource PaperStrong}" FontSize="{StaticResource TitleText}" />
             </Grid>
         </VerticalStackLayout>
     </Border>

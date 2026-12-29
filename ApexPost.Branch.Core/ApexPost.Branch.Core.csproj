@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    What the branch app decides without a screen or a device: the rules for a tracking number and a CSV row, the dispatch bag,
+    the import, the day's report, and what a refused permission means. It is plain net10.0, so it builds and is tested
+    (ApexPost.UnitTests/BranchApp) without the MAUI workload. ApexPost.Branch (the MAUI app) has the pages and the device services.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ApexPost.Branch</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ApexPost.Client\ApexPost.Client.csproj" />
+  </ItemGroup>
+
+</Project>

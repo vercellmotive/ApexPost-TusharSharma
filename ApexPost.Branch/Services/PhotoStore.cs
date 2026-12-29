@@ -10,7 +10,7 @@ public sealed record ParcelPhoto(string FileName, long OriginalBytes, long KeptB
 
 /// <summary>
 /// Takes a photo with MediaPicker and keeps a smaller copy in the app's folder. The camera's own file is measured, for the
-/// line under the photo, and then deleted. The copy has no metadata: the place is in the intake record, not in the picture.
+/// line under the photo, and then deleted. What is kept has no metadata: the place is in the intake record, not in the picture.
 /// </summary>
 public sealed partial class PhotoStore(PermissionService permissions)
 {
@@ -42,8 +42,17 @@ public sealed partial class PhotoStore(PermissionService permissions)
         Directory.CreateDirectory(IntakeStore.PhotoFolder);
         var name = $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.jpg";
         var target = System.IO.Path.Combine(IntakeStore.PhotoFolder, name);
-        var (width, height) = await ShrinkAsync(photo.FullPath, target, AppSettings.PhotoMaximumSide, AppSettings.PhotoQuality);
-        var kept = new ParcelPhoto(name, new FileInfo(photo.FullPath).Length, new FileInfo(target).Length, width, height);
+        var (width, height, isSamePicture) = await ShrinkAsync(photo.FullPath, target, AppSettings.PhotoMaximumSide, AppSettings.PhotoQuality);
+        var originalBytes = new FileInfo(photo.FullPath).Length;
+
+        // A small photo can grow when it is written again. Then its own bytes are kept, without the metadata.
+        if (isSamePicture && originalBytes < new FileInfo(target).Length
+            && JpegMetadata.Remove(await File.ReadAllBytesAsync(photo.FullPath)) is { } own)
+        {
+            await File.WriteAllBytesAsync(target, own);
+        }
+
+        var kept = new ParcelPhoto(name, originalBytes, new FileInfo(target).Length, width, height);
         if (deleteOriginal)
         {
             File.Delete(photo.FullPath);
@@ -52,6 +61,9 @@ public sealed partial class PhotoStore(PermissionService permissions)
         return kept;
     }
 
-    /// <summary>Writes a JPEG that is no longer than <paramref name="maximumSide"/> on its longest side, upright.</summary>
-    private static partial Task<(int Width, int Height)> ShrinkAsync(string source, string target, int maximumSide, int quality);
+    /// <summary>
+    /// Writes a JPEG that is no longer than <paramref name="maximumSide"/> on its longest side, upright. IsSamePicture is true
+    /// when the photo was small and upright already, so nothing but the file was written again.
+    /// </summary>
+    private static partial Task<(int Width, int Height, bool IsSamePicture)> ShrinkAsync(string source, string target, int maximumSide, int quality);
 }

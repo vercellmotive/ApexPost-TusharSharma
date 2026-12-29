@@ -7,22 +7,22 @@
              x:DataType="viewmodels:AppShellViewModel"
              BackgroundColor="{DynamicResource BarBackground}">
 
-    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16,20">
-        <Border WidthRequest="48" HeightRequest="48" StrokeThickness="0" BackgroundColor="{StaticResource BrandAmber}" VerticalOptions="Center">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceMedium}" Padding="{StaticResource MenuHeaderPadding}">
+        <Border WidthRequest="{StaticResource Avatar}" HeightRequest="{StaticResource Avatar}" StrokeThickness="0" BackgroundColor="{StaticResource BrandAmber}" VerticalOptions="Center">
             <Border.StrokeShape>
-                <RoundRectangle CornerRadius="24" />
+                <RoundRectangle CornerRadius="{StaticResource AvatarCorners}" />
             </Border.StrokeShape>
             <Label Text="{Binding Initials}"
                    Style="{StaticResource Strong}"
-                   FontSize="18"
+                   FontSize="{StaticResource TitleText}"
                    TextColor="{StaticResource BrandNavy}"
                    HorizontalOptions="Center"
                    VerticalOptions="Center" />
         </Border>
-        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+        <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpaceLine}" VerticalOptions="Center">
             <Label Text="{Binding DisplayName}" Style="{StaticResource Strong}" TextColor="{StaticResource OnBrand}" AutomationId="FlyoutUser" />
-            <Label Text="{Binding Email}" FontSize="12" TextColor="{StaticResource OnBrand}" LineBreakMode="TailTruncation" />
-            <Label Text="{Binding Role, StringFormat='Role: {0}'}" FontSize="12" TextColor="{StaticResource BrandAmber}" />
+            <Label Text="{Binding Email}" FontSize="{StaticResource TinyText}" TextColor="{StaticResource OnBrand}" LineBreakMode="TailTruncation" />
+            <Label Text="{Binding Role, StringFormat='Role: {0}'}" FontSize="{StaticResource TinyText}" TextColor="{StaticResource BrandAmber}" />
         </VerticalStackLayout>
     </Grid>
 

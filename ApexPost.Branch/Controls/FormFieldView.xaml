@@ -11,10 +11,10 @@
             <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource SpaceTiny}">
                 <Label Text="{TemplateBinding Title}" Style="{StaticResource Caption}" />
                 <Border Grid.Row="1"
-                        Padding="{OnPlatform Android='12,0', WinUI='6,2'}"
+                        Padding="{StaticResource FieldPadding}"
                         BackgroundColor="{DynamicResource Surface}"
                         Stroke="{DynamicResource Outline}"
-                        StrokeThickness="1">
+                        StrokeThickness="{StaticResource LineWidth}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="{StaticResource FieldCorners}" />
                     </Border.StrokeShape>
@@ -23,11 +23,11 @@
                                      Binding="{Binding Error, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}"
                                      Value="True">
                             <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
-                            <Setter Property="StrokeThickness" Value="2" />
+                            <Setter Property="StrokeThickness" Value="{StaticResource LineWidthError}" />
                         </DataTrigger>
                         <DataTrigger TargetType="Border" Binding="{Binding IsInvalid, Source={RelativeSource TemplatedParent}}" Value="True">
                             <Setter Property="Stroke" Value="{DynamicResource ErrorText}" />
-                            <Setter Property="StrokeThickness" Value="2" />
+                            <Setter Property="StrokeThickness" Value="{StaticResource LineWidthError}" />
                         </DataTrigger>
                     </Border.Triggers>
                     <ContentPresenter />

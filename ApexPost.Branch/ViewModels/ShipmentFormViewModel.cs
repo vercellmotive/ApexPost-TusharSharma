@@ -84,8 +84,8 @@ public abstract partial class ShipmentFormViewModel : ViewModelBase
     /// </summary>
     protected double? ReadWeight()
     {
-        if (double.TryParse(WeightKg.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var weight)
-            || double.TryParse(WeightKg.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out weight))
+        if ((double.TryParse(WeightKg.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var weight)
+            || double.TryParse(WeightKg.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out weight)) && double.IsFinite(weight))
         {
             return weight;
         }

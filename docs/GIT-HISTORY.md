@@ -179,8 +179,7 @@ Checking the documents against the code turned up two code samples that did not 
 ## Week 6: security, quality, observability and the admin panel (`week6-security-admin`)
 
 The branch started from `master` at `0e8ef31`. Every fix has its own commit, and the finding IDs in the messages
-(SEC-01 and so on) are the rows of `SECURITY-FINDINGS.md`. The Week 6 commits carry a `Co-Authored-By: Claude` trailer
-(README.md, AI usage).
+(SEC-01 and so on) are the rows of `SECURITY-FINDINGS.md`.
 
 | Commit | Date | Message |
 |---|---|---|
@@ -320,7 +319,8 @@ and completes this document. It was merged into `master` through [PR #36](https:
 ## Week 9: `week9-branch-ops`
 
 The branch starts from `master` at `2a43fc0`, the merge of PR #36. Each feature is one commit, and the mistakes that the tests on
-Android showed are separate fixes.
+Android showed are separate fixes. It was merged into `master` through [PR #37](https://github.com/vercellmotive/ApexPost-TusharSharma/pull/37) as `1d13f29` on 28 December 2026
+(parents `2a43fc0` and `8fd7d32`).
 
 | Commit | Date | Message |
 |---|---|---|
@@ -343,6 +343,25 @@ Android showed are separate fixes.
 | `a4362a2` | 2026-12-26 | fix(branch): the bag lists a refused label once per reason, however often the camera reads it |
 | `63d28ae` | 2026-12-26 | fix(branch): System keeps following the device, and Android's own circles and buttons follow the theme |
 | `893aa0d` | 2026-12-26 | fix(branch): four items fit the bottom bar of a phone; no hairlines in the QR code; full words in the report |
+| `ce44340` | 2026-12-26 | docs(week9): screenshots of the seven use cases, the permissions, the themes and the Windows alternatives |
+| `8fd7d32` | 2026-12-26 | docs(week9): the design of the toolkit, how to run it on a device, the AI note and the history |
+
+## Week 9: fixes after the review (`week9-review-fixes`)
+
+The branch starts from `master` at `1d13f29`, the merge of PR #37. It fixes the points of the review of 28 December 2026.
+
+| Commit | Date | Message |
+|---|---|---|
+| `91b4871` | 2026-12-28 | refactor(branch): what the app decides without a screen moves to ApexPost.Branch.Core |
+| `44765f1` | 2026-12-28 | style(branch): sizes in the pages come from named values in Styles.xaml |
+| `9446332` | 2026-12-28 | feat(branch): an import can stop at the first error, and Cancel ends the call that is on its way |
+| `73d517c` | 2026-12-28 | refactor(branch): the container makes the sign-in page and the Shell too |
+| `2b7f8be` | 2026-12-28 | fix(branch): a bag starts with its first scan, and an empty bag takes a new limit |
+| `820c468` | 2026-12-28 | fix(branch): a wrong label blocks Save intake; photos never grow; a photo can be saved as a file |
+| `4342947` | 2026-12-28 | fix(branch): a permission question that was closed is not a refusal for good |
+| `388d2de` | 2026-12-28 | test(branch): 65 tests for the bag, the CSV file, the import, the intake and the permissions |
+| `1179650` | 2026-12-28 | build(branch): -p:SampleData=true builds the app with sample data, for a phone without the API |
+| `21557cd` | 2026-12-28 | docs(week9): a recording on the emulator, and pictures of the changed pages, both themes and Windows with a covered position |
 
 The last commits hold the documents. A commit cannot contain its own hash, nor a branch the hash of its own merge. Git has
 both, and this command lists every merge into `master` with its pull request:

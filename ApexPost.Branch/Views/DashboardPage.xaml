@@ -78,10 +78,10 @@
 
                 <Label Text="Quick actions" Style="{StaticResource SectionTitle}" />
                 <FlexLayout Wrap="Wrap" JustifyContent="Start">
-                    <Button Text="New shipment" Margin="0,0,12,12" Command="{Binding NewShipmentCommand}" />
-                    <Button Text="All shipments" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding ShowShipmentsCommand}" />
+                    <Button Text="New shipment" Margin="{StaticResource WrapGap}" Command="{Binding NewShipmentCommand}" />
+                    <Button Text="All shipments" Margin="{StaticResource WrapGap}" Style="{StaticResource SecondaryButton}" Command="{Binding ShowShipmentsCommand}" />
                     <Button Text="Failed deliveries"
-                            Margin="0,0,12,12"
+                            Margin="{StaticResource WrapGap}"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding ShowShipmentsCommand}"
                             CommandParameter="{x:Static api:ShipmentStatus.Failed}" />
@@ -89,17 +89,17 @@
 
                 <Label Text="Counter tools" Style="{StaticResource SectionTitle}" />
                 <FlexLayout Wrap="Wrap" JustifyContent="Start">
-                    <Button Text="Receive a parcel" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.Intake}" AutomationId="ToolIntake" />
-                    <Button Text="Dispatch bag" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.DispatchBag}" AutomationId="ToolBag" />
-                    <Button Text="Import CSV" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.CsvImport}" AutomationId="ToolImport" />
-                    <Button Text="Nearest branch" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.BranchFinder}" AutomationId="ToolFinder" />
-                    <Button Text="End-of-day report" Margin="0,0,12,12" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.DayReport}" AutomationId="ToolReport" />
+                    <Button Text="Receive a parcel" Margin="{StaticResource WrapGap}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.Intake}" AutomationId="ToolIntake" />
+                    <Button Text="Dispatch bag" Margin="{StaticResource WrapGap}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.DispatchBag}" AutomationId="ToolBag" />
+                    <Button Text="Import CSV" Margin="{StaticResource WrapGap}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.CsvImport}" AutomationId="ToolImport" />
+                    <Button Text="Nearest branch" Margin="{StaticResource WrapGap}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.BranchFinder}" AutomationId="ToolFinder" />
+                    <Button Text="End-of-day report" Margin="{StaticResource WrapGap}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenToolCommand}" CommandParameter="{x:Static local:Routes.DayReport}" AutomationId="ToolReport" />
                 </FlexLayout>
 
                 <Label Text="Latest shipments" Style="{StaticResource SectionTitle}" />
 
                 <!-- Five rows at most, so a stack and not a CollectionView, which must not sit in a ScrollView. -->
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Latest}" Spacing="10">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Latest}" Spacing="{StaticResource SpaceList}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="api:ShipmentResponse">
                             <controls:ShipmentCard>

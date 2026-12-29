@@ -15,11 +15,16 @@ public interface IShipmentDataService
     /// <summary>The signed-in member of staff, or null.</summary>
     StaffSession? Session { get; }
 
+    /// <summary>True when the last session ended because it expired, so the sign-in page can say why the person is back there.</summary>
+    bool HasExpired { get; }
+
+    /// <summary>Somebody has signed in, and <see cref="Session"/> says who.</summary>
+    event Action? SessionStarted;
+
     /// <summary>
-    /// The session is over: signed out, or a signed-in call got a 401. It is already cleared when this is raised, and the
-    /// argument is true when it expired.
+    /// The session is over: signed out, or a signed-in call got a 401. It is already cleared when this is raised.
     /// </summary>
-    event Action<bool>? SessionEnded;
+    event Action? SessionEnded;
 
     Task SignInAsync(string email, string password);
 
@@ -41,7 +46,8 @@ public interface IShipmentDataService
     /// <summary>The branch codes to offer for a new shipment.</summary>
     Task<IReadOnlyList<string>> GetBranchCodesAsync();
 
-    Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request);
+    /// <exception cref="OperationCanceledException">It was cancelled before the answer came. The shipment may exist all the same.</exception>
+    Task<ShipmentResponse> CreateShipmentAsync(CreateShipmentRequest request, CancellationToken cancellationToken = default);
 
     Task<ShipmentResponse> UpdateShipmentAsync(string trackingNumber, UpdateShipmentRequest request);
 

@@ -8,8 +8,8 @@
              x:DataType="api:ShipmentResponse">
 
     <Border Style="{StaticResource Card}">
-        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
-            <Label Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" FontSize="16" />
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceMedium}" RowSpacing="{StaticResource SpaceHair}">
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource Strong}" FontSize="{StaticResource InputText}" />
             <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
             <Label Grid.Row="1" Grid.ColumnSpan="2" LineBreakMode="TailTruncation">
                 <Label.Text>

@@ -36,9 +36,6 @@ public sealed record IntakeRecord
     public string? ReceivedBy { get; init; }
 
     [JsonIgnore]
-    public string? PhotoPath => PhotoFile is null ? null : Path.Combine(Services.IntakeStore.PhotoFolder, PhotoFile);
-
-    [JsonIgnore]
     public GeoPoint? Place => Latitude is { } latitude && Longitude is { } longitude ? new GeoPoint(latitude, longitude) : null;
 }
 

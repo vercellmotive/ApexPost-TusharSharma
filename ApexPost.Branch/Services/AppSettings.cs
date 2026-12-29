@@ -1,8 +1,8 @@
 namespace ApexPost.Branch.Services;
 
 /// <summary>
-/// What a branch can set for itself, kept with Preferences. The first values are starting points: DECISIONS.md is the place
-/// for the branch's own choice and the measurements behind it.
+/// What a branch can set for itself, kept with Preferences. DECISIONS.md has the reasons for the first values, and the
+/// measurements behind them.
 /// </summary>
 public sealed class AppSettings
 {
@@ -26,6 +26,13 @@ public sealed class AppSettings
     {
         get => Preferences.Default.Get("bag-limit", 20);
         set => Preferences.Default.Set("bag-limit", (int)Math.Clamp(value, SmallestBag, LargestBag));
+    }
+
+    /// <summary>Whether an import ends at the first row that is not valid or that the API refuses. Otherwise it goes on with the next.</summary>
+    public bool StopImportAtFirstError
+    {
+        get => Preferences.Default.Get("import-stop", false);
+        set => Preferences.Default.Set("import-stop", value);
     }
 
     /// <summary>High uses GPS; Medium mostly Wi-Fi and mobile masts, which is faster and works better indoors.</summary>

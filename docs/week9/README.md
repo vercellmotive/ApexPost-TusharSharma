@@ -1,14 +1,26 @@
-# Week 9: screenshots
+# Week 9: screenshots and a recording
 
-Every picture is `ApexPost.Branch` running against the live API v2 on the same computer, on 26 December 2026, with fictional data.
+Every picture is `ApexPost.Branch` running against the live API v2 on the same computer, with fictional data. They were taken
+with scripts on 26 December 2026, and on 28 December 2026 the ones of the pages that changed after the review. None is from a real
+phone.
 
 - **Android** is the Release build on the Android emulator (Pixel 7, Android 16, screen set to 720 × 1600). The labels were on the
   wall of the emulator's virtual camera room, and the app read them live. The position, 18.5204° N, 73.8567° E, is made up
   (`adb emu geo fix`). The emulator draws the camera picture without a graphics card, so the reading times in the pictures are
   much longer than on a phone.
-- **Windows** is the Debug build on Windows 11.
-- A few pictures are from the first round of tests. What was changed after them is not in them: the message of a form now stays at
-  the top when the form is scrolled.
+- **Windows** is the Debug build on Windows 11. Windows gives the real position of the computer, so the position and the distances are
+  covered with grey in those pictures.
+- In a few of the older pictures the message of a form is not at the top of a scrolled form. It is now.
+
+## The recording
+
+[`recording-emulator.mp4`](recording-emulator.mp4) (75 seconds, no sound) is one run through the counter's work on the Android emulator:
+scan a label, its details, the intake with photo, condition and position, the details again with that intake, then a bag with three
+scans and its summary. Two labels stay in view a little too long, and the bag refuses them the second time.
+
+The run took seven minutes, because the emulator draws the camera picture without a graphics card. The video leaves out most of the
+waiting: it keeps every change of the screen, in order, and shortens the time between two changes. The times on the pages themselves,
+such as "Read in 15.31 s", are the emulator's and say nothing about a phone.
 
 ## The seven use cases on Android
 
@@ -21,31 +33,35 @@ Every picture is `ApexPost.Branch` running against the live API v2 on the same c
 | A QR code that is not a parcel: its content is shown | [open](android/light-uc1-other-code.jpg) | |
 | The torch switched on | [open](android/light-uc1-torch.jpg) | |
 | **UC2** Intake with photo, condition and location | [photo](android/light-uc2-photo.png), [condition and location](android/light-uc2-intake.png) | [open](android/dark-uc2-intake.jpg) |
-| The intake on the details page | [open](android/light-uc2-details-intake.jpg) | [open](android/dark-uc2-details-intake.jpg) |
+| The intake on the details page, with Save photo | [open](android/light-uc2-details-intake.jpg), [after saving](android/light-uc2-photo-saved.jpg) | [open](android/dark-uc2-details-intake.jpg) |
 | **UC3** A parcel added to the bag | [open](android/light-uc3-added.jpg) | [open](android/dark-uc3-added.jpg) |
 | A duplicate refused | [open](android/light-uc3-duplicate.jpg) | [open](android/dark-uc3-duplicate.jpg) |
 | An unknown number refused | [open](android/light-uc3-unknown.jpg) | |
 | The bag is full (limit 2, from Settings) | | [open](android/dark-uc3-full.jpg) |
-| The bag, grouped, and empty | [grouped](android/light-uc3-bag.png), [empty](android/light-uc3-empty.png) | |
+| The bag, grouped, and empty | [grouped](android/light-uc3-bag.jpg), [empty](android/light-uc3-empty.png) | |
 | The summary | [open](android/light-uc3-summary.png) | [open](android/dark-uc3-summary.png) |
 | **UC4** The label. Both codes were read back from these pictures | [open](android/light-uc4-label.png) | [open](android/dark-uc4-label.png) |
 | **UC5** The preview of [`samples/shipments.csv`](../../samples/shipments.csv) | [valid rows](android/light-uc5-preview.jpg), [rows that are not valid](android/light-uc5-invalid.jpg) | [open](android/dark-uc5-preview.jpg) |
 | The import on its way | [open](android/light-uc5-progress.jpg) | [open](android/dark-uc5-progress.jpg) |
+| Cancelled during a call: that row has no answer, the next was not sent | | [open](android/dark-uc5-cancelled.jpg) |
+| Stop at the first error: it ended at line 5 | [open](android/light-uc5-stopped.jpg) | |
 | The result, with the API's 409 and 400 at their rows | [open](android/light-uc5-result.jpg) | [open](android/dark-uc5-result.jpg) |
 | **UC6** The branches by distance, with the details of one | [open](android/light-uc6-branches.jpg) | [open](android/dark-uc6-branches.jpg) |
 | **UC7** The summary of the day | [open](android/light-uc7-report.png) | [open](android/dark-uc7-report.png) |
 | Saved as CSV | [message](android/light-uc7-saved.png), [the file](android/intake-2026-12-26.csv) | |
 
-The six shipments that each import created were deleted again after the pictures.
+The shipments that the imports created were deleted again after the pictures. For the pictures of the import on its way and of Cancel, a
+small proxy passed each creation on to the API three seconds late.
 
 ## Permissions on Android
 
-| Step | Camera, light | Location |
+| Step | Camera | Location |
 |---|---|---|
-| Android asks, when the feature is first used | [open](android/light-permission-camera-question.png) | [open (dark)](android/dark-permission-location-question.jpg) |
-| Refused once: Retry and Open settings | [open](android/light-permission-camera-refused.png) | [open (light)](android/light-permission-location-refused.png), [open (dark)](android/dark-permission-location-refused.jpg) |
-| The app explains why, before Android asks again | [open](android/light-permission-camera-reason.png) | [open (dark)](android/dark-permission-location-reason.png) |
-| Refused for good: only Open settings | [open](android/light-permission-camera-blocked.png) | [open (dark)](android/dark-permission-location-blocked.jpg) |
+| Android asks, when the feature is first used | [light](android/light-permission-camera-question.png), [dark](android/dark-permission-camera-question.png) | [light](android/light-permission-location-question.jpg), [dark](android/dark-permission-location-question.jpg) |
+| The question was closed without an answer: not a refusal, so the app may ask again | [dark](android/dark-permission-camera-closed.png) | |
+| Refused once: Retry and Open settings | [light](android/light-permission-camera-refused.png), [dark](android/dark-permission-camera-refused.png) | [light](android/light-permission-location-refused.png), [dark](android/dark-permission-location-refused.jpg) |
+| The app explains why, before Android asks again | [light](android/light-permission-camera-reason.png), [dark](android/dark-permission-camera-reason.png) | [light](android/light-permission-location-reason.png), [dark](android/dark-permission-location-reason.png) |
+| Refused for good: only Open settings | [light](android/light-permission-camera-blocked.png), [dark](android/dark-permission-camera-blocked.png) | [light](android/light-permission-location-blocked.png), [dark](android/dark-permission-location-blocked.jpg) |
 
 After the permission was given in Android's settings, both features started by themselves on return to the app.
 
@@ -64,14 +80,26 @@ The dashboard with the counter tools: [dark](android/dark-dashboard.png).
 | Feature | What Windows shows | Light | Dark |
 |---|---|---|---|
 | Scan | "Live scanning is not available on this device": type the number, or open a picture of a label | [open](windows/light-uc1-scanner.png) | [open](windows/dark-uc1-scanner.png) |
-| Photo | "Taking a photo is not available on this device": choose a photo file | [before](windows/light-uc2-intake.png), [with a file](windows/light-uc2-photo.png) | [open](windows/dark-uc2-intake.png) |
+| Photo | "Taking a photo is not available on this device": choose a photo file | [before](windows/light-uc2-intake.png), [with a file](windows/light-uc2-photo.png), [with the wrong label scanned](windows/light-uc2-wrong-label.png) | [open](windows/dark-uc2-intake.png) |
 | Dispatch bag | The numbers are typed. The flash replaces the vibration | [a duplicate](windows/light-uc3-duplicate.png), [the bag](windows/light-uc3-bag.png), [the summary](windows/light-uc3-summary.png) | [empty](windows/dark-uc3-empty.png) |
 | Label | The same as on Android | [open](windows/light-uc4-label.png) | [open](windows/dark-uc4-label.png) |
 | CSV import | The same | [open](windows/light-uc5-preview.png) | [open](windows/dark-uc5-preview.png) |
-| Location and nearest branch | They work through the location service of Windows | no picture | no picture |
+| Location | It works through the location service of Windows, here within about 8 km. The position is covered | [open](windows/light-uc2-location.png) | [open](windows/dark-uc2-location.png) |
+| Nearest branch | The same. The position, the distances and the nearest branch are covered | [open](windows/light-uc6-branches.png) | [open](windows/dark-uc6-branches.png) |
 | Report | The same | [open](windows/light-uc7-report.png) | [open](windows/dark-uc7-report.png) |
 | Settings | The same | [open](windows/light-settings.png) | [open](windows/dark-settings.png) |
 | Dashboard and details | The counter tools, and the buttons on a shipment | [dashboard](windows/light-dashboard.png), [details](windows/light-details.png) | |
 
-There is no Windows picture with a location, because Windows gives the real position of the computer, and the distances to the
-branches show it as well. The tests found it with an accuracy of about 8 km.
+## For the decisions
+
+Taken for [`DECISIONS.md`](../../DECISIONS.md) on 28 December 2026. The Windows pictures are of the app against the live API.
+
+| Decision | Picture |
+|---|---|
+| D1 | [Three readings of the same label](decisions/d1-three-readings.jpg) on the emulator, with the sample data build |
+| D2 | [The size of a photo before and after](decisions/d2-photo-size.png). The photo is a wallpaper of Windows and is covered |
+| D3 | [A position with *Exact location* off](decisions/d3-emulator-medium.jpg) on the emulator. The position is made up |
+| D5 | [Stop at the first error](decisions/d5-stop-at-first-error.png), then [the same file with the switch off](decisions/d5-go-on.png) |
+| D7 | [A full bag at a limit of 2](decisions/d7-bag-full.png) |
+
+The other decisions link to pictures from the tables above. The six shipments that these imports created were deleted again.

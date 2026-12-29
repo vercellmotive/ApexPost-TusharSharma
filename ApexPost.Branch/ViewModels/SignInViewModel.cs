@@ -5,17 +5,19 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>The sign-in page. App passes the method that puts the Shell on screen, because before a sign-in there is no Shell to navigate with.</summary>
+/// <summary>
+/// The sign-in page. Before a sign-in there is no Shell to navigate with, so nothing is opened here: App hears from the data
+/// service that somebody signed in, and puts the Shell on screen.
+/// </summary>
 public sealed partial class SignInViewModel : ViewModelBase
 {
     private readonly IShipmentDataService _data;
-    private readonly Action _signedIn;
 
-    public SignInViewModel(IShipmentDataService data, Action signedIn, string? notice = null)
+    public SignInViewModel(IShipmentDataService data)
     {
+        ArgumentNullException.ThrowIfNull(data);
         _data = data;
-        _signedIn = signedIn;
-        Notice = notice;
+        Notice = data.HasExpired ? "Session expired. Sign in again." : null;
         Email = new FormField("email", RefreshCommands);
         Password = new FormField("password", RefreshCommands);
     }
@@ -45,6 +47,5 @@ public sealed partial class SignInViewModel : ViewModelBase
         Notice = null;
         await _data.SignInAsync(Email.Text, Password.Value!);
         Password.Value = null;
-        _signedIn();
     });
 }
