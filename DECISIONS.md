@@ -1,6 +1,3 @@
-100% of your text is likely AI-generated
-
-New version 1:
 
 # Week 9: decisions
 
