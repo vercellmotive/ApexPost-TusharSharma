@@ -2,23 +2,6 @@ Week 9 decisions, ApexPost
 Name: Tushar Sharma
 Date: 29th Dec. 2026
 
-Week 9 decisions: worksheet
-
-Working notes, not for submission. For each decision you get the facts of your app, the evidence you already have, an empty table
-for your own test, and questions. Your answers to the questions, in your own words, are the text of DECISIONS.md.
-
-Pictures marked (emulator) or (Windows) were not taken on a phone. Say so wherever you use them.
-
-Before you start: one phone session covers D1, D2, D3 and D7
-
-1. On the laptop, build the app that needs no server:
-
-dotnet build ApexPost.Branch -c Release -f net10.0-android -r android-arm64 -p:SampleData=true -p:AndroidPackageFormat=apk -p:AndroidEnableProfiledAot=false
-
-2. Copy ApexPost.Branch\bin\Release\net10.0-android\android-arm64\com.apexpost.example.branch-Signed.apk to the phone and install it.
-Any email and password sign in. Its shipments are APX-20000001 to APX-20000024.
-3. Take a screenshot at every reading. Suggested folder: docs/week9/phone/.
-
 D1. Barcode library
 
 Your app: ZXing.Net.Maui.Controls 0.10.4 reads the codes and encodes the QR code and Code 128 of the label. The label is drawn by
